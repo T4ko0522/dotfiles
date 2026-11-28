@@ -12,7 +12,6 @@
     google-chrome
     ghostty
     handy.packages.${pkgs.stdenv.hostPlatform.system}.handy
-    linux-wallpaperengine
     nautilus
     pavucontrol
     playerctl

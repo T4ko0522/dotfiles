@@ -5,6 +5,7 @@
   handy,
   inir,
   kernelPackages,
+  linux-wallpaperengine,
   llm-agents,
   lanzabooteModule,
   nani-translate-linux,
@@ -49,6 +50,7 @@ nixpkgs.lib.nixosSystem {
         // import ../pkgs/linux.nix {
           inherit pkgs;
           inirPackage = inir.packages.${system}.default;
+          linuxWallpaperenginePackage = linux-wallpaperengine.packages.${system}.default;
         };
     in {
       _module.args.localPackages = localPackages;

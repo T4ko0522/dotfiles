@@ -81,6 +81,8 @@
 
     inir.url = "github:snowarch/inir";
 
+    linux-wallpaperengine.url = "git+https://github.com/T4ko0522/linux-wallpaperengine.git?ref=main&submodules=1";
+
     serpantinum.url = "github:ilyamiro/serpantinum";
 
     llm-agents.url = "github:numtide/llm-agents.nix";
@@ -121,6 +123,7 @@
     noctalia,
     arto,
     inir,
+    linux-wallpaperengine,
     serpantinum,
     lanzaboote,
     llm-agents,
@@ -181,6 +184,7 @@
         home-manager
         handy
         inir
+        linux-wallpaperengine
         llm-agents
         nani-translate-linux
         noctalia
