@@ -6,6 +6,7 @@
 }:
 let
   inherit (lib) concatMapStringsSep escapeShellArg mapAttrs';
+  writeZshApplication = import ../../../lib/write-zsh-application.nix { inherit pkgs; };
 
   positiveInt = lib.types.ints.positive;
   percentage = lib.types.addCheck lib.types.number (value: value > 0 && value <= 100);
@@ -124,37 +125,35 @@ let
       column_width = toString app.columnWidth;
     };
 
-  mkPresetScript =
+  presetScripts = mapAttrs' (
     presetName: preset:
     let
       presetHash = builtins.hashString "sha256" presetName;
+      name = "apps-${presetHash}.sh";
+      script = writeZshApplication {
+        inherit name;
+        strict = false;
+        text = lib.concatStringsSep "\n" [
+          "# @vicinae.schemaVersion 1"
+          "# @vicinae.title Apps: ${presetName}"
+          "# @vicinae.mode compact"
+          "# @vicinae.icon 🪟"
+          ''# @vicinae.keywords ["apps", "preset", "workspace", "startup"]''
+          ""
+          (lib.trim (
+            renderTemplate ./app-presets/files/main.sh {
+              preset_name = escapeShellArg presetName;
+              preset_hash = presetHash;
+              apps = concatMapStringsSep "\n" (renderApp presetName) preset.apps;
+            }
+          ))
+          ""
+        ];
+      };
     in
-    {
-      executable = true;
-      text = lib.concatStringsSep "\n" [
-        "#!${lib.getExe pkgs.zsh} -f"
-        "# @vicinae.schemaVersion 1"
-        "# @vicinae.title Apps: ${presetName}"
-        "# @vicinae.mode compact"
-        "# @vicinae.icon 🪟"
-        ''# @vicinae.keywords ["apps", "preset", "workspace", "startup"]''
-        ""
-        (lib.trim (
-          renderTemplate ./app-presets/files/main.sh {
-            preset_name = escapeShellArg presetName;
-            preset_hash = presetHash;
-            apps = concatMapStringsSep "\n" (renderApp presetName) preset.apps;
-          }
-        ))
-        ""
-      ];
-    };
-
-  presetScripts = mapAttrs' (
-    presetName: preset:
-    lib.nameValuePair "vicinae/scripts/apps-${builtins.hashString "sha256" presetName}.sh" (
-      mkPresetScript presetName preset
-    )
+    lib.nameValuePair "vicinae/scripts/${name}" {
+      source = lib.getExe' script name;
+    }
   ) config.t4ko.appPresets;
 in
 {

@@ -57,6 +57,11 @@ let
     };
     text = builtins.readFile ./waybar/files/waybar-managed.zsh;
   };
+  stopPreviousWaybar = writeZshApplication {
+    name = "waybar-stop-previous";
+    runtimeInputs = [ pkgs.procps ];
+    text = builtins.readFile ./waybar/files/waybar-stop-previous.zsh;
+  };
 in
 {
   xdg.configFile = {
@@ -438,7 +443,8 @@ in
   };
 
   systemd.user.services.waybar.Service = {
-    ExecStartPre = "${lib.getExe pkgs.zsh} -f -c '${pkgs.procps}/bin/pkill -u %u -f \"(^|/)waybar($|[[:space:]])\" || true'";
+    ExecStartPre = "${lib.getExe stopPreviousWaybar} %u";
+    # Home Manager's default command skips the launcher that selects the eco-mode configuration.
     ExecStart = lib.mkForce (lib.getExe waybarLauncher);
   };
   systemd.user.services.waybar.Unit.X-SwitchMethod = "restart";
