@@ -330,42 +330,69 @@ in
       ];
     };
 
-    systemd.user.services.wallpaper-engine = {
-      Unit = {
-        Description = "Linux Wallpaper Engine daemon";
-        PartOf = [ "graphical-session.target" ];
-        ConditionPathExists = "!${ecoModeStateFile}";
-      };
-      Service = {
-        Type = "exec";
-        ExecStart = "${engineCommand} --daemon";
-        ExecStartPost = lib.getExe waitForEngine;
-        Restart = "on-failure";
-        TimeoutStartSec = "10s";
-      };
-    };
+    systemd.user = {
+      services = {
+        wallpaper-engine = {
+          Unit = {
+            Description = "Linux Wallpaper Engine daemon";
+            PartOf = [ "graphical-session.target" ];
+            ConditionPathExists = "!${ecoModeStateFile}";
+          };
+          Service = {
+            Type = "exec";
+            ExecStart = "${engineCommand} --daemon";
+            ExecStartPost = lib.getExe waitForEngine;
+            Restart = "on-failure";
+            TimeoutStartSec = "10s";
+          };
+        };
 
-    systemd.user.paths.wallpaper-backdrop = {
-      Unit = {
-        Description = "Watch Wallpaper Engine assignments for Overview backgrounds";
-        PartOf = [ "graphical-session.target" ];
-      };
-      Path.PathChanged = engineSettingsFile;
-      Install.WantedBy = [ "graphical-session.target" ];
-    };
+        wallpaper-backdrop = {
+          Unit = {
+            Description = "Refresh Noctalia Overview backgrounds for changed wallpapers";
+            After = [ engineUnit ];
+            PartOf = [ "graphical-session.target" ];
+            ConditionPathExists = "!${ecoModeStateFile}";
+            StartLimitIntervalSec = 0;
+          };
+          Service = {
+            Type = "oneshot";
+            ExecCondition = "${lib.getExe' pkgs.systemd "systemctl"} --user is-active --quiet ${engineUnit}";
+            ExecStart = lib.getExe wallpaperBackdropCommand;
+          };
+        };
 
-    systemd.user.services.wallpaper-backdrop = {
-      Unit = {
-        Description = "Refresh Noctalia Overview backgrounds for changed wallpapers";
-        After = [ engineUnit ];
-        PartOf = [ "graphical-session.target" ];
-        ConditionPathExists = "!${ecoModeStateFile}";
-        StartLimitIntervalSec = 0;
+        wallpaper-time-of-day = lib.mkIf cfg.scheduleEnabled {
+          Unit.Description = "Apply the current time-of-day wallpaper preset";
+          Service = {
+            Type = "oneshot";
+            ExecStart = lib.getExe wallpaperRestoreCommand;
+          };
+        };
       };
-      Service = {
-        Type = "oneshot";
-        ExecCondition = "${lib.getExe' pkgs.systemd "systemctl"} --user is-active --quiet ${engineUnit}";
-        ExecStart = lib.getExe wallpaperBackdropCommand;
+
+      paths.wallpaper-backdrop = {
+        Unit = {
+          Description = "Watch Wallpaper Engine assignments for Overview backgrounds";
+          PartOf = [ "graphical-session.target" ];
+        };
+        Path.PathChanged = engineSettingsFile;
+        Install.WantedBy = [ "graphical-session.target" ];
+      };
+
+      timers.wallpaper-time-of-day = lib.mkIf cfg.scheduleEnabled {
+        Unit.Description = "Switch the wallpaper preset by time of day";
+        Timer = {
+          OnCalendar = [
+            "*-*-* 02:00:00"
+            "*-*-* 05:00:00"
+            "*-*-* 11:00:00"
+            "*-*-* 16:00:00"
+            "*-*-* 19:00:00"
+          ];
+          Persistent = true;
+        };
+        Install.WantedBy = [ "timers.target" ];
       };
     };
 
@@ -375,28 +402,5 @@ in
       wallpaperPresetCommand
       wallpaperRestoreCommand
     ];
-
-    systemd.user.services.wallpaper-time-of-day = lib.mkIf cfg.scheduleEnabled {
-      Unit.Description = "Apply the current time-of-day wallpaper preset";
-      Service = {
-        Type = "oneshot";
-        ExecStart = lib.getExe wallpaperRestoreCommand;
-      };
-    };
-
-    systemd.user.timers.wallpaper-time-of-day = lib.mkIf cfg.scheduleEnabled {
-      Unit.Description = "Switch the wallpaper preset by time of day";
-      Timer = {
-        OnCalendar = [
-          "*-*-* 02:00:00"
-          "*-*-* 05:00:00"
-          "*-*-* 11:00:00"
-          "*-*-* 16:00:00"
-          "*-*-* 19:00:00"
-        ];
-        Persistent = true;
-      };
-      Install.WantedBy = [ "timers.target" ];
-    };
   };
 }

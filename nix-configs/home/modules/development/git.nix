@@ -58,7 +58,7 @@ in
         user = {
           email = "tako.renraku1@gmail.com";
           name = "T4ko0522";
-          signingKey = signingKey;
+          inherit signingKey;
         };
         credential = {
           "https://github.com".helper = [
