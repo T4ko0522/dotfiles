@@ -4,6 +4,7 @@
   pkgs,
   ...
 }: let
+  writeZshApplication = import ../../../lib/write-zsh-application.nix {inherit pkgs;};
   launcher = import ../../../lib/launcher-preferences.nix {inherit homeDirectory;};
   extensions = [
     {
@@ -31,31 +32,17 @@
       id = "garrett/ray-so";
     }
   ];
-  raycastSetup = pkgs.writeShellApplication {
+  raycastSetup = writeZshApplication {
     name = "raycast-setup";
-    text = ''
-      if [[ ! -d /Applications/Raycast.app ]]; then
-        echo "Raycast is not installed yet. Run sudo darwin-rebuild switch --flake ~/dotfiles#macmini --option accept-flake-config true first." >&2
-        exit 1
-      fi
-      if [[ ! -t 0 ]]; then
-        echo "Run raycast-setup in a terminal to complete Raycast's installation prompts." >&2
-        exit 1
-      fi
-
-      echo "Install each extension in Raycast, then return here and press Enter."
-      ${lib.concatMapStringsSep "\n" (extension: ''
-          echo ${lib.escapeShellArg extension.name}
-          /usr/bin/open ${lib.escapeShellArg "raycast://extensions/${extension.id}?source=webstore"}
-          read -r -p "Press Enter after installation (Ctrl+C to stop): "
-        '')
-        extensions}
-
-      echo "ghq: set GHQ_ROOT_PATH to ${launcher.ghqRootPath} and Editor to Zed."
-      echo "Launcher: Include Files in Root Search = ${lib.boolToString launcher.searchFilesInRoot}."
-      echo "Clipboard History: Enabled = ${lib.boolToString launcher.clipboard.monitoring}."
-      echo "Clipboard History: keep password managers excluded; add Proton Pass to Disabled Applications."
-    '';
+    text =
+      ''
+        extension_names=(${lib.escapeShellArgs (map (extension: extension.name) extensions)})
+        extension_urls=(${lib.escapeShellArgs (map (extension: "raycast://extensions/${extension.id}?source=webstore") extensions)})
+        ghq_root_path=${lib.escapeShellArg launcher.ghqRootPath}
+        search_files_in_root=${lib.escapeShellArg (lib.boolToString launcher.searchFilesInRoot)}
+        clipboard_monitoring=${lib.escapeShellArg (lib.boolToString launcher.clipboard.monitoring)}
+      ''
+      + builtins.readFile ./raycast/files/setup.zsh;
   };
 in {
   home.packages = [raycastSetup];

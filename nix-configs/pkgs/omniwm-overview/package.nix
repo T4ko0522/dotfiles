@@ -2,6 +2,7 @@
   stdenv,
   swift,
   apple-sdk_14,
+  zsh,
 }:
 stdenv.mkDerivation {
   pname = "omniwm-overview";
@@ -31,7 +32,7 @@ stdenv.mkDerivation {
     install -m644 Info.plist "$app/Contents/Info.plist"
     install -m755 omniwm-overview-gestures "$out/bin/omniwm-overview-gestures"
     cat > "$out/bin/omniwm-overview" <<EOF
-    #!${stdenv.shell}
+    #!${zsh}/bin/zsh -f
     exec /usr/bin/open -g -a "$app" "omniwm-overview://\''${1:-toggle}"
     EOF
     chmod +x "$out/bin/omniwm-overview"

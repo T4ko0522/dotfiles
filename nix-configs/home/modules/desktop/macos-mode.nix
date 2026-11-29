@@ -4,6 +4,7 @@
   pkgs,
   ...
 }: let
+  writeZshApplication = import ../../../lib/write-zsh-application.nix {inherit pkgs;};
   cfg = config.t4ko.macMode;
   targets = pkgs.writeText "mac-mode-targets.json" (builtins.toJSON (map (name: let
     target = cfg.targets.${name};
@@ -13,11 +14,17 @@
     inherit (target) appPath;
     plist = "${config.home.homeDirectory}/Library/LaunchAgents/${label}.plist";
   }) ["omniwm" "raycast"]));
-  command = pkgs.writeShellScriptBin "mac-mode" ''
-    exec ${pkgs.python3}/bin/python3 ${./macos-mode/files/mac-mode.py} \
-      ${lib.escapeShellArg "${config.xdg.stateHome}/mac-mode"} ${targets} \
-      ${./macos-mode/files/application.js} "$@"
-  '';
+  command = writeZshApplication {
+    name = "mac-mode";
+    strict = false;
+    runtimeInputs = [pkgs.jq pkgs.coreutils pkgs.flock];
+    runtimeEnv = {
+      MAC_MODE_DIRECTORY = "${config.xdg.stateHome}/mac-mode";
+      MAC_MODE_TARGETS = toString targets;
+      MAC_MODE_HELPER = toString ./macos-mode/files/application.js;
+    };
+    text = builtins.readFile ./macos-mode/files/mac-mode.zsh;
+  };
 in {
   options.t4ko.macMode = {
     targets = lib.mkOption {
