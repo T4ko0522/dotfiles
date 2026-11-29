@@ -41,6 +41,14 @@ inirPackage.overrideAttrs (old: {
       --replace-fail 'active: !Config.isSettingsProcess' \
         'active: !Config.isSettingsProcess && Quickshell.env("INIR_COMPANION") !== "1"'
     patch -d "$payload" -p1 < ${./desktop-widgets.patch}
+
+    # Keep settings.ini in iNiR's private XDG config directory. Home Manager owns the session-wide files.
+    substituteInPlace "$payload/scripts/colors/apply-gtk-theme.sh" \
+      --replace-fail '$HOME/.config/gtk-3.0/settings.ini' '$XDG_CONFIG_HOME/gtk-3.0/settings.ini' \
+      --replace-fail '$HOME/.config/gtk-4.0/settings.ini' '$XDG_CONFIG_HOME/gtk-4.0/settings.ini'
+    substituteInPlace "$payload/services/IconThemeService.qml" \
+      --replace-fail '$2/.config/$d/settings.ini' '$2/$d/settings.ini' \
+      --replace-fail 'Directories.homePath, gtkSettingsProc.themeName' 'Directories.configPath, gtkSettingsProc.themeName'
   '';
 
   postFixup = (old.postFixup or "") + ''
