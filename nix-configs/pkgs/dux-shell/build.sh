@@ -37,6 +37,16 @@ substituteInPlace "$serpDir/singletons/theme/ThemeBackend.qml" \
 substituteInPlace "$serpDir/singletons/theme/Wallpaper.qml" \
   --replace-fail 'target: "wallpaper"' 'target: "serpantinum-media-wallpaper"'
 
+# Keep the same sound iNiR uses for normal notifications.
+audioPlayers="$shellDir/Services/AudioSoundPlayers.qml"
+cp "$audioPlayers" "$TMPDIR/AudioSoundPlayers.qml"
+rm "$audioPlayers"
+install -m 0644 "$TMPDIR/AudioSoundPlayers.qml" "$audioPlayers"
+test -s "$normalNotificationSound"
+substituteInPlace "$audioPlayers" \
+  --replace-fail 'id: normalNotificationPlayer' "id: normalNotificationPlayer
+        source: \"file://$normalNotificationSound\""
+
 for name in message message-new-instant; do
   ln -sfn "$serpantinumPackage/share/serpantinum/assets/sounds/notifications/Botanica.wav" \
     "$shellDir/assets/sounds/freedesktop/$name.wav"
