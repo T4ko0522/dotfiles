@@ -59,10 +59,12 @@ in
                   x = lib.mkOption {
                     type = lib.types.int;
                     default = 0;
+                    description = "Horizontal position of the output in the Niri layout.";
                   };
                   y = lib.mkOption {
                     type = lib.types.int;
                     default = 0;
+                    description = "Vertical position of the output in the Niri layout.";
                   };
                 };
               }

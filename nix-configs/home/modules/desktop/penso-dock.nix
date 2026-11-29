@@ -44,6 +44,7 @@ in
       type = lib.types.package;
       readOnly = true;
       internal = true;
+      description = "Penso Dock package built with the configured animation timings.";
     };
   };
 

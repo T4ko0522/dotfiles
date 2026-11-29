@@ -23,9 +23,7 @@ in
       source = ./files/claude/executable_statusline.sh;
       executable = true;
     };
-  }
-  // lib.optionalAttrs config.t4ko.claude.notifications.enable {
-    ".claude/claude-notify-hook.sh" = {
+    ".claude/claude-notify-hook.sh" = lib.mkIf config.t4ko.claude.notifications.enable {
       source = ./files/claude/claude-notify-hook.sh;
       executable = true;
     };

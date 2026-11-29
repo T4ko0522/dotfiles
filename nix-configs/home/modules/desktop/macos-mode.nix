@@ -45,8 +45,14 @@ in
       type = lib.types.attrsOf (
         lib.types.submodule {
           options = {
-            agent = lib.mkOption { type = lib.types.str; };
-            appPath = lib.mkOption { type = lib.types.str; };
+            agent = lib.mkOption {
+              type = lib.types.str;
+              description = "Name of the Home Manager launchd agent for the application.";
+            };
+            appPath = lib.mkOption {
+              type = lib.types.str;
+              description = "Absolute path to the application bundle managed by mac-mode.";
+            };
           };
         }
       );

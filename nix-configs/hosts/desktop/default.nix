@@ -24,6 +24,7 @@
     motherboard = "intel";
   };
 
+  # The upstream service only exposes the port, so set the bind address to loopback here.
   systemd.services.openrgb.serviceConfig.ExecStart = lib.mkForce (
     lib.escapeShellArgs [
       (lib.getExe config.services.hardware.openrgb.package)
