@@ -11,23 +11,11 @@
   inir = pkgs.callPackage ./inir/package.nix {inherit inirPackage;};
   kooha = pkgs.callPackage ./kooha/package.nix {};
   librepods = pkgs.callPackage ./librepods/package.nix {};
-  linuxWallpaperengine = linuxWallpaperenginePackage.overrideAttrs (old: {
+  linuxWallpaperengine = linuxWallpaperenginePackage.overrideAttrs {
     # The control tests persist settings under short deadlines.
     RUST_TEST_THREADS = "1";
-    preCheck =
-      (old.preCheck or "")
-      + ''
-        wallpaperEngineBuildTmpDir="$TMPDIR"
-        wallpaperEngineCheckTmpDir="$(mktemp -d /dev/shm/lwe.XXXXXXXX)"
-        export TMPDIR="$wallpaperEngineCheckTmpDir"
-      '';
-    postCheck =
-      (old.postCheck or "")
-      + ''
-        export TMPDIR="$wallpaperEngineBuildTmpDir"
-        rm -r -- "$wallpaperEngineCheckTmpDir"
-      '';
-  });
+    dontUseCargoParallelTests = true;
+  };
   pensoDock = pkgs.callPackage ./penso-dock/package.nix {};
   swaynotificationcenterSlide = pkgs.callPackage ./swaynotificationcenter/package.nix {};
   waycal = pkgs.callPackage ./waycal/package.nix {};
