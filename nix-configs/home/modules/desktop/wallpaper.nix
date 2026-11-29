@@ -5,6 +5,7 @@
   pkgs,
   ...
 }: let
+  writeZshApplication = import ../../../lib/write-zsh-application.nix {inherit pkgs;};
   cfg = config.t4ko.wallpaper;
   backdropCacheDir = "${config.xdg.cacheHome}/wallpaper-engine-backdrop";
   engineSettingsFile = "${config.xdg.configHome}/linux-wallpaperengine/settings.json";
@@ -98,12 +99,12 @@
     )
     cfg.presets
   ));
-  waitForEngine = pkgs.writeShellApplication {
+  waitForEngine = writeZshApplication {
     name = "wallpaper-engine-ready";
     runtimeInputs = [pkgs.coreutils pkgs.iproute2];
     text = builtins.readFile ./wallpaper/files/wallpaper-engine-ready.sh;
   };
-  runWithEngine = pkgs.writeShellApplication {
+  runWithEngine = writeZshApplication {
     name = "wallpaper-engine-run";
     runtimeEnv = {
       WALLPAPER_ENGINE_UNIT = engineUnit;
@@ -111,7 +112,7 @@
     };
     text = builtins.readFile ./wallpaper/files/wallpaper-engine-run.sh;
   };
-  wallpaperEngineCli = pkgs.writeShellApplication {
+  wallpaperEngineCli = writeZshApplication {
     name = "wallpaperengine-app";
     runtimeEnv = {
       WALLPAPER_ENGINE_CLI = engineCommand;
@@ -121,11 +122,11 @@
     };
     text = builtins.readFile ./wallpaper/files/wallpaperengine-app.sh;
   };
-  wallpaperEngineGui = pkgs.writeShellApplication {
+  wallpaperEngineGui = writeZshApplication {
     name = "wallpaperengine-gui";
     text = ''exec ${lib.getExe runWithEngine} ${lib.getExe' enginePackage "wallpaperengine-gui"} "$@"'';
   };
-  wallpaperBackdropCommand = pkgs.writeShellApplication {
+  wallpaperBackdropCommand = writeZshApplication {
     name = "wallpaper-refresh-backdrops";
     runtimeInputs = [pkgs.coreutils pkgs.jq pkgs.niri pkgs.util-linux];
     runtimeEnv = {
@@ -137,7 +138,7 @@
     };
     text = builtins.readFile ./wallpaper/files/wallpaper-refresh-backdrops.sh;
   };
-  wallpaperApplyCommand = pkgs.writeShellApplication {
+  wallpaperApplyCommand = writeZshApplication {
     name = "wallpaper-apply";
     runtimeInputs = [pkgs.jq pkgs.niri pkgs.util-linux];
     runtimeEnv = {
@@ -148,7 +149,7 @@
     };
     text = builtins.readFile ./wallpaper/files/wallpaper-apply.sh;
   };
-  wallpaperPresetCommand = pkgs.writeShellApplication {
+  wallpaperPresetCommand = writeZshApplication {
     name = "wallpaper-preset";
     runtimeInputs = [pkgs.jq];
     runtimeEnv = {
@@ -160,7 +161,7 @@
     };
     text = builtins.readFile ./wallpaper/files/wallpaper-preset.sh;
   };
-  wallpaperRestoreCommand = pkgs.writeShellApplication {
+  wallpaperRestoreCommand = writeZshApplication {
     name = "wallpaper-restore";
     runtimeInputs = [pkgs.coreutils];
     runtimeEnv = {

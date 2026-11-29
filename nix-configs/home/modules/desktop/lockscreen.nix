@@ -4,6 +4,7 @@
   pkgs,
   ...
 }: let
+  writeZshApplication = import ../../../lib/write-zsh-application.nix {inherit pkgs;};
   c = import ../../../lib/theme.nix;
   niriCfg = config.t4ko.niri;
   wallpaperCfg = config.t4ko.wallpaper;
@@ -35,41 +36,21 @@
         -composite \
         "$out"
     '';
-  lockscreen = pkgs.writeShellApplication {
+  lockscreen = writeZshApplication {
     name = "lockscreen";
     runtimeInputs = [
       pkgs.niri
       config.programs.hyprlock.package
     ];
-    text = ''
-      restore_monitors() {
-        ${lib.concatMapStringsSep "\n" (
-          monitor: "niri msg output ${lib.escapeShellArg monitor} on || true"
-        )
-        secondaryMonitors}
-      }
-
-      trap restore_monitors EXIT HUP INT TERM
-
-      ${lib.concatMapStringsSep "\n" (
-          monitor: "niri msg output ${lib.escapeShellArg monitor} off || true"
-        )
-        secondaryMonitors}
-      if hyprlock --config ${config.xdg.configFile."hypr/hyprlock.conf".source}; then
-        lock_status=0
-      else
-        lock_status=$?
-      fi
-
-      restore_monitors
-      trap - EXIT HUP INT TERM
-
-      if [ "$lock_status" -eq 0 ]; then
-        ${restoreWallpaperCommand}
-      fi
-
-      exit "$lock_status"
-    '';
+    runtimeEnv = {
+      LOCKSCREEN_CONFIG = toString config.xdg.configFile."hypr/hyprlock.conf".source;
+      LOCKSCREEN_RESTORE_WALLPAPER = restoreWallpaperCommand;
+    };
+    text =
+      ''
+        secondary_monitors=(${lib.escapeShellArgs secondaryMonitors})
+      ''
+      + builtins.readFile ./lockscreen/files/lockscreen.zsh;
   };
 in {
   options.t4ko.lockscreen.command = lib.mkOption {

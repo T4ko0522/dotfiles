@@ -4,11 +4,12 @@
   pkgs,
   ...
 }: let
+  writeZshApplication = import ../../../lib/write-zsh-application.nix {inherit pkgs;};
   cfg = config.t4ko.ecoMode;
   wallpaperUnit = "wallpaper-engine.service";
   wallpaperRestoreUnit = "eco-mode-wallpaper-restore.service";
   waybarUnit = "waybar.service";
-  ecoModeCommand = pkgs.writeShellApplication {
+  ecoModeCommand = writeZshApplication {
     name = "eco-mode";
     runtimeInputs = [
       pkgs.coreutils
@@ -27,10 +28,10 @@
       export ECO_MODE_POWER_PROFILES_COMMAND=${lib.escapeShellArg (lib.getExe' pkgs.power-profiles-daemon "powerprofilesctl")}
       export ECO_MODE_LIGHTING_COMMAND=${lib.escapeShellArg (lib.optionalString (cfg.lightingCommand != null) (lib.getExe cfg.lightingCommand))}
 
-      exec ${pkgs.bash}/bin/bash ${./eco-mode/eco-mode.sh} "$@"
+      exec ${lib.getExe pkgs.zsh} -f ${./eco-mode/eco-mode.sh} "$@"
     '';
   };
-  ecoModeToggleCommand = pkgs.writeShellApplication {
+  ecoModeToggleCommand = writeZshApplication {
     name = "eco-mode-toggle";
     runtimeInputs = [pkgs.systemd];
     text = ''

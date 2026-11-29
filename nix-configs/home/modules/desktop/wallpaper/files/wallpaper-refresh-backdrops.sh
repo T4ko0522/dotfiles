@@ -74,10 +74,10 @@ capture() (
   # Keep capture crashes isolated from the daemon playing the desktop wallpaper.
   env "${capture_env[@]}" "$WALLPAPER_ENGINE_CLI" --daemon &
   daemon=$!
-  shopt -s nullglob
+  setopt NULL_GLOB
   for ((i = 0; i < 100; i++)); do
     sockets=("$private"/we-*/control.sock)
-    if kill -0 "$daemon" 2>/dev/null && [[ -S "${sockets[0]:-}" ]]; then
+    if kill -0 "$daemon" 2>/dev/null && [[ -S "${sockets[1]:-}" ]]; then
       timeout --kill-after=5s "$((delay / 1000 + 30))s" \
         env "${capture_env[@]}" "$WALLPAPER_ENGINE_CLI" "$@" \
         --screenshot "$delay" --screenshot-output "$image" >/dev/null
@@ -100,6 +100,7 @@ still_current() {
 refresh() {
   local monitor=$1 args=$2 fingerprint image current previous result attempt
   local -a flags
+  local flag
   still_current "$monitor" "$args" || return "$?"
   fingerprint=$(printf '%s\n%s' "$delay" "$args" | sha256sum) || return 1
   image="$cache/backdrop-$monitor-${fingerprint%% *}.png"
@@ -109,14 +110,17 @@ refresh() {
       return 0
     fi
   else
-    mapfile -d '' -t flags < <(jq -j '.[] | ., "\u0000"' <<< "$args")
+    flags=()
+    while IFS= read -r -d '' flag; do
+      flags+=("$flag")
+    done < <(jq -j '.[] | ., "\u0000"' <<< "$args")
     capture "$image" "${flags[@]}" || return 1
   fi
 
   for ((attempt = 0; attempt < 40; attempt++)); do
     still_current "$monitor" "$args" || return "$?"
     if result=$("$WALLPAPER_NOCTALIA" msg wallpaper-set "$monitor" "$image" 2>&1); then
-      for previous in "$cache/backdrop-$monitor-"*.png; do
+      for previous in "$cache/backdrop-$monitor-"*.png(N); do
         if [[ -f "$previous" && "$previous" != "$image" && "${previous%-*}" == "$cache/backdrop-$monitor" ]]; then
           rm -- "$previous" || return 1
         fi
@@ -149,22 +153,22 @@ sizes=$(jq -c '
 ' --args "$@" <<< "$outputs")
 mkdir -p "$cache"
 
-declare -A attempted=() failures=()
+typeset -A attempted=() failures=()
 targets=$(read_targets)
 while true; do
   changed=false
   while IFS= read -r -d '' monitor && IFS= read -r -d '' args; do
     [[ "${attempted[$monitor]:-}" != "$args" ]] || continue
     attempted[$monitor]=$args
-    unset 'failures[$monitor]'
+    unset "failures[$monitor]"
     [[ "$args" != null ]] || continue
     if refresh "$monitor" "$args"; then
       continue
     else
-      status=$?
+      refresh_status=$?
     fi
-    if ((status == 2)); then
-      unset 'attempted[$monitor]'
+    if ((refresh_status == 2)); then
+      unset "attempted[$monitor]"
       changed=true
     else
       echo "Failed to refresh Overview background for $monitor" >&2
