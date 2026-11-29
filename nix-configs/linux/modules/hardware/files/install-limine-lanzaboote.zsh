@@ -16,14 +16,14 @@ target=$(realpath -- "$1")
 current=$(readlink "$profiles/system")
 current=${current##*/}
 entry_pattern='^nixos-generation-([0-9]+)(-specialisation-([[:alnum:]_.-]+))?-[a-z2-7]{52}\.efi$'
-declare -A seen=()
+typeset -A seen
 entries=()
 
-for uki in "$esp"/EFI/Linux/nixos-generation-*.efi; do
+for uki in "$esp"/EFI/Linux/nixos-generation-*.efi(N); do
   name=${uki##*/}
   [[ $name =~ $entry_pattern ]] || continue
-  generation=${BASH_REMATCH[1]}
-  specialisation=${BASH_REMATCH[3]}
+  generation=${match[1]}
+  specialisation=${match[3]}
   system=$profiles/system-$generation-link
   if [[ -n $specialisation ]]; then
     system+=/specialisation/$specialisation
@@ -31,7 +31,7 @@ for uki in "$esp"/EFI/Linux/nixos-generation-*.efi; do
   [[ -e $system ]] || continue
 
   entry_id=$generation:$specialisation
-  [[ ! -v seen[$entry_id] ]] || fail "multiple EFI images for $entry_id"
+  [[ -z ${seen[$entry_id]-} ]] || fail "multiple EFI images for $entry_id"
   seen[$entry_id]=1
   sbverify --cert "$cert" "$uki" >/dev/null
   entry_order=0
@@ -46,7 +46,7 @@ entry_number=0
 default_entry=0
 while read -r generation _ name system; do
   [[ $name =~ $entry_pattern ]]
-  specialisation=${BASH_REMATCH[3]}
+  specialisation=${match[3]}
   menu+=("/NixOS generation $generation${specialisation:+ ($specialisation)}" '    protocol: efi' "    path: boot():/EFI/Linux/$name" '')
   ((entry_number += 1))
   if [[ $(realpath -e -- "$system") == "$target" ]] &&

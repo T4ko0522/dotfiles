@@ -1,0 +1,5 @@
+default partial alphanumeric_keys
+xkb_symbols "basic" {
+    include "jp"
+    replace key <HZTG> { [ grave, asciitilde ] };
+};

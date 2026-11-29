@@ -5,6 +5,7 @@
   ...
 }: let
   inherit (config.boot) lanzaboote loader;
+  writeZshApplication = import ../../../lib/write-zsh-application.nix {inherit pkgs;};
   esp = loader.efi.efiSysMountPoint;
   timeout =
     if loader.timeout == null
@@ -13,7 +14,7 @@
 in {
   options.boot.loader.external.installHook = lib.mkOption {
     apply = lanzabooteHook:
-      lib.getExe (pkgs.writeShellApplication {
+      lib.getExe (writeZshApplication {
         name = "install-limine-lanzaboote";
         runtimeInputs = with pkgs; [coreutils util-linux gnugrep limine sbsigntool efibootmgr];
         text =
@@ -25,7 +26,7 @@ in {
             lanzaboote_hook=${lib.escapeShellArg lanzabooteHook}
             limine_efi=${pkgs.limine}/share/limine/BOOTX64.EFI
           ''
-          + builtins.readFile ./files/install-limine-lanzaboote.sh;
+          + builtins.readFile ./files/install-limine-lanzaboote.zsh;
       });
   };
 
