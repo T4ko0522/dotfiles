@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+#!/usr/bin/env zsh
 set -euo pipefail
 
 fail() {
@@ -18,8 +18,8 @@ name=${branch//\//-}
 
 remote=$(git remote get-url origin) || fail 'origin remote is required'
 if [[ $remote =~ ^(git@github\.com:|ssh://git@github\.com(:[0-9]+)?/|https://github\.com/)([a-zA-Z0-9][a-zA-Z0-9-]*)/([a-zA-Z0-9._-]+)/?$ ]]; then
-  owner=${BASH_REMATCH[3]}
-  repo=${BASH_REMATCH[4]%.git}
+  owner=${match[3]}
+  repo=${match[4]%.git}
 else
   fail 'origin must be a GitHub SSH or HTTPS repository URL'
 fi

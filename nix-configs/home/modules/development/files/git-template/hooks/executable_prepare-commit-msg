@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/usr/bin/env zsh
 # prepare-commit-msg: conventional commit prefix を gitmoji に置換する
 # 例: "feat: add feature"      → "✨ add feature"
 #     "fix(auth): bug"         → "🐛 auth: bug"

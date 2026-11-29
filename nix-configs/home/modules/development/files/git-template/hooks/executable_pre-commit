@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/usr/bin/env zsh
 
 # git-secrets が導入済みならステージ済みファイルを検査する。
 if command -v git-secrets >/dev/null 2>&1; then
