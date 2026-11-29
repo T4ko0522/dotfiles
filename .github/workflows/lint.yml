@@ -24,9 +24,7 @@ jobs:
 
       - name: Check formatting with nixfmt
         shell: bash
-        run: |
-          git ls-files -z '*.nix' \
-            | xargs -0 -r nix run nixpkgs#nixfmt -- --check
+        run: nix run nixpkgs#nixfmt-tree -- --ci --excludes 'generated/**'
 
       - name: Check with statix
         if: ${{ !cancelled() && steps.setup-nix.outcome == 'success' }}
