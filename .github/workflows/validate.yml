@@ -1,4 +1,4 @@
-name: Lint
+name: Validate Nix
 
 on:
   pull_request:
@@ -12,27 +12,28 @@ permissions:
 
 jobs:
   nix-lint:
-    name: Nix lint
+    name: ${{ matrix.check }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - check: nixfmt
+            command: nix run nixpkgs#nixfmt-tree -- --ci --excludes 'generated/**'
+          - check: statix
+            command: nix run nixpkgs#statix -- check .
+          - check: deadnix
+            command: nix run nixpkgs#deadnix -- --fail .
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
       - name: Setup Nix
-        id: setup-nix
         uses: ./.github/actions/setup-nix
 
-      - name: Check formatting with nixfmt
+      - name: Run ${{ matrix.check }}
         shell: bash
-        run: nix run nixpkgs#nixfmt-tree -- --ci --excludes 'generated/**'
-
-      - name: Check with statix
-        if: ${{ !cancelled() && steps.setup-nix.outcome == 'success' }}
-        run: nix run nixpkgs#statix -- check .
-
-      - name: Check for unused bindings with deadnix
-        if: ${{ !cancelled() && steps.setup-nix.outcome == 'success' }}
-        run: nix run nixpkgs#deadnix -- --fail .
+        run: ${{ matrix.command }}
 
   physical:
     name: Build physical hosts

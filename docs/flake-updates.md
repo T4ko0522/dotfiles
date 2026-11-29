@@ -19,4 +19,4 @@ AppのWebhookは不要です。workflowは更新処理が完了し、差分が�
 
 Actionsの`Update flake lock`から`workflow_dispatch`を実行します。手動実行でも更新対象はmasterです。更新がなければコミットは作成されません。
 
-masterへのすべてのpushは`lint.yml`と`publish-cache.yml`の対象です。lock更新も構文・整形・設定の検証とbuild・署名・cache publishを起動します。publishは同時実行を防ぎますが、待機中のrunが置き換わることがあるため、各pushの個別完了は保証しません。
+masterへのすべてのpushは`validate.yml`と`publish-cache.yml`の対象です。lock更新も構文・整形・設定の検証とbuild・署名・cache publishを起動します。publishは同時実行を防ぎますが、待機中のrunが置き換わることがあるため、各pushの個別完了は保証しません。

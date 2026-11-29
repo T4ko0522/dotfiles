@@ -6,7 +6,7 @@
 
 - Linux は laptop / desktop、Darwin は物理ホスト macmini の構成を維持する。
 - OS 別の配置は `nix-configs/linux/` と `nix-configs/darwin/` に揃える。現在の `feature/` を `linux/` へ改名し、`darwin/` は維持する。
-- GitHub Actions の workflow は `lint`・`publish-cache`・`update-flake-lock` の 3 つに整理する。
+- GitHub Actions の workflow は `validate`・`publish-cache`・`update-flake-lock` の 3 つに整理する。
 - macmini は単一の `darwinConfigurations.macmini` で管理し、ログイン中に desktop / server モードを即時切り替える。切り替え時に Nix の再評価・build・再適用を行わない。
 - server モードでもログイン状態と GUI アプリのインストールを維持する。SSH・開発 CLI・常駐処理を利用し、指定した desktop 用常駐アプリを停止する。
 - 構造変更、package の生成結果が変わり得る変更、Darwin の新しい切り替え機能を段階ごとに分ける。
@@ -71,7 +71,7 @@ Linux の `localPackages` を、現在の `nixpkgs.legacyPackages` から構成�
 
 | workflow | 起動条件 | 責務 |
 | --- | --- | --- |
-| `lint.yml` | PR、master への push、手動実行 | `nixfmt`、`statix`、`deadnix` を実行する。laptop / desktop は PR・手動実行でビルドする |
+| `validate.yml` | PR、master への push、手動実行 | `nixfmt`、`statix`、`deadnix` を実行する。laptop / desktop は PR・手動実行でビルドする |
 | `publish-cache.yml` | master への push、手動実行 | laptop / desktop の build・署名・cache publish を行う。push の変更内容による除外を設けない |
 | `update-flake-lock.yml` | 毎朝 08:15 日本時間、手動実行 | 全 flake inputs を更新し、差分があれば `flake.lock` を master へ直接コミットする |
 
@@ -81,7 +81,7 @@ Linux の `localPackages` を、現在の `nixpkgs.legacyPackages` から構成�
 
 新 installer は single-user 構成なので、cache publish tooling を含む既存コマンドが daemon・system の nix.conf・NIX_PATH を前提にしていないか確認する。installer の変更だけを理由に検証対象や cache service を変更しない。
 
-`ci.yml` の中継と `nixos.yml` は、検証 job と起動条件を移管してから削除する。master push の build は `publish-cache` が担当し、PR・手動の検証 build は `lint` が担当する。既存の required checks に旧 job 名が登録されている場合は、移管先と対応づけて更新する。
+`ci.yml` の中継と `nixos.yml` は、検証 job と起動条件を移管してから削除する。master push の build は `publish-cache` が担当し、PR・手動の検証 build は `validate` が担当する。既存の required checks に旧 job 名が登録されている場合は、移管先と対応づけて更新する。
 
 installer の置き換え、workflow の移管、起動条件の変更は、それぞれ差分を分けて確認する。`AGENTS.md` の CI 説明と `docs/flake-updates.md` の運用説明も実装に合わせて更新する。
 
@@ -89,7 +89,7 @@ installer の置き換え、workflow の移管、起動条件の変更は、そ�
 
 日次更新は cron `15 23 * * *` とし、日本時間の毎朝 08:15 に設定する。GitHub の UTC 基準では前日の 23:15 に相当する。schedule は default branch に配置し、混雑による実行遅延があり得るため、時刻は起動予定時刻として扱う。[GitHub の schedule 仕様](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)
 
-日次更新は GitHub App token を使い、`flake.lock` の差分を master へ直接コミットする。更新処理中に master が進んだ場合は上書きせず失敗する。更新コミットは通常の push と同じく `lint` と publish の起動対象にする。
+日次更新は GitHub App token を使い、`flake.lock` の差分を master へ直接コミットする。更新処理中に master が進んだ場合は上書きせず失敗する。更新コミットは通常の push と同じく `validate` と publish の起動対象にする。
 
 現在の `ci.yml` にある lock-only PR の `paths-ignore`、publish を制限する差分フィルタ、`publish-cache.yml` の成功後 1 時間 cooldown を撤去する。不要になった `changes` / `cooldown` job と `scripts/ci/check-publish-cooldown.sh` も削除する。現状の publish 用差分フィルタ自体には `flake.lock` が含まれているため、実装時は lock 専用の publish 除外があると決めつけず、呼び出し経路と抑止条件全体を整理する。
 

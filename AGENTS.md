@@ -6,7 +6,7 @@
 
 GitHub Actions で次の三つのワークフローを実行します。
 
-- `lint.yml` はプルリクエスト、`master` ブランチへのプッシュ、手動実行を契機に、`nixfmt` で Nix の構文と整形を、`statix` と `deadnix` で静的解析の指摘と未使用の定義を確認します。プルリクエストと手動実行では `laptop` と `desktop` もビルドします。
+- `validate.yml` はプルリクエスト、`master` ブランチへのプッシュ、手動実行を契機に、`nixfmt` で Nix の構文と整形を、`statix` と `deadnix` で静的解析の指摘と未使用の定義を確認します。プルリクエストと手動実行では `laptop` と `desktop` もビルドします。
 - `publish-cache.yml` は `master` ブランチへのすべてのプッシュで `laptop` と `desktop` をビルドし、署名した成果物をキャッシュに公開します。手動実行では `host` で片方を指定でき、省略すると両方が対象になります。
 - `update-flake-lock.yml` は毎朝 08:15（日本時間）にフレークの入力をすべて更新します。差分があれば、GitHub App のトークンを使って `flake.lock` を `master` ブランチへ直接署名付きでコミットします。手動実行もできます。
 
