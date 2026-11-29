@@ -1,20 +1,7 @@
-{
-  codex-desktop-linux,
-  localPackages,
-  pkgs,
-  ...
-}:
-let
-  codexDesktopBasePackage =
-    codex-desktop-linux.packages.${pkgs.stdenv.hostPlatform.system}.codex-desktop;
-  codexDesktopPackage = pkgs.callPackage ../../../pkgs/codex-desktop/package.nix {
-    basePackage = codexDesktopBasePackage;
-  };
-in
-{
+{ localPackages, ... }: {
   programs.codexDesktopLinux = {
     enable = true;
-    package = codexDesktopPackage;
+    package = localPackages.codexDesktop;
   };
 
   home.file = {

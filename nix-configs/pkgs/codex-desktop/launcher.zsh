@@ -1,0 +1,2 @@
+@patchBrowserCache@
+exec @baseExecutable@ "$@"

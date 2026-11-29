@@ -7,7 +7,7 @@
   nix-darwin,
   nix-homebrew,
   personal-skills,
-  playwrightCliFor,
+  playwright,
   system,
 }:
 {
@@ -50,7 +50,6 @@ nix-darwin.lib.darwinSystem {
           useUserPackages = true;
           backupFileExtension = "hm-backup";
           extraSpecialArgs = {
-            playwrightCli = playwrightCliFor system;
             inherit
               arto
               editor
@@ -61,7 +60,7 @@ nix-darwin.lib.darwinSystem {
               ;
             dotfilesPath = config.t4ko.dotfilesPath;
             localPackages = import ../pkgs {
-              inherit pkgs;
+              inherit pkgs playwright;
             };
           };
           users.${username} = import homeConfiguration;

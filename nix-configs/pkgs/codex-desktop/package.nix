@@ -3,26 +3,33 @@
   pkgs,
 }:
 let
+  inherit (pkgs) lib;
+  writeZshApplication = import ../../lib/write-zsh-application.nix { inherit pkgs; };
   appDir = "${basePackage}/opt/codex-desktop";
-  patchBrowserCache = pkgs.writeScript "codex-desktop-patch-browser-cache" (
-    "#!${pkgs.zsh}/bin/zsh -f\n"
-    +
-      pkgs.lib.replaceStrings
+  patchBrowserCache = writeZshApplication {
+    name = "codex-desktop-patch-browser-cache";
+    strict = false;
+    text =
+      lib.replaceStrings
         [ "@appDir@" "@gnugrep@" "@coreutils@" "@findutils@" ]
         [ appDir (toString pkgs.gnugrep) (toString pkgs.coreutils) (toString pkgs.findutils) ]
-        (builtins.readFile ./patch-browser-cache.zsh)
-  );
+        (builtins.readFile ./patch-browser-cache.zsh);
+  };
   fixDesktopFile = pkgs.writeText "codex-desktop-fix-desktop-file.zsh" (
-    pkgs.lib.replaceStrings
+    lib.replaceStrings
       [ "@basePackage@" "@gnugrep@" "@gnused@" ]
       [ (toString basePackage) (toString pkgs.gnugrep) (toString pkgs.gnused) ]
       (builtins.readFile ./fix-desktop-file.zsh)
   );
-  launcher = pkgs.writeScript "codex-desktop" ''
-    #!${pkgs.zsh}/bin/zsh -f
-    ${patchBrowserCache}
-    exec ${basePackage}/bin/codex-desktop "$@"
-  '';
+  launcher = writeZshApplication {
+    name = "codex-desktop";
+    strict = false;
+    text =
+      lib.replaceStrings
+        [ "@patchBrowserCache@" "@baseExecutable@" ]
+        [ (lib.getExe patchBrowserCache) "${basePackage}/bin/codex-desktop" ]
+        (builtins.readFile ./launcher.zsh);
+  };
 in
 pkgs.symlinkJoin {
   name = "${basePackage.name}-browser-cache-fix";
@@ -30,10 +37,10 @@ pkgs.symlinkJoin {
 
   postBuild = ''
     rm -f "$out/bin/codex-desktop"
-    ln -s ${launcher} "$out/bin/codex-desktop"
+    ln -s ${lib.getExe launcher} "$out/bin/codex-desktop"
 
     mkdir -p "$out/libexec"
-    ln -s ${patchBrowserCache} "$out/libexec/codex-desktop-patch-browser-cache"
+    ln -s ${lib.getExe patchBrowserCache} "$out/libexec/codex-desktop-patch-browser-cache"
 
     ${pkgs.zsh}/bin/zsh -fe ${fixDesktopFile}
   '';

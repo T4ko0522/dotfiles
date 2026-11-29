@@ -13,7 +13,7 @@
   nixpkgs,
   nixvim,
   personal-skills,
-  playwrightCliFor,
+  playwright,
   serpantinum,
   spotify-cli,
   system,
@@ -57,11 +57,13 @@ nixpkgs.lib.nixosSystem {
       { pkgs, ... }:
       let
         localPackages =
-          (import ../pkgs { inherit pkgs; })
+          (import ../pkgs { inherit pkgs playwright; })
           // import ../pkgs/linux.nix {
             inherit pkgs;
+            codexDesktopBasePackage = codex-desktop-linux.packages.${system}.codex-desktop;
             inirPackage = inir.packages.${system}.default;
             linuxWallpaperenginePackage = linux-wallpaperengine.packages.${system}.default;
+            vicinaeExtensionLib = vicinae.lib.${system};
           };
       in
       {
@@ -72,10 +74,8 @@ nixpkgs.lib.nixosSystem {
           useUserPackages = true;
           backupFileExtension = "hm-backup";
           extraSpecialArgs = {
-            playwrightCli = playwrightCliFor system;
             inherit
               arto
-              codex-desktop-linux
               dotfilesPath
               editor
               handy
@@ -86,7 +86,6 @@ nixpkgs.lib.nixosSystem {
               personal-skills
               serpantinum
               username
-              vicinae
               ;
           };
           sharedModules = [

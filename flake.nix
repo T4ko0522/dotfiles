@@ -106,46 +106,6 @@
     }:
     let
       system = "x86_64-linux";
-      # Upstream injects --browser into commands that reject it (eval, close, etc.).
-      playwrightCliFor =
-        system:
-        let
-          browserPkgs = playwright.inputs.nixpkgs.legacyPackages.${system}.extend (
-            _: prev: {
-              libjxl = prev.libjxl.overrideAttrs (old: {
-                # Upstream WebKit clears postInstall but retains the benchmark output.
-                preFixup = (old.preFixup or "") + ''
-                  moveToOutput "bin/benchmark_xl" "$benchmark"
-                '';
-              });
-            }
-          );
-          playwrightPackages = import "${playwright}/packages.nix" { pkgs = browserPkgs; };
-        in
-        playwrightPackages.playwright-cli.overrideAttrs (
-          old:
-          let
-            browserFlag = "--browser chromium";
-            browserEnv = "export PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1";
-          in
-          assert nixpkgs.lib.hasInfix browserFlag old.postFixup;
-          assert nixpkgs.lib.hasInfix browserEnv old.postFixup;
-          {
-            postFixup =
-              nixpkgs.lib.replaceStrings
-                [ browserFlag browserEnv ]
-                [
-                  ""
-                  (
-                    browserEnv
-                    + ''
-                      export PLAYWRIGHT_MCP_BROWSER="\''${PLAYWRIGHT_MCP_BROWSER:-chromium}"
-                    ''
-                  )
-                ]
-                old.postFixup;
-          }
-        );
       keyboardLayout = {
         xkbLayout = "jp";
         xkbModel = "jp106";
@@ -168,7 +128,7 @@
           nixpkgs
           nixvim
           personal-skills
-          playwrightCliFor
+          playwright
           serpantinum
           spotify-cli
           system
@@ -188,7 +148,7 @@
           nix-darwin
           nix-homebrew
           personal-skills
-          playwrightCliFor
+          playwright
           ;
         system = "aarch64-darwin";
       };

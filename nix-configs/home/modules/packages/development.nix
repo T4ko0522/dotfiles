@@ -1,7 +1,6 @@
 {
   localPackages,
   pkgs,
-  playwrightCli,
   ...
 }:
 {
@@ -9,7 +8,7 @@
     rustup
     nodejs
     localPackages.vitePlus
-    playwrightCli
+    localPackages.playwrightCli
     playwright-test
     deno
     bun
