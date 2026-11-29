@@ -77,12 +77,11 @@ in
   ++ inir.passthru.deps.fonts;
   fonts.fontconfig.enable = true;
 
-  systemd.user.services.inir = {
+  systemd.user.services.inir = lib.mkIf (!desktopShellEnabled) {
     Unit = {
       Description = "iNiR notifications, desktop widgets and capture tools";
-      PartOf = [ "niri.service" ] ++ lib.optional desktopShellEnabled "classic-desktop.target";
+      PartOf = [ "niri.service" ];
       After = [ "niri.service" ];
-      Conflicts = lib.optional desktopShellEnabled "inir-capture.service";
     };
     Service = {
       Type = "dbus";
@@ -97,9 +96,7 @@ in
       RestartSec = "2s";
       TimeoutStartSec = "15s";
     };
-    Install.WantedBy = [
-      (if desktopShellEnabled then "classic-desktop.target" else "niri.service")
-    ];
+    Install.WantedBy = [ "niri.service" ];
   };
 
   systemd.user.services.inir-capture = lib.mkIf desktopShellEnabled {
@@ -107,7 +104,6 @@ in
       Description = "iNiR desktop widgets and region capture tools for Dux Shell";
       PartOf = [ "dux-shell.service" ];
       After = [ "niri.service" ];
-      Conflicts = [ "inir.service" ];
     };
     Service = {
       Type = "exec";

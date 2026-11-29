@@ -13,12 +13,11 @@ let
   wallpaper = config.t4ko.wallpaper;
   desktopShellEnabled = config.t4ko.desktopShell.enable or false;
   desktopShellCommand = lib.getExe config.t4ko.desktopShell.command;
-  captureCommand =
-    action:
+  captureMenuCommand =
     if desktopShellEnabled then
-      ''"${desktopShellCommand}" "capture" "${action}"''
+      ''"${desktopShellCommand}" "capture" "menu"''
     else
-      ''"${lib.getExe localPackages.inir}" "region" "${action}"'';
+      ''"${lib.getExe localPackages.inir}" "region" "menu"'';
   classicStartup = lib.optionalString (!desktopShellEnabled) ''
     spawn-at-startup "noctalia"
     spawn-at-startup "${lib.getExe config.t4ko.pensoDock.package}"
@@ -150,11 +149,7 @@ in
             "@quick-shell-command@"
             "@quick-shell-mod-f-command@"
             "@lockscreen-command@"
-            "@capture-screenshot-command@"
             "@capture-menu-command@"
-            "@capture-record-command@"
-            "@capture-ocr-command@"
-            "@notifications-command@"
             "@window-switcher-command@"
             "@control-center-command@"
             "@desktop-shell-keybinds@"
@@ -163,16 +158,7 @@ in
             (lib.getExe quickShell.command)
             (lib.getExe quickShell.modFCommand)
             lockscreenCommand
-            (captureCommand "screenshot")
-            (captureCommand "menu")
-            (captureCommand "record")
-            (captureCommand "ocr")
-            (
-              if desktopShellEnabled then
-                ''"${desktopShellCommand}" "notifications"''
-              else
-                ''"${lib.getExe localPackages.inir}" "sidebarRight" "toggle"''
-            )
+            captureMenuCommand
             (
               if desktopShellEnabled then
                 ''"${desktopShellCommand}" "window-switcher"''

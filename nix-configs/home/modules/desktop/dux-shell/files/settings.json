@@ -100,39 +100,11 @@
       "enabled": false
     }
   ],
-  "desktopWidgetInstances": [
-    {
-      "id": "dw_clock",
-      "widgetType": "desktopClock",
-      "name": "Clock",
-      "enabled": true,
-      "config": {
-        "x": 32,
-        "y": 78,
-        "width": 280,
-        "height": 180,
-        "style": "digital",
-        "showDate": true
-      }
-    },
-    {
-      "id": "dw_system_monitor",
-      "widgetType": "systemMonitor",
-      "name": "System Monitor",
-      "enabled": true,
-      "config": {
-        "x": 32,
-        "y": 280,
-        "width": 320,
-        "height": 350,
-        "showHeader": true
-      }
-    }
-  ],
+  "desktopWidgetInstances": [],
   "soundsEnabled": true,
   "soundNewNotification": true,
   "muteSoundsWhenMediaPlaying": false,
-  "useSystemSoundTheme": false,
+  "useSystemSoundTheme": true,
   "controlCenterWidgets": [
     {
       "id": "user",

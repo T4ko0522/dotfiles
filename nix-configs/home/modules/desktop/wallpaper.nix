@@ -435,7 +435,7 @@ in
           };
         };
 
-        wallpaper-backdrop = {
+        wallpaper-backdrop = lib.mkIf (!themeEnabled) {
           Unit = {
             Description = "Refresh Noctalia Overview backgrounds for changed wallpapers";
             After = [ engineUnit ];
@@ -471,7 +471,7 @@ in
           Install.WantedBy = [ "graphical-session.target" ];
         };
 
-        wallpaper-time-of-day = lib.mkIf cfg.scheduleEnabled {
+        wallpaper-time-of-day = lib.mkIf (!themeEnabled && cfg.scheduleEnabled) {
           Unit.Description = "Apply the current time-of-day wallpaper preset";
           Service = {
             Type = "oneshot";
@@ -480,7 +480,7 @@ in
         };
       };
 
-      paths.wallpaper-backdrop = {
+      paths.wallpaper-backdrop = lib.mkIf (!themeEnabled) {
         Unit = {
           Description = "Watch Wallpaper Engine assignments for Overview backgrounds";
           PartOf = [ "graphical-session.target" ];
@@ -498,7 +498,7 @@ in
         Install.WantedBy = [ "graphical-session.target" ];
       };
 
-      timers.wallpaper-time-of-day = lib.mkIf cfg.scheduleEnabled {
+      timers.wallpaper-time-of-day = lib.mkIf (!themeEnabled && cfg.scheduleEnabled) {
         Unit.Description = "Switch the wallpaper preset by time of day";
         Timer = {
           OnCalendar = [

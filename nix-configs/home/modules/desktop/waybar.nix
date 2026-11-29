@@ -6,6 +6,7 @@
   ...
 }:
 let
+  enabled = !(config.t4ko.desktopShell.enable or false);
   c = config.t4ko.desktop.paletteColors;
   paletteCss = config.t4ko.desktop.paletteCss;
   themedStyle = file: ''@import url("${paletteCss}");'' + "\n" + builtins.readFile file;
@@ -64,7 +65,7 @@ let
   };
 in
 {
-  xdg.configFile = {
+  xdg.configFile = lib.mkIf enabled {
     "waybar/config".force = true;
     "nwg-bar/power-menu.json".text = builtins.toJSON [
       {
@@ -87,7 +88,7 @@ in
     "nwg-bar/power-menu.css".text = themedStyle ./waybar/files/power-menu.css;
   };
 
-  programs.waybar = {
+  programs.waybar = lib.mkIf enabled {
     enable = true;
     systemd.enable = true;
     settings = {
@@ -442,21 +443,12 @@ in
     style = themedStyle ./waybar/files/style.css;
   };
 
-  systemd.user.services.waybar = {
+  systemd.user.services.waybar = lib.mkIf enabled {
     Service = {
       ExecStartPre = "${lib.getExe stopPreviousWaybar} %u";
       # Home Manager's default command skips the launcher that selects the eco-mode configuration.
       ExecStart = lib.mkForce (lib.getExe waybarLauncher);
     };
-    Unit = {
-      X-SwitchMethod = "restart";
-      PartOf = lib.mkIf (config.t4ko.desktopShell.enable or false) [
-        "classic-desktop.target"
-      ];
-    };
-    # Home Manager otherwise starts Waybar for every graphical session.
-    Install.WantedBy = lib.mkIf (config.t4ko.desktopShell.enable or false) (
-      lib.mkForce [ "classic-desktop.target" ]
-    );
+    Unit.X-SwitchMethod = "restart";
   };
 }

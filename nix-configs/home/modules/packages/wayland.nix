@@ -14,7 +14,6 @@
     pamixer
     localPackages.serpantinum
     localPackages.waycal
-    waybar
     wl-clipboard
     xclip
     wtype

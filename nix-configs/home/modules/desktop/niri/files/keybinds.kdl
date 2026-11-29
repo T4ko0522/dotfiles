@@ -53,10 +53,6 @@ Mod+Minus { set-column-width "-10%"; }
 Mod+Equal { set-column-width "+10%"; }
 
 Print hotkey-overlay-title="Region Tools" { spawn @capture-menu-command@; }
-Mod+Shift+S hotkey-overlay-title="Screenshot" { spawn @capture-screenshot-command@; }
-Shift+Print hotkey-overlay-title="Record Region" { spawn @capture-record-command@; }
-Mod+Shift+X hotkey-overlay-title="OCR" { spawn @capture-ocr-command@; }
-Mod+Ctrl+N hotkey-overlay-title="Notifications" { spawn @notifications-command@; }
 
 XF86AudioRaiseVolume allow-when-locked=true { spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "0.1+"; }
 XF86AudioLowerVolume allow-when-locked=true { spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "0.1-"; }

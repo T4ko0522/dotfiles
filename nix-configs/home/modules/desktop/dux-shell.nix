@@ -14,7 +14,6 @@ let
     duxTools
     serpantinum
     ;
-  noctalia = config.programs.noctalia.package;
   pensoDock = config.t4ko.pensoDock.package;
   monitors = config.t4ko.niri.monitors;
   portraitOutputs = lib.attrNames (
@@ -129,40 +128,20 @@ let
       WALLPAPER_WORKSHOP_COMMAND = lib.getExe config.t4ko.wallpaper.workshopCommand;
     };
     runtimeInputs = [
-      pkgs.bash
-      pkgs.coreutils
       duxShell
       duxTools
       localPackages.inir
-      noctalia
+      pkgs.coreutils
       pkgs.jq
       pkgs.niri
-      pkgs.pulseaudio
-      pkgs.python3
       pkgs.systemd
-      pkgs.tesseract
-      pkgs.util-linux
-      pkgs.wf-recorder
-      serpantinum
     ];
     text = builtins.readFile ./dux-shell/files/desktop-shell.zsh;
   };
-  waitForNotifications = writeZshApplication {
-    name = "wait-for-desktop-notifications";
-    runtimeInputs = [
-      pkgs.coreutils
-      pkgs.gnugrep
-      pkgs.systemd
-    ];
-    text = builtins.readFile ./dux-shell/files/wait-for-notifications.zsh;
-  };
-  classicTarget = "classic-desktop.target";
   duxUnit = "dux-shell.service";
-  serpantinumUnit = "serpantinum.service";
   serpantinumPrepareUnit = "serpantinum-prepare.service";
   serpantinumWidgetsUnit = "serpantinum-desktop-widgets.service";
   graphicalSession = "graphical-session.target";
-  systemctl = lib.getExe' pkgs.systemd "systemctl";
   runtimePath = lib.makeBinPath [
     codexbar
     duxShell
@@ -191,17 +170,10 @@ let
     "XDG_STATE_HOME=${config.xdg.stateHome}"
   ];
   visualizerEnvironment = "SERPANTINUM_VISUALIZER_SINK=serpantinum_sink";
-  classicUnit = {
-    PartOf = [
-      graphicalSession
-      classicTarget
-    ];
-    After = [ "niri.service" ];
-  };
 in
 {
   options.t4ko.desktopShell = {
-    enable = lib.mkEnableOption "Dux Shell and Niri desktop shell switching";
+    enable = lib.mkEnableOption "Dux Shell desktop for Niri";
     serpantinumWidgetLayouts = lib.mkOption {
       type = lib.types.attrsOf lib.types.path;
       default = { };
@@ -212,7 +184,7 @@ in
       readOnly = true;
       internal = true;
       default = command;
-      description = "Command for switching desktop shells and opening their panels.";
+      description = "Command for opening Dux Shell panels and companion tools.";
     };
     themeCommand = lib.mkOption {
       type = lib.types.package;
@@ -253,24 +225,6 @@ in
         Install.WantedBy = [ graphicalSession ];
       };
 
-      targets.classic-desktop.Unit = {
-        Description = "Waybar and iNiR desktop";
-        PartOf = [ graphicalSession ];
-        Conflicts = [
-          duxUnit
-          serpantinumUnit
-        ];
-        Requires = [
-          "desktop-noctalia.service"
-          "inir.service"
-          "waybar.service"
-        ];
-        Wants = [
-          "desktop-penso-dock.service"
-          "desktop-wallpaper-restore.service"
-        ];
-      };
-
       services = {
         desktop-shell-wallpaper-theme = {
           Unit = {
@@ -295,18 +249,13 @@ in
             ];
             Requisite = [ graphicalSession ];
             Before = [ "tray.target" ];
-            Conflicts = [
-              classicTarget
-              serpantinumUnit
-              "inir.service"
-              "waybar.service"
-            ];
             Wants = [
               "inir-capture.service"
               "serpantinum-audio.service"
               serpantinumPrepareUnit
               serpantinumWidgetsUnit
               "dux-search.service"
+              "dux-penso-dock.service"
               "dux-wallpaper-restore.service"
             ];
           };
@@ -364,7 +313,6 @@ in
               duxUnit
               serpantinumPrepareUnit
             ];
-            Conflicts = [ serpantinumUnit ];
           };
           Service = {
             Environment = xdgEnvironment ++ [
@@ -419,71 +367,16 @@ in
           };
         };
 
-        serpantinum = {
+        dux-penso-dock = {
           Unit = {
-            Description = "Serpantinum desktop";
-            PartOf = [ graphicalSession ];
-            Requires = [ serpantinumPrepareUnit ];
-            After = [
-              "niri.service"
-              serpantinumPrepareUnit
-            ];
-            Conflicts = [
-              classicTarget
-              duxUnit
-              "inir.service"
-              "inir-capture.service"
-              "waybar.service"
-              "serpantinum-audio.service"
-            ];
-          };
-          Service = {
-            Type = "exec";
-            Environment = xdgEnvironment ++ [
-              shellPath
-              visualizerEnvironment
-            ];
-            ExecStart = "${lib.getExe' serpantinum "serpantinumd"} start";
-            ExecStartPost = "${lib.getExe waitForNotifications} ${serpantinumUnit}";
-            Restart = "on-failure";
-            TimeoutStartSec = "30s";
-          };
-        };
-
-        desktop-noctalia = {
-          Unit = classicUnit // {
-            Description = "Noctalia panels and tray for the classic desktop";
-          };
-          Service.ExecStart = lib.getExe noctalia;
-        };
-
-        desktop-penso-dock = {
-          Unit = classicUnit // {
-            Description = "Penso Dock for the classic desktop";
+            Description = "Penso Dock for Dux Shell";
+            PartOf = [ duxUnit ];
+            After = [ "niri.service" ];
           };
           Service.ExecStart = lib.getExe pensoDock;
         };
 
-        desktop-wallpaper-restore = {
-          Unit = classicUnit // {
-            Description = "Restore the Wallpaper Engine preset for the classic desktop";
-          };
-          Service = {
-            Type = "oneshot";
-            ExecStart = lib.getExe config.t4ko.wallpaper.restoreCommand;
-          };
-        };
-
-        wallpaper-engine.Unit.PartOf = [
-          duxUnit
-          classicTarget
-        ];
-        wallpaper-backdrop.Service.ExecCondition = lib.mkBefore [
-          "${systemctl} --user is-active --quiet ${classicTarget}"
-        ];
-        wallpaper-time-of-day.Service = lib.mkIf config.t4ko.wallpaper.scheduleEnabled {
-          ExecCondition = "${systemctl} --user is-active --quiet ${classicTarget}";
-        };
+        wallpaper-engine.Unit.PartOf = [ duxUnit ];
       };
     };
   };
