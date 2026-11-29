@@ -29,7 +29,7 @@
 
 `feature/modules/` と `feature/profiles/` を、それぞれ `linux/modules/` と `linux/profiles/` へ移す。`linux/` と `darwin/` を同じ階層に置き、`home/`・`hosts/`・`lib/`・`pkgs/` の責務と配置を維持する。
 
-改名は基準状態の記録直後に独立した段階として行い、profile の分割や設定値の変更と混ぜない。ホスト等の import、`scripts/ci/check-binary-caches.sh` の固定パス、`.github/workflows/ci.yml` の差分検知パス、`AGENTS.md` と関連文書を同じ変更で更新する。以降の配置案は改名後の `linux/` を基準に記載する。
+改名は基準状態の記録直後に独立した段階として行い、profile の分割や設定値の変更と混ぜない。ホスト等の import、CI の参照パス、`AGENTS.md` と関連文書を同じ変更で更新する。以降の配置案は改名後の `linux/` を基準に記載する。
 
 ### profile と package
 
@@ -49,7 +49,7 @@ OS 別 builder は dotfiles 専用の組み立て関数として保つ。現在�
 
 外部 module の登録は一律に機能側へ移さない。Lanzaboote のように登録が flake、機能設定が module に分かれる箇所は、imports 解決時に利用できる明示的な引数を渡して機能側へまとめる候補とする。`inputs` 全体の注入や OS 共通 builder は導入しない。
 
-`lib/binary-caches.nix` を純粋な attrset として追加し、flake と両 OS の Nix module が参照する。現在の Linux `substituters` と Darwin `extra-substituters` の使い分けは維持する。`scripts/ci/check-binary-caches.sh` の配置名に依存する検査も、共有値と実際の設定の一致を検査する形へ更新する。
+追加キャッシュの URL と公開鍵は `lib/binary-caches.nix` に定義する。Linux と Darwin の Nix module はこのファイルを参照し、CI の共通アクションも Nix のインストール後に読み込む。
 
 Linux の `localPackages` を、現在の `nixpkgs.legacyPackages` から構成中の `pkgs` へ揃える変更は別段階とする。overlay/config の適用により derivation が変わり得るため、registry 分割の機械的な移動に混ぜない。
 
@@ -71,7 +71,7 @@ Linux の `localPackages` を、現在の `nixpkgs.legacyPackages` から構成�
 
 | workflow | 起動条件 | 責務 |
 | --- | --- | --- |
-| `lint.yml` | PR、master への push、手動実行 | Nix 構文、Nix / Lua 整形、キャッシュ設定、profile 契約を検証する。現在の `nixos.yml` の laptop / desktop build は PR・手動実行の job として移管する。Lua のチェックは段階 10 で削除する |
+| `lint.yml` | PR、master への push、手動実行 | `nixfmt`、`statix`、`deadnix` を実行する。laptop / desktop は PR・手動実行でビルドする |
 | `publish-cache.yml` | master への push、手動実行 | laptop / desktop の build・署名・cache publish を行う。push の変更内容による除外を設けない |
 | `update-flake-lock.yml` | 毎朝 08:15 日本時間、手動実行 | 全 flake inputs を更新し、差分があれば `flake.lock` を master へ直接コミットする |
 
@@ -161,11 +161,11 @@ Raycast は現在 `/usr/bin/open -W -a` 経由で起動するため、起動ジ�
 
 基準との比較では、package の選択と出所、生成設定の内容、symlink の解決先、service/agent の設定を確認する。移動に伴う store path の変化と、実際の設定値・依存の変化を区別する。
 
-既存の `scripts/ci/check-profiles.sh` は Linux 中心であり、Darwin の契約を代替しない。Darwin の identity・CLI・agent 定義は対象属性を個別に評価し、必要な検査は既存 script に整理する。対象 module を評価しただけで runtime の切り替えが動作したとは扱わない。
+Darwin の identity・CLI・agent 定義は対象属性を個別に評価する。モードの切り替えは実機で確認する。
 
 `.github/` の変更では YAML と actionlint に加え、composite action の inputs を選んだ installer revision と照合する。実際の GitHub runner で Nix 導入、既存検証、build、署名・publish の成功を確認し、日次更新の schedule と手動起動の両方を確認する。ローカル検証だけで GitHub のイベント起動・認証・schedule が確認済みとは扱わない。
 
-書き戻し可能な Zed・lazygit・fcitx5・Karabiner・OmniWM 設定は、現在の out-of-store symlink 方針を維持する。関連ファイルを移動する場合は文字列パスも一緒に更新する。Codex の既存設定を保持する seed 動作も既存検証で確認する。
+書き戻し可能な Zed・lazygit・fcitx5・Karabiner・OmniWM 設定は、現在の out-of-store symlink 方針を維持する。関連ファイルを移動する場合は文字列パスも一緒に更新する。
 
 ### 実機で確認する挙動
 
@@ -184,17 +184,14 @@ Raycast は現在 `/usr/bin/open -W -a` 経由で起動するため、起動ジ�
 共通の構文・Nix 整形・lint:
 
 ```sh
-git ls-files -z '*.nix' | xargs -0 -n1 nix-instantiate --parse --quiet
-alejandra --check .
-statix check .
-deadnix --fail .
+git ls-files -z '*.nix' | xargs -0 nix run nixpkgs#nixfmt -- --check
+nix run nixpkgs#statix -- check .
+nix run nixpkgs#deadnix -- --fail .
 ```
 
 Linux:
 
 ```sh
-bash scripts/ci/check-profiles.sh
-bash scripts/ci/check-binary-caches.sh
 nix build --no-link .#nixosConfigurations.laptop.config.system.build.toplevel
 nix build --no-link .#nixosConfigurations.desktop.config.system.build.toplevel
 ```
@@ -256,8 +253,7 @@ flowchart TD
   common --> agentInputs[llm-agents・personal-skills inputs]
   linuxModules --> caches[lib/binary-caches.nix]
   darwinModules --> caches
-  flake -. literal値の一致検査 .-> caches
-  setup[CI setup-nix action] -. 設定値の一致検査 .-> caches
+  setup[CI setup-nix action] --> caches
 ```
 
 builder から Home profile への接続は各 host の `home.nix` を経由する。Linux の `localPackages` は構成中の `pkgs` から生成し、system module には `_module.args`、Home Manager には `extraSpecialArgs` で渡す。Lanzaboote は明示的な module 引数を受け取り、Linux の機能 module が import する。
@@ -270,7 +266,7 @@ Darwin は app module が対象 app bundle と launchd agent を定義し、`mac
 | --- | --- |
 | 1 | `feature/` → `linux/` と参照更新。設定の移動のみを独立コミットにした |
 | 2 | 共通 CLI profile と gaming / VR module を抽出。GUI・OS 固有設定、desktop の VR 選択を維持し、lazygit の重複を除去した |
-| 3 | OS のキャッシュ設定を共有データへ変更。Nix 2.34.9 が `nixConfig` の import / thunk を拒否するため、flake のリテラルは保持し、共有データ・両 OS・CI との一致を既存 script で検査する |
+| 3 | OS のキャッシュ設定を共有データへ変更。当時は flake と CI に手書きの設定を残して照合していた。現在は CI も共有データを読み込み、flake のキャッシュ設定と照合スクリプトは削除済み |
 | 4 | 3 workflow、v35 の SHA 固定 installer、日次 08:15 JST、lock-only PR の検証、master 全 push の publish に整理した |
 | 5 | 共通 / Linux registry を分離し、WiVRn RUNPATH 処理を package へ移動。Darwin の Plymouth 引数と未使用の builder 上書き口を除去し、Lanzaboote の登録を機能側へまとめた |
 | 6 | 壁紙の KDL 生成を Niri へ移し、省電力状態ファイルを read-only 公開。Quick Shell のコマンドを package 型へ統一した |

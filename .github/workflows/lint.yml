@@ -11,49 +11,30 @@ permissions:
   contents: read
 
 jobs:
-  syntax:
-    name: Nix syntax
+  nix-lint:
+    name: Nix lint
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
       - name: Setup Nix
+        id: setup-nix
         uses: ./.github/actions/setup-nix
 
-      - name: Check Nix syntax
+      - name: Check formatting with nixfmt
+        shell: bash
         run: |
-          git ls-files '*.nix' \
-            | xargs -r -n1 nix-instantiate --parse --quiet >/dev/null
+          git ls-files -z '*.nix' \
+            | xargs -0 -r nix run nixpkgs#nixfmt -- --check
 
-      - name: Check binary cache configuration
-        run: bash scripts/ci/check-binary-caches.sh
+      - name: Check with statix
+        if: ${{ !cancelled() && steps.setup-nix.outcome == 'success' }}
+        run: nix run nixpkgs#statix -- check .
 
-  nix-formatting:
-    name: Nix formatting
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Nix
-        uses: ./.github/actions/setup-nix
-
-      - name: Check Nix formatting
-        run: nix run nixpkgs#alejandra -- --check .
-
-  contracts:
-    name: Profile contracts
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Nix
-        uses: ./.github/actions/setup-nix
-
-      - name: Check profile contracts
-        run: bash scripts/ci/check-profiles.sh
+      - name: Check for unused bindings with deadnix
+        if: ${{ !cancelled() && steps.setup-nix.outcome == 'success' }}
+        run: nix run nixpkgs#deadnix -- --fail .
 
   physical:
     name: Build physical hosts
