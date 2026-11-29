@@ -10,13 +10,14 @@
     ../modules/desktop/quick-shell.nix
     ../modules/desktop/eco-mode.nix
     ../modules/desktop/niri.nix
+    ../modules/desktop/dux-shell.nix
     ../modules/desktop/app-presets.nix
     ../modules/desktop/niri-popup.nix
+    ../modules/desktop/inir.nix
     ../modules/desktop/noctalia.nix
     ../modules/desktop/penso-dock.nix
     ../modules/desktop/lockscreen.nix
     ../modules/desktop/wallpaper.nix
-    ../modules/desktop/swaync.nix
     ../modules/desktop/waybar.nix
     ../modules/apps/razer.nix
     ../modules/apps/vr.nix

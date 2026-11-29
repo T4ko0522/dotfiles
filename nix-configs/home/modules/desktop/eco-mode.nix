@@ -25,6 +25,8 @@ let
       export ECO_MODE_WALLPAPER_UNIT=${lib.escapeShellArg wallpaperUnit}
       export ECO_MODE_WALLPAPER_RESTORE=${lib.escapeShellArg (lib.getExe config.t4ko.wallpaper.restoreCommand)}
       export ECO_MODE_WALLPAPER_RESTORE_UNIT=${lib.escapeShellArg wallpaperRestoreUnit}
+      export ECO_MODE_WORKSHOP_SELECTION=${lib.escapeShellArg config.t4ko.wallpaper.workshopSelectionFile}
+      export ECO_MODE_WORKSHOP_RESTORE=${lib.escapeShellArg (lib.getExe config.t4ko.wallpaper.workshopCommand)}
       export ECO_MODE_WAYBAR_UNIT=${lib.escapeShellArg waybarUnit}
       export ECO_MODE_POWER_PROFILES_COMMAND=${lib.escapeShellArg (lib.getExe' pkgs.power-profiles-daemon "powerprofilesctl")}
       export ECO_MODE_LIGHTING_COMMAND=${

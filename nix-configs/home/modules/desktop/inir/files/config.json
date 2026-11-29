@@ -1,0 +1,76 @@
+{
+  "panelFamily": "ii",
+  "enabledPanels": [
+    "iiBackground",
+    "iiNotificationPopup",
+    "iiRecordingOsd",
+    "iiRegionSelector",
+    "iiSidebarRight"
+  ],
+  "knownPanels": [],
+  "modules": {
+    "background": true,
+    "bar": false,
+    "dock": false,
+    "lock": false,
+    "notificationPopup": true,
+    "polkit": false,
+    "regionSelector": true,
+    "verticalBar": false
+  },
+  "background": {
+    "wallpaperPath": "",
+    "thumbnailPath": "",
+    "fillMode": "fill",
+    "backend": { "provider": "native" },
+    "autoWallpaper": { "enable": false },
+    "backdrop": { "enable": false },
+    "effects": { "enableBlur": false },
+    "widgets": {
+      "adaptColorsToWallpaperPosition": false,
+      "clock": { "enable": false },
+      "powerSaving": { "enable": false },
+      "systemMonitor": {
+        "enable": true,
+        "showCpu": true,
+        "showGpu": false,
+        "showTemp": true,
+        "placementStrategy": "free",
+        "x": 16,
+        "y": 52
+      },
+      "weather": {
+        "enable": true,
+        "placementStrategy": "free",
+        "x": 1576,
+        "y": 64
+      },
+      "mediaControls": {
+        "enable": true,
+        "placementStrategy": "free",
+        "x": 1500,
+        "y": 850
+      }
+    }
+  },
+  "idle": {
+    "lockBeforeSleep": false,
+    "lockTimeout": 0,
+    "screenOffTimeout": 0,
+    "suspendTimeout": 0,
+    "onBattery": { "enable": false }
+  },
+  "powerProfiles": { "restoreOnStart": false },
+  "conflictKiller": {
+    "autoKillNotificationDaemons": false,
+    "autoKillTrays": false
+  },
+  "welcomeWizard": { "completed": true },
+  "bootGreeting": { "enable": false },
+  "shellUpdates": { "enabled": false },
+  "regionSelector": {
+    "ocrLanguage": "jpn+eng",
+    "japaneseLookup": { "enabled": false }
+  },
+  "screenRecord": { "showOsd": true }
+}

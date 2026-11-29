@@ -158,6 +158,12 @@ window-rule {
 }
 
 layer-rule {
+    match namespace="^quickshell$"
+    match namespace="^dms:blurwallpaper$"
+    place-within-backdrop true
+}
+
+layer-rule {
     match namespace="^noctalia-backdrop"
     place-within-backdrop true
 }
@@ -175,15 +181,20 @@ window-rule {
     open-maximized-to-edges true
 }
 
+window-rule {
+    match app-id="^org[.]quickshell$" title="^Serpantinum — Audio$"
+    open-floating true
+    open-focused true
+}
+
 xwayland-satellite {
     path "@xwayland-satellite@"
 }
 
 spawn-at-startup "@zsh@" "-f" "-c" "sleep 2 && fcitx5 -rd"
-spawn-at-startup "noctalia"
-spawn-at-startup "@penso-dock@"
+@classic-startup@
 @wallpaper-fallback-command@
-spawn-at-startup "@wallpaper-restore@"
+@classic-wallpaper-restore@
 
 binds {
 @keybinds@

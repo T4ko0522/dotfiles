@@ -442,10 +442,21 @@ in
     style = themedStyle ./waybar/files/style.css;
   };
 
-  systemd.user.services.waybar.Service = {
-    ExecStartPre = "${lib.getExe stopPreviousWaybar} %u";
-    # Home Manager's default command skips the launcher that selects the eco-mode configuration.
-    ExecStart = lib.mkForce (lib.getExe waybarLauncher);
+  systemd.user.services.waybar = {
+    Service = {
+      ExecStartPre = "${lib.getExe stopPreviousWaybar} %u";
+      # Home Manager's default command skips the launcher that selects the eco-mode configuration.
+      ExecStart = lib.mkForce (lib.getExe waybarLauncher);
+    };
+    Unit = {
+      X-SwitchMethod = "restart";
+      PartOf = lib.mkIf (config.t4ko.desktopShell.enable or false) [
+        "classic-desktop.target"
+      ];
+    };
+    # Home Manager otherwise starts Waybar for every graphical session.
+    Install.WantedBy = lib.mkIf (config.t4ko.desktopShell.enable or false) (
+      lib.mkForce [ "classic-desktop.target" ]
+    );
   };
-  systemd.user.services.waybar.Unit.X-SwitchMethod = "restart";
 }

@@ -3,8 +3,8 @@ Mod+Shift+Slash { show-hotkey-overlay; }
 Mod+Q { spawn "wezterm"; }
 Mod+Shift+Q { spawn "@quick-shell-command@"; }
 Alt+Space { spawn "vicinae" "open"; }
-Alt+Tab { spawn "noctalia" "msg" "window-switcher"; }
-Mod+S { spawn "noctalia" "msg" "panel-toggle" "control-center"; }
+Alt+Tab { spawn @window-switcher-command@; }
+Mod+S { spawn @control-center-command@; }
 Mod+V { spawn "vicinae" "deeplink" "vicinae://launch/clipboard/history"; }
 Mod+E { close-window; }
 Mod+D { toggle-overview; }
@@ -52,11 +52,15 @@ Mod+Alt+L { spawn "@lockscreen-command@"; }
 Mod+Minus { set-column-width "-10%"; }
 Mod+Equal { set-column-width "+10%"; }
 
-Print { screenshot; }
-Ctrl+Print { screenshot-screen; }
-Alt+Print { screenshot-window; }
+Print hotkey-overlay-title="Region Tools" { spawn @capture-menu-command@; }
+Mod+Shift+S hotkey-overlay-title="Screenshot" { spawn @capture-screenshot-command@; }
+Shift+Print hotkey-overlay-title="Record Region" { spawn @capture-record-command@; }
+Mod+Shift+X hotkey-overlay-title="OCR" { spawn @capture-ocr-command@; }
+Mod+Ctrl+N hotkey-overlay-title="Notifications" { spawn @notifications-command@; }
 
 XF86AudioRaiseVolume allow-when-locked=true { spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "0.1+"; }
 XF86AudioLowerVolume allow-when-locked=true { spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "0.1-"; }
 XF86AudioMute allow-when-locked=true { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SINK@" "toggle"; }
 XF86AudioMicMute allow-when-locked=true { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SOURCE@" "toggle"; }
+
+@desktop-shell-keybinds@

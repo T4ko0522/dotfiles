@@ -1,0 +1,24 @@
+Mod+Shift+F9 hotkey-overlay-title="Switch to Serpantinum" { spawn "@desktop-shell@" "serpantinum"; }
+Mod+Shift+F10 hotkey-overlay-title="Switch to Dux Shell" { spawn "@desktop-shell@" "dux"; }
+Mod+Shift+F11 hotkey-overlay-title="Restore classic desktop" { spawn "@desktop-shell@" "original"; }
+
+F1 hotkey-overlay-title="Desktop settings" { spawn "@desktop-shell@" "ipc" "settings" "focusOrToggle"; }
+F2 hotkey-overlay-title="Application search" { spawn "@desktop-shell@" "ipc" "spotlight" "toggle"; }
+F3 hotkey-overlay-title="Dux Shell desktop widgets" { spawn "@desktop-shell@" "widgets" "dux"; }
+Mod+F3 hotkey-overlay-title="iNiR desktop widgets" { spawn "@desktop-shell@" "widgets" "inir"; }
+Mod+Shift+F3 hotkey-overlay-title="Serpantinum desktop widgets" { spawn "@desktop-shell@" "widgets" "serpantinum"; }
+F4 hotkey-overlay-title="Control center" { spawn "@desktop-shell@" "control-center"; }
+F5 hotkey-overlay-title="Region screenshot" { spawn "@desktop-shell@" "screenshot" "region"; }
+F7 hotkey-overlay-title="Clipboard history" { spawn "@desktop-shell@" "ipc" "clipboard" "toggle"; }
+F8 hotkey-overlay-title="Process monitor" { spawn "@desktop-shell@" "ipc" "processlist" "focusOrToggle"; }
+F9 hotkey-overlay-title="Equalizer" { spawn "@desktop-shell@" "dash" "equalizer"; }
+F10 hotkey-overlay-title="Media" { spawn "@desktop-shell@" "dash" "media"; }
+F12 hotkey-overlay-title="Notifications" { spawn "@desktop-shell@" "ipc" "notifications" "toggle"; }
+
+Ctrl+Alt+E hotkey-overlay-title="Equalizer" { spawn "@desktop-shell@" "dash" "equalizer"; }
+Ctrl+Alt+V hotkey-overlay-title="Serpantinum audio" { spawn "@desktop-shell@" "audio"; }
+Ctrl+Alt+P hotkey-overlay-title="Power menu" { spawn "@desktop-shell@" "ipc" "powermenu" "toggle"; }
+Ctrl+Alt+N hotkey-overlay-title="Notepad" { spawn "@desktop-shell@" "ipc" "notepad" "toggle"; }
+Ctrl+Alt+L hotkey-overlay-title="Calendar" { spawn "@desktop-shell@" "calendar"; }
+Mod+Shift+W hotkey-overlay-title="Wallpaper (Steam Workshop)" { spawn "@desktop-shell@" "wallpaper"; }
+Ctrl+Alt+F5 hotkey-overlay-title="Scrolling screenshot" { spawn "@desktop-shell@" "screenshot" "scroll"; }

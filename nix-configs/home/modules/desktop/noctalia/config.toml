@@ -29,48 +29,7 @@ type = "power_profile"
 enable_ddcutil = true
 
 [desktop_widgets]
-schema_version = 2
-widget_order = [
-  "desktop-widget-0000000000000002",
-  "desktop-widget-0000000000000003",
-  "desktop-widget-0000000000000004",
-]
-
-[desktop_widgets.grid]
-cell_size = 8
-major_interval = 4
-visible = true
-
-[desktop_widgets.widget.desktop-widget-0000000000000002]
-box_height = 184.0
-box_width = 392.0
-cx = 1710.0
-cy = 958.0
-output = "DP-2"
-rotation = 0.0
-type = "media_player"
-
-[desktop_widgets.widget.desktop-widget-0000000000000003]
-box_height = 152.0
-box_width = 256.0
-cx = 144.0
-cy = 120.0
-output = "DP-2"
-rotation = 0.0
-type = "sysmon"
-
-[desktop_widgets.widget.desktop-widget-0000000000000003.settings]
-stat = "cpu_usage"
-stat2 = "cpu_temp"
-
-[desktop_widgets.widget.desktop-widget-0000000000000004]
-box_height = 80.0
-box_width = 272.0
-cx = 1756.0
-cy = 104.0
-output = "DP-2"
-rotation = 0.0
-type = "weather"
+enabled = false
 
 [dock]
 enabled = false
@@ -174,7 +133,7 @@ show_unlock_hint = true
 show_weather = true
 
 [notification]
-enable_daemon = true
+enable_daemon = false
 
 [shell]
 setup_wizard_enabled = false

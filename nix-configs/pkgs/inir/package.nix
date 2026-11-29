@@ -1,9 +1,14 @@
 {
+  fetchurl,
   inirPackage,
   material-symbols,
   writeText,
 }:
 let
+  material = fetchurl {
+    url = "https://github.com/snowarch/inir-hub/releases/download/packages/ii-2.36.2.tar.gz";
+    hash = "sha256-Oz0bNPsgI4En70Oaimlyd1cWX62Nq/GPqgiVOgNS3hk=";
+  };
   fontConfig = writeText "inir-fonts.conf" ''
     <?xml version="1.0"?>
     <!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
@@ -14,14 +19,39 @@ let
   '';
 in
 inirPackage.overrideAttrs (old: {
+  postInstall = (old.postInstall or "") + ''
+    mkdir -p "$payload/modules/ii"
+    tar -xzf ${material} -C "$payload/modules/ii"
+
+    # Home Manager supplies the initial settings. Keep the existing wallpaper on first launch.
+    substituteInPlace "$payload/shell.qml" \
+      --replace-fail '        FirstRunExperience.load();' ""
+
+    # wf-recorder 0.6 removed -t (--force-yuv). The recorder already selects the output pixel format.
+    substituteInPlace "$payload/scripts/videos/record.sh" \
+      --replace-fail '        -t' ""
+
+    # Do not start swayidle just for the after-resume hook when idle handling is disabled.
+    substituteInPlace "$payload/services/Idle.qml" \
+      --replace-fail 'if (inhibit) return' \
+        'if (inhibit || (screenOffTimeout <= 0 && lockTimeout <= 0 && suspendTimeout <= 0)) return'
+
+    # Companion sessions leave notifications and wallpaper to the desktop shell.
+    substituteInPlace "$payload/services/Notifications.qml" \
+      --replace-fail 'active: !Config.isSettingsProcess' \
+        'active: !Config.isSettingsProcess && Quickshell.env("INIR_COMPANION") !== "1"'
+    patch -d "$payload" -p1 < ${./desktop-widgets.patch}
+  '';
+
   postFixup = (old.postFixup or "") + ''
-    # The upstream first-run setup copies Niri defaults into XDG_CONFIG_HOME.
+    # The bundled runtime skips upstream's first-run installer and its Niri defaults.
     wrapProgram "$out/bin/inir" \
+      --set INIR_RUNTIME_DIR "$out/share/quickshell/inir" \
       --set DCONF_PROFILE ${./inir-dconf-profile} \
       --set-default FONTCONFIG_FILE ${fontConfig} \
       --run 'export XDG_CONFIG_HOME="$HOME/.config/inir-session"'
 
     substituteInPlace "$out/share/applications/inir.desktop" \
-      --replace-fail 'Exec=inir service restart' 'Exec=inir run --daemon'
+      --replace-fail 'Exec=inir service restart' 'Exec=systemctl --user restart inir.service'
   '';
 })

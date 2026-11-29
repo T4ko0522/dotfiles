@@ -1,0 +1,86 @@
+{
+  "general": {
+    "language": "ja",
+    "muteSfx": false,
+    "sfxVolume": 40,
+    "weatherInterval": 30,
+    "weatherUnit": "metric",
+    "dailyPing": false,
+    "quickactions": true
+  },
+  "bar": {
+    "position": "top",
+    "width": 100,
+    "height": 40,
+    "opacity": 100,
+    "style": "fill",
+    "time": {
+      "format": "HH:mm:ss"
+    },
+    "autohide": false,
+    "autohideTimeout": 1000,
+    "modules": {
+      "left": [
+        "left",
+        "workspaces",
+        "focus",
+        "media"
+      ],
+      "center": [
+        [
+          "timedate",
+          "info",
+          "weather"
+        ]
+      ],
+      "right": [
+        "tray",
+        [
+          "kb",
+          "wifi",
+          "bt",
+          "vol",
+          "bat"
+        ]
+      ]
+    }
+  },
+  "theme": {
+    "borderRadius": 10,
+    "activePreset": "Duskfox",
+    "matugen": true,
+    "mode": "dark",
+    "colors": {
+      "base": "#232136",
+      "blue": "#569fba",
+      "crust": "#141224",
+      "green": "#a3be8c",
+      "mantle": "#1c1a2e",
+      "maroon": "#e06c75",
+      "mauve": "#c4a7e7",
+      "overlay0": "#56526e",
+      "overlay1": "#6e6a86",
+      "overlay2": "#817c9c",
+      "peach": "#ea9a97",
+      "pink": "#f6c177",
+      "red": "#eb6f92",
+      "sapphire": "#9ccfd8",
+      "subtext0": "#817c9c",
+      "subtext1": "#908caa",
+      "surface0": "#2a283e",
+      "surface1": "#393552",
+      "surface2": "#44415a",
+      "teal": "#9ccfd8",
+      "text": "#e0def4",
+      "yellow": "#f6c177"
+    }
+  },
+  "notifications": {
+    "dnd": false,
+    "position": "top right",
+    "sound": true
+  },
+  "launcher": {
+    "terminalCommand": "wezterm start --"
+  }
+}

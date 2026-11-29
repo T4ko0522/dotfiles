@@ -10,9 +10,23 @@ let
   cfg = config.t4ko.wallpaper;
   backdropCacheDir = "${config.xdg.cacheHome}/wallpaper-engine-backdrop";
   engineSettingsFile = "${config.xdg.configHome}/linux-wallpaperengine/settings.json";
+  workshopSelectionFile = "${config.xdg.stateHome}/wallpaper-engine-workshop/selected";
   enginePackage = localPackages.linuxWallpaperengine;
   engineCommand = lib.getExe enginePackage;
   engineUnit = "wallpaper-engine.service";
+  themeEnabled = config.t4ko.desktopShell.enable or false;
+  themeOutput = lib.findFirst (
+    output: config.t4ko.niri.monitors.${output}.focusAtStartup or false
+  ) "" cfg.monitors;
+  wallpaperCatalogue = import ./wallpaper/color-groups.nix;
+  wallpaperGroups = removeAttrs wallpaperCatalogue [ "DP-1" ];
+  wallpaperPalettes = import ../../../lib/wallpaper-theme-palettes.nix;
+  groupAssignments = lib.concatLists (
+    lib.mapAttrsToList (group: map (id: lib.nameValuePair id group)) wallpaperGroups
+  );
+  groupsFile = pkgs.writeText "wallpaper-color-groups.json" (
+    builtins.toJSON (builtins.listToAttrs groupAssignments)
+  );
   ecoModeStateFile = config.t4ko.ecoMode.enabledFile;
   noctaliaCommand = lib.getExe config.programs.noctalia.package;
   monitorScalingType = lib.types.attrsOf (
@@ -125,6 +139,24 @@ let
     name = "wallpaperengine-gui";
     text = ''exec ${lib.getExe runWithEngine} ${lib.getExe' enginePackage "wallpaperengine-gui"} "$@"'';
   };
+  wallpaperThemeCommand = writeZshApplication {
+    name = "wallpaper-theme";
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.jq
+      pkgs.niri
+    ];
+    runtimeEnv = {
+      WALLPAPER_ENGINE_SETTINGS = engineSettingsFile;
+      WALLPAPER_THEME_GROUPS = toString groupsFile;
+      WALLPAPER_THEME_OUTPUT = themeOutput;
+      WALLPAPER_THEME_PALETTE = cfg.themePaletteFile;
+      WALLPAPER_THEME_PALETTES = toString (
+        pkgs.writeText "wallpaper-theme-palettes.json" (builtins.toJSON wallpaperPalettes)
+      );
+    };
+    text = builtins.readFile ./wallpaper/files/wallpaper-theme.zsh;
+  };
   wallpaperBackdropCommand = writeZshApplication {
     name = "wallpaper-refresh-backdrops";
     runtimeInputs = [
@@ -169,6 +201,28 @@ let
     };
     text = builtins.readFile ./wallpaper/files/wallpaper-preset.sh;
   };
+  workshopCommand = writeZshApplication {
+    name = "wallpaper-workshop";
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.jq
+      pkgs.niri
+      pkgs.util-linux
+    ];
+    runtimeEnv = {
+      WALLPAPER_ECO_MODE_FILE = ecoModeStateFile;
+      WALLPAPER_ENGINE_CLI = engineCommand;
+      WALLPAPER_PLAYBACK_ARGS = runtimeArgs;
+      WALLPAPER_RUN_WITH_ENGINE = lib.getExe runWithEngine;
+      WALLPAPER_WORKSHOP_CACHE = "${config.xdg.cacheHome}/wallpaper-engine-workshop";
+      WALLPAPER_WORKSHOP_FALLBACK = "${../../../assets/wallpapers/black-plaine-nix.png}";
+      WALLPAPER_THEME_GROUPS = toString groupsFile;
+      WALLPAPER_WORKSHOP_DP1_GROUPS = builtins.toJSON wallpaperCatalogue.DP-1;
+      WALLPAPER_WORKSHOP_SCALING = builtins.toJSON cfg.perMonitorScaling;
+      WALLPAPER_WORKSHOP_SELECTION = workshopSelectionFile;
+    };
+    text = builtins.readFile ./wallpaper/files/wallpaper-workshop.zsh;
+  };
   wallpaperRestoreCommand = writeZshApplication {
     name = "wallpaper-restore";
     runtimeInputs = [ pkgs.coreutils ];
@@ -187,6 +241,12 @@ let
 in
 {
   options.t4ko.wallpaper = {
+    themePaletteFile = lib.mkOption {
+      type = lib.types.nullOr lib.types.str;
+      readOnly = true;
+      description = "Fixed palette selected by the active wallpaper's color group when Dux Shell is enabled.";
+    };
+
     wallpaperId = lib.mkOption {
       type = lib.types.str;
       default = "1810612745";
@@ -293,6 +353,18 @@ in
       description = "Command that applies a Wallpaper Engine preset.";
     };
 
+    workshopCommand = lib.mkOption {
+      type = lib.types.package;
+      readOnly = true;
+      description = "Command that lists installed Workshop wallpapers and manages their output assignments.";
+    };
+
+    workshopSelectionFile = lib.mkOption {
+      type = lib.types.str;
+      readOnly = true;
+      description = "JSON file containing the last Workshop wallpaper selected on each output.";
+    };
+
     restoreCommand = lib.mkOption {
       type = lib.types.package;
       readOnly = true;
@@ -302,11 +374,27 @@ in
 
   config = {
     t4ko.wallpaper = {
+      themePaletteFile =
+        if themeEnabled then "${config.xdg.stateHome}/wallpaper-engine/theme.json" else null;
       presetCommand = wallpaperPresetCommand;
       restoreCommand = wallpaperRestoreCommand;
+      inherit workshopCommand workshopSelectionFile;
     };
 
     assertions = [
+      {
+        assertion =
+          builtins.length groupAssignments
+          == builtins.length (builtins.attrNames (builtins.listToAttrs groupAssignments))
+          && lib.all (group: builtins.hasAttr group wallpaperPalettes) (builtins.attrNames wallpaperGroups);
+        message = "Wallpaper color groups must use defined palettes and each Workshop ID may appear in only one group.";
+      }
+      {
+        assertion = lib.all (group: builtins.hasAttr group wallpaperPalettes) (
+          builtins.attrNames wallpaperCatalogue.DP-1
+        );
+        message = "DP-1 wallpaper color groups must use defined palettes.";
+      }
       {
         assertion = lib.hasAttr cfg.activePreset cfg.presets;
         message = "t4ko.wallpaper.activePreset must be one of: ${lib.concatStringsSep ", " (lib.attrNames cfg.presets)}";
@@ -357,9 +445,30 @@ in
           };
           Service = {
             Type = "oneshot";
-            ExecCondition = "${lib.getExe' pkgs.systemd "systemctl"} --user is-active --quiet ${engineUnit}";
+            ExecCondition = [
+              "${lib.getExe' pkgs.systemd "systemctl"} --user is-active --quiet ${engineUnit}"
+            ];
             ExecStart = lib.getExe wallpaperBackdropCommand;
           };
+        };
+
+        wallpaper-theme = lib.mkIf themeEnabled {
+          Unit = {
+            Description = "Apply the fixed palette for the active wallpaper group";
+            PartOf = [ "graphical-session.target" ];
+            After = [ engineUnit ];
+            StartLimitIntervalSec = 0;
+            ConditionPathExists = [
+              engineSettingsFile
+              "!${ecoModeStateFile}"
+            ];
+          };
+          Service = {
+            Type = "oneshot";
+            ExecCondition = "${lib.getExe' pkgs.systemd "systemctl"} --user is-active --quiet ${engineUnit}";
+            ExecStart = lib.getExe wallpaperThemeCommand;
+          };
+          Install.WantedBy = [ "graphical-session.target" ];
         };
 
         wallpaper-time-of-day = lib.mkIf cfg.scheduleEnabled {
@@ -374,6 +483,15 @@ in
       paths.wallpaper-backdrop = {
         Unit = {
           Description = "Watch Wallpaper Engine assignments for Overview backgrounds";
+          PartOf = [ "graphical-session.target" ];
+        };
+        Path.PathChanged = engineSettingsFile;
+        Install.WantedBy = [ "graphical-session.target" ];
+      };
+
+      paths.wallpaper-theme = lib.mkIf themeEnabled {
+        Unit = {
+          Description = "Watch Wallpaper Engine assignments for color theme changes";
           PartOf = [ "graphical-session.target" ];
         };
         Path.PathChanged = engineSettingsFile;

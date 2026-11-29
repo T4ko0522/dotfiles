@@ -1,0 +1,17 @@
+--- a/widgets/WidgetLoader.qml
++++ b/widgets/WidgetLoader.qml
+@@ -219,2 +219,4 @@
+-            if (Array.isArray(data)) {
+-                loaderRoot.applyWidgetsArray(data, false);
++            // The var signal can deliver arrays as Qt sequence wrappers.
++            const widgets = JSON.parse(JSON.stringify(data));
++            if (Array.isArray(widgets)) {
++                loaderRoot.applyWidgetsArray(widgets, false);
+@@ -365 +367 @@
+-            if (!active && loaderRoot.isRedacting) {
++            if (!active && loaderRoot.isRedacting && saveTimer.running) {
+--- a/widgets/faces/github/GithubFace.qml
++++ b/widgets/faces/github/GithubFace.qml
+@@ -287 +287 @@
+-            fetchGithubHtml(cleanUser, year);
++            root.fetchGithubHtml(cleanUser, year);

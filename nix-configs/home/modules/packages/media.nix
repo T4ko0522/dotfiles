@@ -13,7 +13,6 @@
     gimp
     imv
     localPackages.librepods
-    localPackages.kooha
     mpv
     obs-studio
     yt-dlp

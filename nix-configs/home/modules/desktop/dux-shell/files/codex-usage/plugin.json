@@ -1,0 +1,15 @@
+{
+  "id": "codexUsage",
+  "name": "Codex 使用量",
+  "description": "Codex の残り使用枠とリセットまでの時間",
+  "version": "1.0.0",
+  "author": "t4ko",
+  "type": "composite",
+  "capabilities": ["daemon", "dankbar-widget"],
+  "components": {
+    "daemon": "./usage-daemon.qml",
+    "widget": "./usage-widget.qml"
+  },
+  "icon": "data_usage",
+  "requires_dms": ">=2.1.2"
+}

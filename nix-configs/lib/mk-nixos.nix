@@ -1,6 +1,7 @@
 {
   arto,
   codex-desktop-linux,
+  dux-shell,
   home-manager,
   handy,
   inir,
@@ -62,6 +63,10 @@ nixpkgs.lib.nixosSystem {
             inherit pkgs;
             codexDesktopBasePackage = codex-desktop-linux.packages.${system}.codex-desktop;
             inirPackage = inir.packages.${system}.default;
+            duxCommon = dux-shell.inputs.dank-qml-common;
+            duxShellPackage = dux-shell.packages.${system}.default;
+            duxPkgs = dux-shell.inputs.nixpkgs.legacyPackages.${system};
+            serpantinumPackage = serpantinum.packages.${system}.default;
             linuxWallpaperenginePackage = linux-wallpaperengine.packages.${system}.default;
             vicinaeExtensionLib = vicinae.lib.${system};
           };
@@ -84,7 +89,6 @@ nixpkgs.lib.nixosSystem {
               llm-agents
               localPackages
               personal-skills
-              serpantinum
               username
               ;
           };

@@ -1,0 +1,288 @@
+{
+  "configVersion": 42,
+  "frameEnabled": false,
+  "dockConfigs": [
+    {
+      "id": "dock",
+      "name": "Dock",
+      "enabled": false
+    }
+  ],
+  "barConfigs": [
+    {
+      "id": "default",
+      "name": "Main Bar",
+      "enabled": true,
+      "position": 0,
+      "leftWidgets": [
+        {
+          "id": "powerMenuButton",
+          "overflowMode": "bar"
+        },
+        "music"
+      ],
+      "centerWidgets": [
+        {
+          "id": "workspaceSwitcher",
+          "overflowMode": "bar"
+        },
+        "cpuUsage",
+        "memUsage"
+      ],
+      "rightWidgets": [
+        {
+          "id": "codexUsage",
+          "overflowMode": "bar"
+        },
+        {
+          "id": "runningApps",
+          "runningAppsGroupByApp": true,
+          "runningAppsCurrentWorkspace": false,
+          "runningAppsCurrentMonitor": false,
+          "overflowMode": "bar"
+        },
+        {
+          "id": "systemTray",
+          "overflowMode": "bar"
+        },
+        {
+          "id": "notificationButton",
+          "overflowMode": "bar"
+        },
+        {
+          "id": "weather",
+          "overflowMode": "bar"
+        },
+        "clock",
+        {
+          "id": "controlCenterButton",
+          "overflowMode": "bar"
+        }
+      ],
+      "spacing": 4,
+      "innerPadding": 2,
+      "widgetStyle": "pills",
+      "hoverPopouts": false,
+      "openOnOverview": true
+    }
+  ],
+  "dashTabs": [
+    {
+      "id": "overview",
+      "enabled": true
+    },
+    {
+      "id": "media",
+      "enabled": true
+    },
+    {
+      "id": "equalizer",
+      "enabled": true
+    },
+    {
+      "id": "wallpaper",
+      "enabled": false
+    },
+    {
+      "id": "weather",
+      "enabled": true
+    },
+    {
+      "id": "wellbeing",
+      "enabled": true
+    },
+    {
+      "id": "notifications",
+      "enabled": false
+    },
+    {
+      "id": "settings",
+      "enabled": false
+    }
+  ],
+  "desktopWidgetInstances": [
+    {
+      "id": "dw_clock",
+      "widgetType": "desktopClock",
+      "name": "Clock",
+      "enabled": true,
+      "config": {
+        "x": 32,
+        "y": 78,
+        "width": 280,
+        "height": 180,
+        "style": "digital",
+        "showDate": true
+      }
+    },
+    {
+      "id": "dw_system_monitor",
+      "widgetType": "systemMonitor",
+      "name": "System Monitor",
+      "enabled": true,
+      "config": {
+        "x": 32,
+        "y": 280,
+        "width": 320,
+        "height": 350,
+        "showHeader": true
+      }
+    }
+  ],
+  "soundsEnabled": true,
+  "soundNewNotification": true,
+  "muteSoundsWhenMediaPlaying": false,
+  "useSystemSoundTheme": false,
+  "controlCenterWidgets": [
+    {
+      "id": "user",
+      "enabled": true,
+      "w": 5,
+      "h": 1,
+      "col": 0,
+      "row": 0
+    },
+    {
+      "id": "settings",
+      "enabled": true,
+      "w": 1,
+      "h": 1,
+      "small": true,
+      "col": 6,
+      "row": 0
+    },
+    {
+      "id": "power",
+      "enabled": true,
+      "w": 1,
+      "h": 1,
+      "small": true,
+      "col": 7,
+      "row": 0
+    },
+    {
+      "id": "brightnessSlider",
+      "enabled": true,
+      "w": 4,
+      "h": 1,
+      "small": true,
+      "col": 0,
+      "row": 3,
+      "deviceName": "ddc:i2c-3"
+    },
+    {
+      "id": "volumeSlider",
+      "enabled": true,
+      "w": 4,
+      "h": 1,
+      "small": true,
+      "col": 4,
+      "row": 3
+    },
+    {
+      "id": "wifi",
+      "enabled": true,
+      "w": 4,
+      "h": 1,
+      "col": 0,
+      "row": 1
+    },
+    {
+      "id": "bluetooth",
+      "enabled": true,
+      "w": 4,
+      "h": 1,
+      "col": 0,
+      "row": 2
+    },
+    {
+      "id": "audioOutput",
+      "enabled": true,
+      "w": 4,
+      "h": 1,
+      "col": 4,
+      "row": 2
+    },
+    {
+      "id": "doNotDisturb",
+      "enabled": true,
+      "w": 2,
+      "h": 1,
+      "col": 4,
+      "row": 5
+    },
+    {
+      "id": "idleInhibitor",
+      "enabled": true,
+      "w": 2,
+      "h": 1,
+      "col": 6,
+      "row": 5
+    },
+    {
+      "id": "battery",
+      "enabled": true,
+      "w": 4,
+      "h": 1,
+      "col": 4,
+      "row": 4
+    },
+    {
+      "id": "diskUsage",
+      "enabled": true,
+      "w": 4,
+      "h": 1,
+      "mountPath": "/",
+      "col": 0,
+      "row": 4
+    },
+    {
+      "id": "edit",
+      "enabled": true,
+      "w": 1,
+      "h": 1,
+      "small": true,
+      "col": 0,
+      "row": 5
+    },
+    {
+      "id": "builtin_vpn",
+      "enabled": true,
+      "w": 4,
+      "h": 1,
+      "col": 4,
+      "row": 1
+    }
+  ],
+  "dashOptions": {
+    "weather": {
+      "widgets": [
+        {
+          "id": "conditions",
+          "w": 2,
+          "h": 2,
+          "tone": "primary",
+          "city": false
+        },
+        {
+          "id": "readings",
+          "w": 2,
+          "h": 2,
+          "tone": ""
+        },
+        {
+          "id": "hourly",
+          "w": 4,
+          "h": 2,
+          "forecast": "chart"
+        },
+        {
+          "id": "daily",
+          "w": 4,
+          "h": 2,
+          "forecast": "chart"
+        }
+      ]
+    }
+  }
+}

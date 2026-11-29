@@ -5,6 +5,14 @@
   ];
 
   t4ko = {
+    desktopShell = {
+      enable = true;
+      serpantinumWidgetLayouts = {
+        DP-1 = ./serpantinum-widgets/dp-1.json;
+        DP-2 = ./serpantinum-widgets/dp-2.json;
+      };
+    };
+
     appPresets.startup.apps = [
       {
         name = "Proton Pass";
@@ -83,7 +91,11 @@
       }
     ];
 
-    wallpaper.perMonitorScaling.DP-1 = "fill";
+    wallpaper.perMonitorScaling = {
+      DP-1 = "fill";
+      DP-2 = "fill";
+      HDMI-A-1 = "fill";
+    };
 
     niri.monitors = {
       "DP-1" = {

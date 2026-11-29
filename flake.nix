@@ -56,6 +56,8 @@
 
     serpantinum.url = "github:ilyamiro/serpantinum";
 
+    dux-shell.url = "github:duxlabs-dev/dux-shell/stable";
+
     llm-agents.url = "github:numtide/llm-agents.nix";
 
     personal-skills = {
@@ -95,6 +97,7 @@
       inir,
       linux-wallpaperengine,
       serpantinum,
+      dux-shell,
       lanzaboote,
       llm-agents,
       nani-translate-linux,
@@ -130,6 +133,7 @@
           personal-skills
           playwright
           serpantinum
+          dux-shell
           spotify-cli
           system
           vicinae

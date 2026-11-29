@@ -103,6 +103,10 @@ restore_unit() {
   local unit=$1
 
   if [[ "$unit" == "$ECO_MODE_WALLPAPER_UNIT" ]]; then
+    if [[ -f "$ECO_MODE_WORKSHOP_SELECTION" ]] && systemctl --user is-active --quiet dux-shell.service; then
+      "$ECO_MODE_WORKSHOP_RESTORE" restore
+      return
+    fi
     systemctl --user reset-failed "$ECO_MODE_WALLPAPER_RESTORE_UNIT" >/dev/null 2>&1 || true
     systemd-run \
       --user \

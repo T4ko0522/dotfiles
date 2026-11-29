@@ -1,0 +1,28 @@
+--- a/src/quickshell/singletons/audio/Spectrum.qml
++++ b/src/quickshell/singletons/audio/Spectrum.qml
+@@ -16,7 +16,9 @@
+     readonly property int activeConsumers: root.subscribers
+     property bool isPlaying: MprisController.isPlaying || Audio.hasActiveStream
+     property bool isDecaying: false
+-    property bool processEnabled: root.active && (isPlaying || isDecaying)
++    readonly property string monitorSink: Quickshell.env("SERPANTINUM_VISUALIZER_SINK") || ""
++    readonly property bool monitorReady: !monitorSink || Audio.trackedNodes.some(node => node.isSink && node.name === monitorSink)
++    property bool processEnabled: root.active && monitorReady && (isPlaying || isDecaying)
+
+     function registerConsumer() {
+         subscribe();
+@@ -68,10 +70,12 @@
+         maxRetries: 5
+         restartInterval: 500
+         command: ["serpantinum-audio", "visualizer", "--bars", String(root.barCount), "--framerate", "60", "--sensitivity", "150"]
++            .concat(root.monitorSink ? ["--source", root.monitorSink + ".monitor"] : [])
+         onMessage: levels => {
+             if (!root.processEnabled) return;
+-            if (!Array.isArray(levels) || levels.length !== root.barCount) return;
+-            root.barLevels = levels;
++            if (levels == null || levels.length !== root.barCount) return;
++            // Qt can deliver the JSON array as a sequence wrapper.
++            root.barLevels = Array.from(levels);
+         }
+     }
+ }

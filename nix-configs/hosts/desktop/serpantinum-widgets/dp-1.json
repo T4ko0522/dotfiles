@@ -1,0 +1,72 @@
+[
+  {
+    "wId": "w_1795987982919_92",
+    "wType": "ram",
+    "wVariant": "circle",
+    "wX": 400,
+    "wY": 220,
+    "wWidth": 180,
+    "wHeight": 140,
+    "wOpacity": 1,
+    "wRotation": 0,
+    "wImagePath": "",
+    "stretchWidth": false,
+    "stretchHeight": false
+  },
+  {
+    "wId": "w_1795987997841_166",
+    "wType": "temp",
+    "wVariant": "default",
+    "wX": 880,
+    "wY": 60,
+    "wWidth": 180,
+    "wHeight": 120,
+    "wOpacity": 1,
+    "wRotation": 0,
+    "wImagePath": "",
+    "stretchWidth": false,
+    "stretchHeight": false
+  },
+  {
+    "wId": "w_1795988018326_421",
+    "wType": "disk",
+    "wVariant": "circle",
+    "wX": 400,
+    "wY": 360,
+    "wWidth": 180,
+    "wHeight": 140,
+    "wOpacity": 1,
+    "wRotation": 0,
+    "wImagePath": "",
+    "stretchWidth": false,
+    "stretchHeight": false
+  },
+  {
+    "wId": "w_1795987962572_956",
+    "wType": "cpu",
+    "wVariant": "circle",
+    "wX": 400,
+    "wY": 80,
+    "wWidth": 180,
+    "wHeight": 120,
+    "wOpacity": 1,
+    "wRotation": 0,
+    "wImagePath": "",
+    "stretchWidth": false,
+    "stretchHeight": false
+  },
+  {
+    "wId": "w_1795988100887_110",
+    "wType": "github",
+    "wVariant": "default",
+    "wX": 20,
+    "wY": 1722.40625,
+    "wWidth": 1040,
+    "wHeight": 180.14062499999991,
+    "wOpacity": 1,
+    "wRotation": 0,
+    "wImagePath": "",
+    "stretchWidth": false,
+    "stretchHeight": false
+  }
+]
