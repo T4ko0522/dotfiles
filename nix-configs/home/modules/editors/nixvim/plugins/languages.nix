@@ -5,7 +5,6 @@
 }:
 {
   extraPackages = with pkgs; [
-    alejandra
     biome
     cargo
     nixfmt
@@ -29,12 +28,12 @@
           yaml.__raw = ''{ "prettierd", "prettier", stop_after_first = true }'';
           markdown.__raw = ''{ "prettierd", "prettier", stop_after_first = true }'';
           lua = [ "stylua" ];
-          nix.__raw = ''{ "nix_fmt", "alejandra", stop_after_first = true }'';
+          nix.__raw = ''{ "nixfmt", lsp_format = "never" }'';
           sh = [ "shfmt" ];
         };
-        formatters.nix_fmt.command = "nixfmt";
+        formatters.nixfmt.args = [ "-" ];
+        default_format_opts.lsp_format = "fallback";
         format_on_save = {
-          lsp_format = "fallback";
           timeout_ms = 1000;
         };
       };

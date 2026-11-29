@@ -49,7 +49,7 @@
     map("n", "<leader>p", function() Snacks.picker.pickers() end, { desc = "Pickers" })
     map("n", "<leader>y", "<cmd>Yazi<CR>", { desc = "Open Yazi" })
     map("n", "<leader>P", "<cmd>PasteImage<CR>", { desc = "Paste image" })
-    map({ "n", "v" }, "<leader>cf", function() require("conform").format({ async = true, lsp_format = "fallback" }) end, { desc = "Format buffer" })
+    map({ "n", "v" }, "<leader>cf", function() require("conform").format({ async = true }) end, { desc = "Format buffer" })
     map({ "n", "i" }, "<F24>", "<cmd>MarkdownPreviewToggle<CR>", { desc = "Markdown preview" })
     map("n", "<leader>gd", "<cmd>DiffviewOpen<CR>", { desc = "Open diff view" })
     map("n", "<leader>gD", "<cmd>DiffviewClose<CR>", { desc = "Close diff view" })
