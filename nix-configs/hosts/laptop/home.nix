@@ -1,10 +1,10 @@
-{dotfilesPath, ...}: {
-  imports = [../../home/profiles/linux.nix];
+{ dotfilesPath, ... }: {
+  imports = [ ../../home/profiles/linux.nix ];
 
   t4ko.appPresets.startup.apps = [
     {
       name = "Vesktop";
-      command = ["vesktop"];
+      command = [ "vesktop" ];
       matcher.appId = "^vesktop$";
       output = "eDP-1";
       workspace = 1;
@@ -13,7 +13,7 @@
     }
     {
       name = "Google Chrome";
-      command = ["google-chrome"];
+      command = [ "google-chrome" ];
       matcher.appId = "^google-chrome$";
       output = "eDP-1";
       workspace = 1;
@@ -22,7 +22,7 @@
     }
     {
       name = "LibrePods";
-      command = ["librepods"];
+      command = [ "librepods" ];
       matcher = {
         appId = "^$";
         title = "^LibrePods$";
@@ -34,7 +34,7 @@
     }
     {
       name = "WezTerm";
-      command = ["wezterm"];
+      command = [ "wezterm" ];
       matcher.appId = "^org\\.wezfurlong\\.wezterm$";
       output = "HDMI-A-1";
       workspace = 1;
@@ -43,7 +43,10 @@
     }
     {
       name = "Zed";
-      command = ["zeditor" dotfilesPath];
+      command = [
+        "zeditor"
+        dotfilesPath
+      ];
       matcher.appId = "^dev\\.zed\\.Zed$";
       output = "HDMI-A-1";
       workspace = 1;
@@ -52,7 +55,7 @@
     }
     {
       name = "Brave";
-      command = ["brave"];
+      command = [ "brave" ];
       matcher.appId = "^brave-browser$";
       output = "eDP-1";
       workspace = 2;
@@ -61,7 +64,7 @@
     }
     {
       name = "Spotify";
-      command = ["spotify"];
+      command = [ "spotify" ];
       matcher.appId = "^spotify$";
       output = "eDP-1";
       workspace = 2;
@@ -70,7 +73,7 @@
     }
     {
       name = "Codex";
-      command = ["codex-desktop"];
+      command = [ "codex-desktop" ];
       matcher.appId = "^codex-desktop$";
       output = "HDMI-A-1";
       workspace = 2;
@@ -79,7 +82,7 @@
     }
     {
       name = "Steam";
-      command = ["steam"];
+      command = [ "steam" ];
       matcher.appId = "^steam$";
       output = "eDP-1";
       workspace = 3;
@@ -88,7 +91,10 @@
     }
     {
       name = "Wallpaper UI";
-      command = ["steam" "steam://rungameid/431960"];
+      command = [
+        "steam"
+        "steam://rungameid/431960"
+      ];
       matcher = {
         appId = "^steam_app_431960$";
         title = "^Wallpaper UI$";

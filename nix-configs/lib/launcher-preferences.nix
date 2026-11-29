@@ -1,4 +1,4 @@
-{homeDirectory}: {
+{ homeDirectory }: {
   ghqRootPath = "${homeDirectory}/Project";
   searchFilesInRoot = true;
   clipboard = {

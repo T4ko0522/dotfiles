@@ -1,7 +1,7 @@
-{...}: {
+{ ... }: {
   security.pam.services = {
-    hyprlock = {};
-    serpantinum = {};
-    swaylock = {};
+    hyprlock = { };
+    serpantinum = { };
+    swaylock = { };
   };
 }

@@ -2,8 +2,9 @@
   lib,
   pkgs,
   ...
-}: let
-  writeZshApplication = import ../../../lib/write-zsh-application.nix {inherit pkgs;};
+}:
+let
+  writeZshApplication = import ../../../lib/write-zsh-application.nix { inherit pkgs; };
   scopes = [
     "repo"
     "read:org"
@@ -17,14 +18,14 @@
   ];
   ghAuthSetup = writeZshApplication {
     name = "gh-auth-setup";
-    runtimeInputs = [pkgs.gh];
-    text =
-      ''
-        scopes=${lib.escapeShellArg (lib.concatStringsSep "," scopes)}
-        required_scopes=(${lib.escapeShellArgs scopes})
-      ''
-      + builtins.readFile ./files/gh-auth-setup.zsh;
+    runtimeInputs = [ pkgs.gh ];
+    text = ''
+      scopes=${lib.escapeShellArg (lib.concatStringsSep "," scopes)}
+      required_scopes=(${lib.escapeShellArgs scopes})
+    ''
+    + builtins.readFile ./files/gh-auth-setup.zsh;
   };
-in {
-  home.packages = [ghAuthSetup];
+in
+{
+  home.packages = [ ghAuthSetup ];
 }

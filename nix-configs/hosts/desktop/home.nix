@@ -1,4 +1,4 @@
-{dotfilesPath, ...}: {
+{ dotfilesPath, ... }: {
   imports = [
     ../../home/profiles/linux.nix
     ../../home/modules/desktop/galleria-case-lighting.nix
@@ -7,7 +7,7 @@
   t4ko.appPresets.startup.apps = [
     {
       name = "Proton Pass";
-      command = ["proton-pass"];
+      command = [ "proton-pass" ];
       matcher.appId = "^proton-pass$";
       output = "DP-2";
       workspace = 1;
@@ -16,7 +16,7 @@
     }
     {
       name = "Google Chrome";
-      command = ["google-chrome"];
+      command = [ "google-chrome" ];
       matcher.appId = "^google-chrome$";
       output = "DP-2";
       workspace = 1;
@@ -25,7 +25,7 @@
     }
     {
       name = "Spotify";
-      command = ["spotify"];
+      command = [ "spotify" ];
       matcher.appId = "^spotify$";
       output = "DP-2";
       workspace = 1;
@@ -34,7 +34,7 @@
     }
     {
       name = "WezTerm";
-      command = ["wezterm"];
+      command = [ "wezterm" ];
       matcher.appId = "^org\\.wezfurlong\\.wezterm$";
       output = "DP-2";
       workspace = 1;
@@ -43,7 +43,10 @@
     }
     {
       name = "Zed";
-      command = ["zeditor" dotfilesPath];
+      command = [
+        "zeditor"
+        dotfilesPath
+      ];
       matcher.appId = "^dev\\.zed\\.Zed$";
       output = "DP-2";
       workspace = 2;
@@ -52,7 +55,7 @@
     }
     {
       name = "Codex";
-      command = ["codex-desktop"];
+      command = [ "codex-desktop" ];
       matcher.appId = "^codex-desktop$";
       output = "DP-2";
       workspace = 2;
@@ -61,7 +64,7 @@
     }
     {
       name = "Brave";
-      command = ["brave"];
+      command = [ "brave" ];
       matcher.appId = "^brave-browser$";
       output = "DP-2";
       workspace = 2;
@@ -70,7 +73,7 @@
     }
     {
       name = "Vesktop";
-      command = ["vesktop"];
+      command = [ "vesktop" ];
       matcher.appId = "^vesktop$";
       output = "HDMI-A-1";
       workspace = 1;

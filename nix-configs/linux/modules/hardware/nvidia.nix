@@ -2,8 +2,9 @@
   config,
   pkgs,
   ...
-}: {
-  services.xserver.videoDrivers = ["nvidia"];
+}:
+{
+  services.xserver.videoDrivers = [ "nvidia" ];
 
   hardware.nvidia = {
     modesetting.enable = true;
@@ -19,8 +20,8 @@
     nvidia-vaapi-driver
   ];
 
-  boot.kernelModules = ["nvidia-uvm"];
-  boot.kernelParams = ["nvidia.NVreg_PreserveVideoMemoryAllocations=1"];
+  boot.kernelModules = [ "nvidia-uvm" ];
+  boot.kernelParams = [ "nvidia.NVreg_PreserveVideoMemoryAllocations=1" ];
 
   # Limit OpenGL frame queue depth to 1 to reduce input latency on Wayland
   environment.sessionVariables = {

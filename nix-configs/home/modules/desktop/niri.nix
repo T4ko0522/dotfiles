@@ -5,7 +5,8 @@
   localPackages,
   pkgs,
   ...
-}: let
+}:
+let
   c = import ../../../lib/theme.nix;
   cfg = config.t4ko.niri;
   quickShell = config.t4ko.quickShell;
@@ -16,21 +17,24 @@
     ''
     + ''spawn-at-startup "${lib.getExe wallpaper.restoreCommand}"'';
   lockscreenCommand = lib.getExe config.t4ko.lockscreen.command;
-  quickShellAppIdRegex = lib.replaceStrings ["\\"] ["\\\\"] (lib.escapeRegex quickShell.appId);
+  quickShellAppIdRegex = lib.replaceStrings [ "\\" ] [ "\\\\" ] (lib.escapeRegex quickShell.appId);
 
-  renderMonitor = name: output: let
-    parts =
-      lib.optional output.focusAtStartup "    focus-at-startup"
-      ++ lib.optional (output.mode != null) "    mode \"${output.mode}\""
-      ++ lib.optional (
-        output.position != null
-      ) "    position x=${toString output.position.x} y=${toString output.position.y}"
-      ++ lib.optional (output.transform != null) "    transform \"${output.transform}\"";
-  in
-    lib.optionalString (parts != []) (
+  renderMonitor =
+    name: output:
+    let
+      parts =
+        lib.optional output.focusAtStartup "    focus-at-startup"
+        ++ lib.optional (output.mode != null) "    mode \"${output.mode}\""
+        ++ lib.optional (
+          output.position != null
+        ) "    position x=${toString output.position.x} y=${toString output.position.y}"
+        ++ lib.optional (output.transform != null) "    transform \"${output.transform}\"";
+    in
+    lib.optionalString (parts != [ ]) (
       "output \"${name}\" {\n" + lib.concatMapStrings (p: p + "\n") parts + "}\n\n"
     );
-in {
+in
+{
   options.t4ko.niri.monitors = lib.mkOption {
     type = lib.types.attrsOf (
       lib.types.submodule {
@@ -71,48 +75,49 @@ in {
         };
       }
     );
-    default = {};
+    default = { };
     description = "Per-output niri monitor configuration.";
   };
 
   config.xdg.configFile."niri/config.kdl".text =
     lib.replaceStrings
-    [
-      "@xkb-layout@"
-      "@xkb-model@"
-      "@xkb-options@"
-      "@crust@"
-      "@red@"
-      "@lavender@"
-      "@surface1@"
-      "@blue@"
-      "@monitors@"
-      "@quick-shell-app-id-regex@"
-      "@xwayland-satellite@"
-      "@zsh@"
-      "@penso-dock@"
-      "@wallpaper-startup-commands@"
-      "@keybinds@"
-    ]
-    [
-      keyboardLayout.xkbLayout
-      keyboardLayout.xkbModel
-      keyboardLayout.xkbOptions
-      c.crust
-      c.red
-      c.lavender
-      c.surface1
-      c.blue
-      (lib.concatStrings (lib.mapAttrsToList renderMonitor cfg.monitors))
-      quickShellAppIdRegex
-      "${localPackages.xwaylandSatellite}/bin/xwayland-satellite"
-      (lib.getExe pkgs.zsh)
-      (lib.getExe config.t4ko.pensoDock.package)
-      wallpaperStartupCommands
-      (lib.replaceStrings
-        ["@quick-shell-command@" "@quick-shell-mod-f-command@" "@lockscreen-command@"]
-        [(lib.getExe quickShell.command) (lib.getExe quickShell.modFCommand) lockscreenCommand]
-        (builtins.readFile ./niri/files/keybinds.kdl))
-    ]
-    (builtins.readFile ./niri/files/config.kdl);
+      [
+        "@xkb-layout@"
+        "@xkb-model@"
+        "@xkb-options@"
+        "@crust@"
+        "@red@"
+        "@lavender@"
+        "@surface1@"
+        "@blue@"
+        "@monitors@"
+        "@quick-shell-app-id-regex@"
+        "@xwayland-satellite@"
+        "@zsh@"
+        "@penso-dock@"
+        "@wallpaper-startup-commands@"
+        "@keybinds@"
+      ]
+      [
+        keyboardLayout.xkbLayout
+        keyboardLayout.xkbModel
+        keyboardLayout.xkbOptions
+        c.crust
+        c.red
+        c.lavender
+        c.surface1
+        c.blue
+        (lib.concatStrings (lib.mapAttrsToList renderMonitor cfg.monitors))
+        quickShellAppIdRegex
+        "${localPackages.xwaylandSatellite}/bin/xwayland-satellite"
+        (lib.getExe pkgs.zsh)
+        (lib.getExe config.t4ko.pensoDock.package)
+        wallpaperStartupCommands
+        (lib.replaceStrings
+          [ "@quick-shell-command@" "@quick-shell-mod-f-command@" "@lockscreen-command@" ]
+          [ (lib.getExe quickShell.command) (lib.getExe quickShell.modFCommand) lockscreenCommand ]
+          (builtins.readFile ./niri/files/keybinds.kdl)
+        )
+      ]
+      (builtins.readFile ./niri/files/config.kdl);
 }

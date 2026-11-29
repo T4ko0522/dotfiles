@@ -1,4 +1,4 @@
-{...}: {
+{ ... }: {
   imports = [
     ../modules/core/identity.nix
     ../modules/apps/arto.nix

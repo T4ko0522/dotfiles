@@ -1,4 +1,4 @@
-{pkgs, ...}: {
+{ pkgs, ... }: {
   fonts.packages = with pkgs; [
     noto-fonts
     noto-fonts-cjk-sans
@@ -10,9 +10,18 @@
   ];
 
   fonts.fontconfig.defaultFonts = {
-    monospace = ["PlemolJP Console NF" "Noto Sans Mono CJK JP"];
-    sansSerif = ["Noto Sans CJK JP" "Noto Sans"];
-    serif = ["Noto Serif CJK JP" "Noto Serif"];
-    emoji = ["Noto Color Emoji"];
+    monospace = [
+      "PlemolJP Console NF"
+      "Noto Sans Mono CJK JP"
+    ];
+    sansSerif = [
+      "Noto Sans CJK JP"
+      "Noto Sans"
+    ];
+    serif = [
+      "Noto Serif CJK JP"
+      "Noto Serif"
+    ];
+    emoji = [ "Noto Color Emoji" ];
   };
 }

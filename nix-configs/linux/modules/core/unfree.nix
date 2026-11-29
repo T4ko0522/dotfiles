@@ -1,5 +1,6 @@
-{lib, ...}: {
-  nixpkgs.config.allowUnfreePredicate = pkg:
+{ lib, ... }: {
+  nixpkgs.config.allowUnfreePredicate =
+    pkg:
     builtins.elem (lib.getName pkg) [
       # Steam and gaming
       "steam"

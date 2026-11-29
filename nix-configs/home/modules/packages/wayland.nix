@@ -3,9 +3,11 @@
   pkgs,
   serpantinum,
   ...
-}: let
+}:
+let
   system = pkgs.stdenv.hostPlatform.system;
-in {
+in
+{
   home.packages = with pkgs; [
     blueman
     brightnessctl

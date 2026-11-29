@@ -18,8 +18,11 @@ rustPlatform.buildRustPackage rec {
   };
 
   cargoHash = "sha256-zOOG8vF0d3+X85O6bu0Y5XKNZSjcufKMHXQmZ54jCXw=";
-  nativeBuildInputs = [pkg-config];
-  buildInputs = [gtk4 gtk4-layer-shell];
+  nativeBuildInputs = [ pkg-config ];
+  buildInputs = [
+    gtk4
+    gtk4-layer-shell
+  ];
 
   postPatch = ''
     substituteInPlace src/main.rs \

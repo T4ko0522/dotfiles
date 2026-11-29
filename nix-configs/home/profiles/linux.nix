@@ -1,4 +1,4 @@
-{...}: {
+{ ... }: {
   imports = [
     ./common.nix
     ../modules/apps/fcitx5.nix

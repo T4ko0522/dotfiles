@@ -2,7 +2,8 @@
   pkgs,
   lib,
   ...
-}: let
+}:
+let
   # --- 1. 設定: マッピング定義 ---
   # 日本語のファイル名の一部 (key) と、X11のカーソル名リスト (value)
   # リストの先頭が実ファイル名、2番目以降がシンボリックリンクになります
@@ -56,44 +57,54 @@
       "crossed_circle"
       "not-allowed"
     ];
-    "ペン" = ["pencil"];
+    "ペン" = [ "pencil" ];
   };
 
   themeName = "Chiffon";
-  installScript = pkgs.writeText "chiffon-cursor-install.zsh" (lib.replaceStrings
-    ["@themeName@" "@cursorCommands@"]
-    [
-      themeName
-      (lib.concatStringsSep "\n" (lib.mapAttrsToList (key: names: let
-        primary = builtins.head names;
-        aliases = builtins.tail names;
-      in
-        lib.replaceStrings
-        ["@key@" "@primary@" "@aliases@"]
-        [key primary (lib.concatMapStringsSep "\n" (alias: ''ln -sf "${primary}" "$cursorDir/${alias}"'') aliases)]
-        (builtins.readFile ./convert-cursor.zsh))
-      cursorMap))
-    ]
-    (builtins.readFile ./install.zsh));
+  installScript = pkgs.writeText "chiffon-cursor-install.zsh" (
+    lib.replaceStrings
+      [ "@themeName@" "@cursorCommands@" ]
+      [
+        themeName
+        (lib.concatStringsSep "\n" (
+          lib.mapAttrsToList (
+            key: names:
+            let
+              primary = builtins.head names;
+              aliases = builtins.tail names;
+            in
+            lib.replaceStrings
+              [ "@key@" "@primary@" "@aliases@" ]
+              [
+                key
+                primary
+                (lib.concatMapStringsSep "\n" (alias: ''ln -sf "${primary}" "$cursorDir/${alias}"'') aliases)
+              ]
+              (builtins.readFile ./convert-cursor.zsh)
+          ) cursorMap
+        ))
+      ]
+      (builtins.readFile ./install.zsh)
+  );
 in
-  pkgs.stdenv.mkDerivation {
-    name = "chiffon-cursor-theme";
+pkgs.stdenv.mkDerivation {
+  name = "chiffon-cursor-theme";
 
-    # --- 2. ソースの取得 ---
-    src = ./files/Chiffon_Cursor.zip;
+  # --- 2. ソースの取得 ---
+  src = ./files/Chiffon_Cursor.zip;
 
-    # ビルドに必要なツール
-    nativeBuildInputs = with pkgs; [
-      unar
-      win2xcur
-    ];
+  # ビルドに必要なツール
+  nativeBuildInputs = with pkgs; [
+    unar
+    win2xcur
+  ];
 
-    # ソースを展開しないようにする（手動でunzipするため）
-    unpackPhase = "true";
+  # ソースを展開しないようにする（手動でunzipするため）
+  unpackPhase = "true";
 
-    # --- 3. インストールフェーズ (変換スクリプトの本体) ---
-    installPhase = ''
-      ${pkgs.zsh}/bin/zsh -fe ${installScript}
-      cd build_tmp
-    '';
-  }
+  # --- 3. インストールフェーズ (変換スクリプトの本体) ---
+  installPhase = ''
+    ${pkgs.zsh}/bin/zsh -fe ${installScript}
+    cd build_tmp
+  '';
+}

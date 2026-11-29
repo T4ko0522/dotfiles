@@ -3,8 +3,10 @@
   localPackages,
   pkgs,
   ...
-}: {
-  home.packages = with pkgs;
+}:
+{
+  home.packages =
+    with pkgs;
     [
       bat
       btop
@@ -28,6 +30,6 @@
       ripgrep
       unzip
     ]
-    ++ [localPackages.cfCli]
-    ++ lib.optionals stdenv.hostPlatform.isLinux [spotify-cli];
+    ++ [ localPackages.cfCli ]
+    ++ lib.optionals stdenv.hostPlatform.isLinux [ spotify-cli ];
 }

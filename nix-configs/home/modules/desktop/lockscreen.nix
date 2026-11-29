@@ -3,8 +3,9 @@
   lib,
   pkgs,
   ...
-}: let
-  writeZshApplication = import ../../../lib/write-zsh-application.nix {inherit pkgs;};
+}:
+let
+  writeZshApplication = import ../../../lib/write-zsh-application.nix { inherit pkgs; };
   c = import ../../../lib/theme.nix;
   niriCfg = config.t4ko.niri;
   wallpaperCfg = config.t4ko.wallpaper;
@@ -22,20 +23,20 @@
   };
   background =
     pkgs.runCommand "nixos-lockscreen.png"
-    {
-      nativeBuildInputs = [pkgs.imagemagick];
-    }
-    ''
-      magick "${wallpaper}" \
-        -resize '1920x1080^' \
-        -gravity center \
-        -extent 1920x1080 \
-        \( -background none "${nixosLogo}" -resize 420x420 \) \
-        -gravity north \
-        -geometry +0+235 \
-        -composite \
-        "$out"
-    '';
+      {
+        nativeBuildInputs = [ pkgs.imagemagick ];
+      }
+      ''
+        magick "${wallpaper}" \
+          -resize '1920x1080^' \
+          -gravity center \
+          -extent 1920x1080 \
+          \( -background none "${nixosLogo}" -resize 420x420 \) \
+          -gravity north \
+          -geometry +0+235 \
+          -composite \
+          "$out"
+      '';
   lockscreen = writeZshApplication {
     name = "lockscreen";
     runtimeInputs = [
@@ -46,13 +47,13 @@
       LOCKSCREEN_CONFIG = toString config.xdg.configFile."hypr/hyprlock.conf".source;
       LOCKSCREEN_RESTORE_WALLPAPER = restoreWallpaperCommand;
     };
-    text =
-      ''
-        secondary_monitors=(${lib.escapeShellArgs secondaryMonitors})
-      ''
-      + builtins.readFile ./lockscreen/files/lockscreen.zsh;
+    text = ''
+      secondary_monitors=(${lib.escapeShellArgs secondaryMonitors})
+    ''
+    + builtins.readFile ./lockscreen/files/lockscreen.zsh;
   };
-in {
+in
+{
   options.t4ko.lockscreen.command = lib.mkOption {
     type = lib.types.package;
     readOnly = true;

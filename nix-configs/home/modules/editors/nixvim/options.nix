@@ -36,7 +36,10 @@
     fileencodings = "utf-8,sjis,euc-jp,iso-2022-jp";
     list = true;
     listchars = "tab:»-,trail:-,extends:»,precedes:«,nbsp:%";
-    helplang = ["ja" "en"];
+    helplang = [
+      "ja"
+      "en"
+    ];
     jumpoptions = "stack";
     switchbuf = "useopen,uselast";
     foldcolumn = "1";

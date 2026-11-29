@@ -3,8 +3,9 @@
   lib,
   pkgs,
   ...
-}: let
-  writeZshApplication = import ../../../lib/write-zsh-application.nix {inherit pkgs;};
+}:
+let
+  writeZshApplication = import ../../../lib/write-zsh-application.nix { inherit pkgs; };
   cfg = config.t4ko.niri.popup;
   popupctl = writeZshApplication {
     name = "niri-popupctl";
@@ -16,7 +17,8 @@
     ];
     text = builtins.readFile ./niri-popup/niri-popupctl.sh;
   };
-in {
+in
+{
   options.t4ko.niri.popup = {
     package = lib.mkOption {
       type = lib.types.package;
@@ -33,7 +35,7 @@ in {
           };
         }
       );
-      default = {};
+      default = { };
       description = "Popup applications to close after they lose focus.";
     };
   };
@@ -41,17 +43,20 @@ in {
   config = {
     assertions = [
       {
-        assertion = lib.all (name: builtins.match "^[[:alnum:]_-]+$" name != null) (builtins.attrNames cfg.autoClose);
+        assertion = lib.all (name: builtins.match "^[[:alnum:]_-]+$" name != null) (
+          builtins.attrNames cfg.autoClose
+        );
         message = "t4ko.niri.popup.autoClose keys may only contain letters, digits, underscores, and hyphens.";
       }
     ];
 
-    systemd.user.services = lib.mapAttrs' (name: popup:
+    systemd.user.services = lib.mapAttrs' (
+      name: popup:
       lib.nameValuePair "niri-popup-auto-close-${name}" {
         Unit = {
           Description = "Close ${name} popup when it loses focus";
-          After = ["graphical-session.target"];
-          PartOf = ["graphical-session.target"];
+          After = [ "graphical-session.target" ];
+          PartOf = [ "graphical-session.target" ];
         };
         Service = {
           ExecStart = lib.escapeShellArgs [
@@ -62,8 +67,8 @@ in {
           Restart = "always";
           RestartSec = 2;
         };
-        Install.WantedBy = ["graphical-session.target"];
-      })
-    cfg.autoClose;
+        Install.WantedBy = [ "graphical-session.target" ];
+      }
+    ) cfg.autoClose;
   };
 }

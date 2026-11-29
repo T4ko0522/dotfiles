@@ -2,7 +2,8 @@
   config,
   lib,
   ...
-}: {
+}:
+{
   imports = [
     ./hardware-configuration.nix
     ../../linux/profiles/workstation.nix
@@ -23,12 +24,14 @@
     motherboard = "intel";
   };
 
-  systemd.services.openrgb.serviceConfig.ExecStart = lib.mkForce (lib.escapeShellArgs [
-    (lib.getExe config.services.hardware.openrgb.package)
-    "--server"
-    "--server-host"
-    "127.0.0.1"
-    "--server-port"
-    (toString config.services.hardware.openrgb.server.port)
-  ]);
+  systemd.services.openrgb.serviceConfig.ExecStart = lib.mkForce (
+    lib.escapeShellArgs [
+      (lib.getExe config.services.hardware.openrgb.package)
+      "--server"
+      "--server-host"
+      "127.0.0.1"
+      "--server-port"
+      (toString config.services.hardware.openrgb.server.port)
+    ]
+  );
 }

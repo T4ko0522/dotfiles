@@ -83,157 +83,174 @@
     };
   };
 
-  outputs = {
-    nix-cachyos-kernel,
-    nixpkgs,
-    nixpkgs-darwin,
-    nix-darwin,
-    nix-homebrew,
-    homebrew-core,
-    homebrew-cask,
-    home-manager,
-    handy,
-    nixvim,
-    vial-qmk,
-    vicinae,
-    noctalia,
-    arto,
-    inir,
-    linux-wallpaperengine,
-    serpantinum,
-    lanzaboote,
-    llm-agents,
-    nani-translate-linux,
-    spotify-cli,
-    codex-desktop-linux,
-    personal-skills,
-    playwright,
-    ...
-  }: let
-    system = "x86_64-linux";
-    pkgs = nixpkgs.legacyPackages.${system};
-    # Upstream injects --browser into commands that reject it (eval, close, etc.).
-    playwrightCliFor = system: let
-      browserPkgs = playwright.inputs.nixpkgs.legacyPackages.${system}.extend (_: prev: {
-        libjxl = prev.libjxl.overrideAttrs (old: {
-          # Upstream WebKit clears postInstall but retains the benchmark output.
-          preFixup =
-            (old.preFixup or "")
-            + ''
-              moveToOutput "bin/benchmark_xl" "$benchmark"
-            '';
-        });
-      });
-      playwrightPackages = import "${playwright}/packages.nix" {pkgs = browserPkgs;};
-    in
-      playwrightPackages.playwright-cli.overrideAttrs (old: let
-        browserFlag = "--browser chromium";
-        browserEnv = "export PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1";
-      in
-        assert nixpkgs.lib.hasInfix browserFlag old.postFixup;
-        assert nixpkgs.lib.hasInfix browserEnv old.postFixup; {
-          postFixup =
-            nixpkgs.lib.replaceStrings
-            [browserFlag browserEnv]
-            [
-              ""
-              (browserEnv
-                + ''
-                  export PLAYWRIGHT_MCP_BROWSER="\''${PLAYWRIGHT_MCP_BROWSER:-chromium}"
-                '')
-            ]
-            old.postFixup;
-        });
-    keyboardLayout = {
-      xkbLayout = "jp";
-      xkbModel = "jp106";
-      xkbOptions = "caps:none";
-      consoleKeyMap = "jp106";
-      fcitxLayout = "jp";
-    };
-
-    mkNixos = import ./nix-configs/lib/mk-nixos.nix {
-      inherit
-        arto
-        codex-desktop-linux
-        home-manager
-        handy
-        inir
-        linux-wallpaperengine
-        llm-agents
-        nani-translate-linux
-        noctalia
-        nixpkgs
-        nixvim
-        personal-skills
-        playwrightCliFor
-        serpantinum
-        spotify-cli
-        system
-        vicinae
-        ;
-      lanzabooteModule = lanzaboote.nixosModules.lanzaboote;
-      kernelPackages = nix-cachyos-kernel.legacyPackages.${system}.linuxPackages-cachyos-rc;
-    };
-
-    mkMacos = import ./nix-configs/lib/mk-macos.nix {
-      inherit
-        arto
-        home-manager
-        homebrew-cask
-        homebrew-core
-        llm-agents
-        nix-darwin
-        nix-homebrew
-        personal-skills
-        playwrightCliFor
-        ;
-      system = "aarch64-darwin";
-    };
-
-    laptop = mkNixos {
-      configuration = ./nix-configs/hosts/laptop;
-      homeConfiguration = ./nix-configs/hosts/laptop/home.nix;
-      inherit keyboardLayout;
-    };
-    desktop = mkNixos {
-      configuration = ./nix-configs/hosts/desktop;
-      homeConfiguration = ./nix-configs/hosts/desktop/home.nix;
-      inherit keyboardLayout;
-    };
-  in {
-    darwinConfigurations.macmini = mkMacos {
-      configuration = ./nix-configs/hosts/macmini;
-      homeConfiguration = ./nix-configs/hosts/macmini/home.nix;
-    };
-
-    nixosConfigurations = {
-      inherit laptop desktop;
-      default = laptop;
-    };
-
-    devShells.aarch64-darwin.default = let
-      darwinPkgs = nixpkgs-darwin.legacyPackages.aarch64-darwin;
-    in
-      darwinPkgs.mkShell {
-        packages = with darwinPkgs; [alejandra deadnix git statix];
+  outputs =
+    {
+      nix-cachyos-kernel,
+      nixpkgs,
+      nixpkgs-darwin,
+      nix-darwin,
+      nix-homebrew,
+      homebrew-core,
+      homebrew-cask,
+      home-manager,
+      handy,
+      nixvim,
+      vial-qmk,
+      vicinae,
+      noctalia,
+      arto,
+      inir,
+      linux-wallpaperengine,
+      serpantinum,
+      lanzaboote,
+      llm-agents,
+      nani-translate-linux,
+      spotify-cli,
+      codex-desktop-linux,
+      personal-skills,
+      playwright,
+      ...
+    }:
+    let
+      system = "x86_64-linux";
+      pkgs = nixpkgs.legacyPackages.${system};
+      # Upstream injects --browser into commands that reject it (eval, close, etc.).
+      playwrightCliFor =
+        system:
+        let
+          browserPkgs = playwright.inputs.nixpkgs.legacyPackages.${system}.extend (
+            _: prev: {
+              libjxl = prev.libjxl.overrideAttrs (old: {
+                # Upstream WebKit clears postInstall but retains the benchmark output.
+                preFixup = (old.preFixup or "") + ''
+                  moveToOutput "bin/benchmark_xl" "$benchmark"
+                '';
+              });
+            }
+          );
+          playwrightPackages = import "${playwright}/packages.nix" { pkgs = browserPkgs; };
+        in
+        playwrightPackages.playwright-cli.overrideAttrs (
+          old:
+          let
+            browserFlag = "--browser chromium";
+            browserEnv = "export PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1";
+          in
+          assert nixpkgs.lib.hasInfix browserFlag old.postFixup;
+          assert nixpkgs.lib.hasInfix browserEnv old.postFixup;
+          {
+            postFixup =
+              nixpkgs.lib.replaceStrings
+                [ browserFlag browserEnv ]
+                [
+                  ""
+                  (
+                    browserEnv
+                    + ''
+                      export PLAYWRIGHT_MCP_BROWSER="\''${PLAYWRIGHT_MCP_BROWSER:-chromium}"
+                    ''
+                  )
+                ]
+                old.postFixup;
+          }
+        );
+      keyboardLayout = {
+        xkbLayout = "jp";
+        xkbModel = "jp106";
+        xkbOptions = "caps:none";
+        consoleKeyMap = "jp106";
+        fcitxLayout = "jp";
       };
 
-    devShells.${system} = {
-      default = pkgs.mkShell {
-        packages = with pkgs; [
-          avrdude
-          dfu-util
-          gcc-arm-embedded
-          git
-          git-secrets
-          gnumake
-          qmk
-          unzip
-        ];
+      mkNixos = import ./nix-configs/lib/mk-nixos.nix {
+        inherit
+          arto
+          codex-desktop-linux
+          home-manager
+          handy
+          inir
+          linux-wallpaperengine
+          llm-agents
+          nani-translate-linux
+          noctalia
+          nixpkgs
+          nixvim
+          personal-skills
+          playwrightCliFor
+          serpantinum
+          spotify-cli
+          system
+          vicinae
+          ;
+        lanzabooteModule = lanzaboote.nixosModules.lanzaboote;
+        kernelPackages = nix-cachyos-kernel.legacyPackages.${system}.linuxPackages-cachyos-rc;
+      };
 
-        VIAL_QMK_SRC = "${vial-qmk}";
+      mkMacos = import ./nix-configs/lib/mk-macos.nix {
+        inherit
+          arto
+          home-manager
+          homebrew-cask
+          homebrew-core
+          llm-agents
+          nix-darwin
+          nix-homebrew
+          personal-skills
+          playwrightCliFor
+          ;
+        system = "aarch64-darwin";
+      };
+
+      laptop = mkNixos {
+        configuration = ./nix-configs/hosts/laptop;
+        homeConfiguration = ./nix-configs/hosts/laptop/home.nix;
+        inherit keyboardLayout;
+      };
+      desktop = mkNixos {
+        configuration = ./nix-configs/hosts/desktop;
+        homeConfiguration = ./nix-configs/hosts/desktop/home.nix;
+        inherit keyboardLayout;
+      };
+    in
+    {
+      darwinConfigurations.macmini = mkMacos {
+        configuration = ./nix-configs/hosts/macmini;
+        homeConfiguration = ./nix-configs/hosts/macmini/home.nix;
+      };
+
+      nixosConfigurations = {
+        inherit laptop desktop;
+        default = laptop;
+      };
+
+      devShells.aarch64-darwin.default =
+        let
+          darwinPkgs = nixpkgs-darwin.legacyPackages.aarch64-darwin;
+        in
+        darwinPkgs.mkShell {
+          packages = with darwinPkgs; [
+            alejandra
+            deadnix
+            git
+            statix
+          ];
+        };
+
+      devShells.${system} = {
+        default = pkgs.mkShell {
+          packages = with pkgs; [
+            avrdude
+            dfu-util
+            gcc-arm-embedded
+            git
+            git-secrets
+            gnumake
+            qmk
+            unzip
+          ];
+
+          VIAL_QMK_SRC = "${vial-qmk}";
+        };
       };
     };
-  };
 }

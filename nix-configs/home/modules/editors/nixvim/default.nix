@@ -2,7 +2,8 @@
   localPackages,
   pkgs,
   ...
-}: {
+}:
+{
   programs.nixvim = {
     enable = true;
     defaultEditor = false;
@@ -10,7 +11,7 @@
     vimAlias = true;
     withNodeJs = true;
     withPython3 = true;
-    extraPython3Packages = ps: [ps.pynvim];
+    extraPython3Packages = ps: [ ps.pynvim ];
 
     nixpkgs = {
       source = pkgs.path;
@@ -35,7 +36,7 @@
       ./keymaps.nix
       ./autocmds.nix
       ./lsp.nix
-      (import ./plugins {inherit localPackages;})
+      (import ./plugins { inherit localPackages; })
     ];
   };
 }

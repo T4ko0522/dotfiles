@@ -20,7 +20,7 @@ stdenvNoCC.mkDerivation {
     hash = "sha256-wZhSYrDoLCQQvxXz9NIsp8n1+YIXlGZNGfBwvZEIAZk=";
   };
 
-  nativeBuildInputs = [makeWrapper];
+  nativeBuildInputs = [ makeWrapper ];
 
   dontBuild = true;
 
@@ -29,13 +29,15 @@ stdenvNoCC.mkDerivation {
 
     install -Dm755 codexbar "$out/bin/codexbar"
     wrapProgram "$out/bin/codexbar" \
-      --prefix PATH : ${lib.makeBinPath [
-      coreutils
-      curl
-      gnused
-      jq
-      libnotify
-    ]}
+      --prefix PATH : ${
+        lib.makeBinPath [
+          coreutils
+          curl
+          gnused
+          jq
+          libnotify
+        ]
+      }
 
     runHook postInstall
   '';

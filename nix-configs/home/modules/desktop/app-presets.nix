@@ -3,7 +3,8 @@
   lib,
   pkgs,
   ...
-}: let
+}:
+let
   inherit (lib) concatMapStringsSep escapeShellArg mapAttrs';
 
   positiveInt = lib.types.ints.positive;
@@ -81,31 +82,32 @@
     flock = lib.getExe' pkgs.util-linux "flock";
   };
 
-  renderTemplate = path: values: let
-    replacements = commandPaths // values;
-  in
-    lib.replaceStrings
-    (map (name: "@${name}@") (builtins.attrNames replacements))
-    (builtins.attrValues replacements)
-    (builtins.readFile path);
+  renderTemplate =
+    path: values:
+    let
+      replacements = commandPaths // values;
+    in
+    lib.replaceStrings (map (name: "@${name}@") (
+      builtins.attrNames replacements
+    )) (builtins.attrValues replacements) (builtins.readFile path);
 
   renderCommand = command: concatMapStringsSep " " escapeShellArg command;
 
-  renderApp = presetName: app: let
-    presetHash = builtins.substring 0 16 (builtins.hashString "sha256" presetName);
-    appHash = builtins.substring 0 16 (builtins.hashString "sha256" (builtins.toJSON {
-      inherit (app) name command matcher;
-    }));
-    unitPrefix = "t4ko-app-preset-${presetHash}-${appHash}";
-    titlePattern =
-      if app.matcher.title == null
-      then ""
-      else app.matcher.title;
-    hasTitlePattern =
-      if app.matcher.title == null
-      then "false"
-      else "true";
-  in
+  renderApp =
+    presetName: app:
+    let
+      presetHash = builtins.substring 0 16 (builtins.hashString "sha256" presetName);
+      appHash = builtins.substring 0 16 (
+        builtins.hashString "sha256" (
+          builtins.toJSON {
+            inherit (app) name command matcher;
+          }
+        )
+      );
+      unitPrefix = "t4ko-app-preset-${presetHash}-${appHash}";
+      titlePattern = if app.matcher.title == null then "" else app.matcher.title;
+      hasTitlePattern = if app.matcher.title == null then "false" else "true";
+    in
     renderTemplate ./app-presets/files/app.sh {
       app_name = escapeShellArg app.name;
       app_id_pattern = escapeShellArg app.matcher.appId;
@@ -122,48 +124,51 @@
       column_width = toString app.columnWidth;
     };
 
-  mkPresetScript = presetName: preset: let
-    presetHash = builtins.hashString "sha256" presetName;
-  in {
-    executable = true;
-    text = lib.concatStringsSep "\n" [
-      "#!${lib.getExe pkgs.zsh} -f"
-      "# @vicinae.schemaVersion 1"
-      "# @vicinae.title Apps: ${presetName}"
-      "# @vicinae.mode compact"
-      "# @vicinae.icon 🪟"
-      ''# @vicinae.keywords ["apps", "preset", "workspace", "startup"]''
-      ""
-      (lib.trim (renderTemplate ./app-presets/files/main.sh {
-        preset_name = escapeShellArg presetName;
-        preset_hash = presetHash;
-        apps = concatMapStringsSep "\n" (renderApp presetName) preset.apps;
-      }))
-      ""
-    ];
-  };
+  mkPresetScript =
+    presetName: preset:
+    let
+      presetHash = builtins.hashString "sha256" presetName;
+    in
+    {
+      executable = true;
+      text = lib.concatStringsSep "\n" [
+        "#!${lib.getExe pkgs.zsh} -f"
+        "# @vicinae.schemaVersion 1"
+        "# @vicinae.title Apps: ${presetName}"
+        "# @vicinae.mode compact"
+        "# @vicinae.icon 🪟"
+        ''# @vicinae.keywords ["apps", "preset", "workspace", "startup"]''
+        ""
+        (lib.trim (
+          renderTemplate ./app-presets/files/main.sh {
+            preset_name = escapeShellArg presetName;
+            preset_hash = presetHash;
+            apps = concatMapStringsSep "\n" (renderApp presetName) preset.apps;
+          }
+        ))
+        ""
+      ];
+    };
 
-  presetScripts =
-    mapAttrs' (
-      presetName: preset:
-        lib.nameValuePair "vicinae/scripts/apps-${builtins.hashString "sha256" presetName}.sh"
-        (mkPresetScript presetName preset)
+  presetScripts = mapAttrs' (
+    presetName: preset:
+    lib.nameValuePair "vicinae/scripts/apps-${builtins.hashString "sha256" presetName}.sh" (
+      mkPresetScript presetName preset
     )
-    config.t4ko.appPresets;
-in {
+  ) config.t4ko.appPresets;
+in
+{
   options.t4ko.appPresets = lib.mkOption {
     type = lib.types.attrsOf presetType;
-    default = {};
+    default = { };
     description = "Host-specific presets for launching and arranging applications in Niri.";
   };
 
   config = {
-    assertions =
-      lib.mapAttrsToList (name: _: {
-        assertion = builtins.match "^[A-Za-z0-9][A-Za-z0-9._ -]*$" name != null;
-        message = "t4ko.appPresets preset name '${name}' contains unsupported characters.";
-      })
-      config.t4ko.appPresets;
+    assertions = lib.mapAttrsToList (name: _: {
+      assertion = builtins.match "^[A-Za-z0-9][A-Za-z0-9._ -]*$" name != null;
+      message = "t4ko.appPresets preset name '${name}' contains unsupported characters.";
+    }) config.t4ko.appPresets;
 
     xdg.dataFile = presetScripts;
   };

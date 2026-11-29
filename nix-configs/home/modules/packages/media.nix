@@ -4,7 +4,8 @@
   localPackages,
   pkgs,
   ...
-}: {
+}:
+{
   home.packages = with pkgs; [
     audacity
     blender
@@ -19,7 +20,7 @@
     zoom-us
   ];
 
-  home.activation.createLibrepodsConfigDirectory = lib.hm.dag.entryAfter ["writeBoundary"] ''
+  home.activation.createLibrepodsConfigDirectory = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     mkdir -p "${config.xdg.configHome}/librepods"
   '';
 }

@@ -88,105 +88,102 @@ stdenv.mkDerivation (finalAttrs: {
     ${lib.getExe zsh} -fe ${./check-monado-revision.zsh} ${lib.escapeShellArg finalAttrs.monado.src.rev} ${lib.escapeShellArg finalAttrs.src.name}
   '';
 
-  nativeBuildInputs =
-    [
-      cmake
-      git
-      glib
-      glslang
-      hexdump
-      librsvg
-      pkg-config
-      python3
-    ]
-    ++ lib.optionals (!clientLibOnly) [
-      qt6.wrapQtAppsHook
-    ]
-    ++ lib.optionals cudaSupport [
-      autoAddDriverRunpath
-    ];
+  nativeBuildInputs = [
+    cmake
+    git
+    glib
+    glslang
+    hexdump
+    librsvg
+    pkg-config
+    python3
+  ]
+  ++ lib.optionals (!clientLibOnly) [
+    qt6.wrapQtAppsHook
+  ]
+  ++ lib.optionals cudaSupport [
+    autoAddDriverRunpath
+  ];
 
-  buildInputs =
-    [
-      android-tools
-      eigen
-      freetype
-      glm
-      harfbuzz
-      libGL
-      libx11
-      libxrandr
-      openxr-loader
-      shaderc
-      systemd
-      udev
-      vulkan-headers
-      vulkan-loader
-    ]
-    ++ lib.optionals (!clientLibOnly) [
-      avahi
-      boost
-      cli11
-      ffmpeg
-      kdePackages.kcoreaddons
-      kdePackages.ki18n
-      kdePackages.kiconthemes
-      kdePackages.kirigami
-      kdePackages.kirigami-addons
-      kdePackages.qcoro
-      kdePackages.qqc2-desktop-style
-      libarchive
-      libdrm
-      libnotify
-      libpulseaudio
-      librsvg
-      libva
-      nlohmann_json
-      pipewire
-      qt6.qtbase
-      qt6.qtsvg
-      qt6.qttools
-      x264
-    ];
+  buildInputs = [
+    android-tools
+    eigen
+    freetype
+    glm
+    harfbuzz
+    libGL
+    libx11
+    libxrandr
+    openxr-loader
+    shaderc
+    systemd
+    udev
+    vulkan-headers
+    vulkan-loader
+  ]
+  ++ lib.optionals (!clientLibOnly) [
+    avahi
+    boost
+    cli11
+    ffmpeg
+    kdePackages.kcoreaddons
+    kdePackages.ki18n
+    kdePackages.kiconthemes
+    kdePackages.kirigami
+    kdePackages.kirigami-addons
+    kdePackages.qcoro
+    kdePackages.qqc2-desktop-style
+    libarchive
+    libdrm
+    libnotify
+    libpulseaudio
+    librsvg
+    libva
+    nlohmann_json
+    pipewire
+    qt6.qtbase
+    qt6.qtsvg
+    qt6.qttools
+    x264
+  ];
 
-  cmakeFlags =
-    [
-      (lib.cmakeBool "WIVRN_BUILD_CLIENT" false)
-      (lib.cmakeBool "WIVRN_BUILD_DASHBOARD" (!clientLibOnly))
-      (lib.cmakeBool "WIVRN_BUILD_SERVER" (!clientLibOnly))
-      (lib.cmakeBool "WIVRN_BUILD_SERVER_LIBRARY" true)
-      (lib.cmakeBool "WIVRN_BUILD_WIVRNCTL" (!clientLibOnly))
-      (lib.cmakeBool "FETCHCONTENT_FULLY_DISCONNECTED" true)
-      (lib.cmakeFeature "WIVRN_OPENXR_MANIFEST_TYPE" "absolute")
-      (lib.cmakeBool "WIVRN_OPENXR_MANIFEST_ABI" clientLibOnly)
-      (lib.cmakeFeature "GIT_DESC" "v${finalAttrs.version}")
-      (lib.cmakeFeature "GIT_COMMIT" "v${finalAttrs.version}")
-      (lib.cmakeFeature "FETCHCONTENT_SOURCE_DIR_MONADO" "${finalAttrs.monado}")
-    ]
-    ++ lib.optionals (!clientLibOnly) [
-      (lib.cmakeBool "WIVRN_USE_NVENC" cudaSupport)
-      (lib.cmakeBool "WIVRN_USE_VAAPI" true)
-      (lib.cmakeBool "WIVRN_USE_VULKAN_ENCODE" true)
-      (lib.cmakeBool "WIVRN_USE_X264" true)
-      (lib.cmakeBool "WIVRN_USE_PIPEWIRE" true)
-      (lib.cmakeBool "WIVRN_USE_PULSEAUDIO" true)
-      (lib.cmakeBool "WIVRN_FEATURE_STEAMVR_LIGHTHOUSE" true)
-      (lib.cmakeFeature "OVR_COMPAT_SEARCH_PATH" ovrCompatSearchPaths)
-    ];
+  cmakeFlags = [
+    (lib.cmakeBool "WIVRN_BUILD_CLIENT" false)
+    (lib.cmakeBool "WIVRN_BUILD_DASHBOARD" (!clientLibOnly))
+    (lib.cmakeBool "WIVRN_BUILD_SERVER" (!clientLibOnly))
+    (lib.cmakeBool "WIVRN_BUILD_SERVER_LIBRARY" true)
+    (lib.cmakeBool "WIVRN_BUILD_WIVRNCTL" (!clientLibOnly))
+    (lib.cmakeBool "FETCHCONTENT_FULLY_DISCONNECTED" true)
+    (lib.cmakeFeature "WIVRN_OPENXR_MANIFEST_TYPE" "absolute")
+    (lib.cmakeBool "WIVRN_OPENXR_MANIFEST_ABI" clientLibOnly)
+    (lib.cmakeFeature "GIT_DESC" "v${finalAttrs.version}")
+    (lib.cmakeFeature "GIT_COMMIT" "v${finalAttrs.version}")
+    (lib.cmakeFeature "FETCHCONTENT_SOURCE_DIR_MONADO" "${finalAttrs.monado}")
+  ]
+  ++ lib.optionals (!clientLibOnly) [
+    (lib.cmakeBool "WIVRN_USE_NVENC" cudaSupport)
+    (lib.cmakeBool "WIVRN_USE_VAAPI" true)
+    (lib.cmakeBool "WIVRN_USE_VULKAN_ENCODE" true)
+    (lib.cmakeBool "WIVRN_USE_X264" true)
+    (lib.cmakeBool "WIVRN_USE_PIPEWIRE" true)
+    (lib.cmakeBool "WIVRN_USE_PULSEAUDIO" true)
+    (lib.cmakeBool "WIVRN_FEATURE_STEAMVR_LIGHTHOUSE" true)
+    (lib.cmakeFeature "OVR_COMPAT_SEARCH_PATH" ovrCompatSearchPaths)
+  ];
 
   dontWrapQtApps = true;
 
   preFixup = lib.optional (!clientLibOnly) ''
     wrapProgram "$out/bin/wivrn-server" \
       --prefix LD_LIBRARY_PATH : ${
-      lib.makeLibraryPath [
-        sdl2-compat
-        udev
-      ]
-    }
+        lib.makeLibraryPath [
+          sdl2-compat
+          udev
+        ]
+      }
     wrapQtApp "$out/bin/wivrn-dashboard" \
-      --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath [vulkan-loader]} \
-      --prefix PATH : ${lib.makeBinPath [android-tools]}
+      --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath [ vulkan-loader ]} \
+      --prefix PATH : ${lib.makeBinPath [ android-tools ]}
   '';
 
   # dlopen and setcap require an absolute driver RUNPATH for NVENC.
@@ -203,11 +200,11 @@ stdenv.mkDerivation (finalAttrs: {
       icon = "io.github.wivrn.wivrn";
       exec = "wivrn-dashboard";
       type = "Application";
-      categories = ["Network"];
+      categories = [ "Network" ];
     })
   ];
 
-  passthru.updateScript = nix-update-script {};
+  passthru.updateScript = nix-update-script { };
 
   meta = {
     description = "OpenXR streaming application to a standalone headset";
@@ -220,6 +217,6 @@ stdenv.mkDerivation (finalAttrs: {
     ];
     platforms = lib.platforms.linux;
     mainProgram = "wivrn-server";
-    sourceProvenance = [lib.sourceTypes.fromSource];
+    sourceProvenance = [ lib.sourceTypes.fromSource ];
   };
 })

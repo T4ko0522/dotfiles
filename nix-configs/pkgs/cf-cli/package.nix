@@ -21,10 +21,10 @@ buildNpmPackage rec {
   dontNpmBuild = true;
   # workerd resolves its optional binary at runtime; its installer executes it
   # before autoPatchelfHook can fix the Linux interpreter.
-  npmRebuildFlags = ["--ignore-scripts"];
+  npmRebuildFlags = [ "--ignore-scripts" ];
 
-  nativeBuildInputs = lib.optionals stdenv.hostPlatform.isLinux [autoPatchelfHook];
-  buildInputs = lib.optionals stdenv.hostPlatform.isLinux [stdenv.cc.cc.lib];
+  nativeBuildInputs = lib.optionals stdenv.hostPlatform.isLinux [ autoPatchelfHook ];
+  buildInputs = lib.optionals stdenv.hostPlatform.isLinux [ stdenv.cc.cc.lib ];
 
   postPatch = ''
     # The npm release is already built; lock only its runtime dependencies.
@@ -36,8 +36,14 @@ buildNpmPackage rec {
   meta = {
     description = "Cloudflare command-line interface";
     homepage = "https://github.com/cloudflare/cf";
-    license = with lib.licenses; [mit asl20];
+    license = with lib.licenses; [
+      mit
+      asl20
+    ];
     mainProgram = "cf";
-    platforms = ["x86_64-linux" "aarch64-darwin"];
+    platforms = [
+      "x86_64-linux"
+      "aarch64-darwin"
+    ];
   };
 }

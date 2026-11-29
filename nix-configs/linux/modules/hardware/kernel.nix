@@ -1,3 +1,3 @@
-{kernelPackages, ...}: {
+{ kernelPackages, ... }: {
   boot.kernelPackages = kernelPackages;
 }

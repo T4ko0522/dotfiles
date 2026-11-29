@@ -2,8 +2,9 @@
   lib,
   pkgs,
   ...
-}: let
-  writeZshApplication = import ../../../lib/write-zsh-application.nix {inherit pkgs;};
+}:
+let
+  writeZshApplication = import ../../../lib/write-zsh-application.nix { inherit pkgs; };
   appId = "dev.t4ko.quickshell";
   sessionName = "quick-shell";
   ghosttyConfig = ./quick-shell/files/ghostty.conf;
@@ -11,7 +12,10 @@
 
   quickShellSession = writeZshApplication {
     name = "quick-shell-session";
-    runtimeInputs = with pkgs; [tmux zsh];
+    runtimeInputs = with pkgs; [
+      tmux
+      zsh
+    ];
     runtimeEnv = {
       QUICK_SHELL_SESSION = sessionName;
       QUICK_SHELL_STARSHIP_CONFIG = toString starshipConfig;
@@ -21,14 +25,22 @@
 
   quickShellWezterm = writeZshApplication {
     name = "quick-shell-wezterm";
-    runtimeInputs = with pkgs; [coreutils tmux wezterm];
+    runtimeInputs = with pkgs; [
+      coreutils
+      tmux
+      wezterm
+    ];
     runtimeEnv.QUICK_SHELL_SESSION = sessionName;
     text = builtins.readFile ./quick-shell/files/quick-shell-wezterm.zsh;
   };
 
   quickShellModF = writeZshApplication {
     name = "quick-shell-mod-f";
-    runtimeInputs = with pkgs; [jq niri tmux];
+    runtimeInputs = with pkgs; [
+      jq
+      niri
+      tmux
+    ];
     runtimeEnv = {
       QUICK_SHELL_APP_ID = appId;
       QUICK_SHELL_SESSION = sessionName;
@@ -39,7 +51,11 @@
 
   quickShell = writeZshApplication {
     name = "quick-shell";
-    runtimeInputs = with pkgs; [ghostty jq niri];
+    runtimeInputs = with pkgs; [
+      ghostty
+      jq
+      niri
+    ];
     runtimeEnv = {
       QUICK_SHELL_APP_ID = appId;
       QUICK_SHELL_GHOSTTY_CONFIG = toString ghosttyConfig;
@@ -47,7 +63,8 @@
     };
     text = builtins.readFile ./quick-shell/files/quick-shell.zsh;
   };
-in {
+in
+{
   options.t4ko.quickShell = {
     appId = lib.mkOption {
       type = lib.types.str;

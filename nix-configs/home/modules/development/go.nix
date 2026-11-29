@@ -1,6 +1,8 @@
-{config, ...}: let
+{ config, ... }:
+let
   goPath = "${config.home.homeDirectory}/go";
-in {
+in
+{
   programs.go = {
     enable = true;
     env = {
@@ -14,6 +16,6 @@ in {
       GOPATH = goPath;
       GO111MODULE = "on";
     };
-    sessionPath = ["${goPath}/bin"];
+    sessionPath = [ "${goPath}/bin" ];
   };
 }

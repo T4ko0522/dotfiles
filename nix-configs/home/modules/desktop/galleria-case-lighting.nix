@@ -1,5 +1,6 @@
-{pkgs, ...}: let
-  writeZshApplication = import ../../../lib/write-zsh-application.nix {inherit pkgs;};
+{ pkgs, ... }:
+let
+  writeZshApplication = import ../../../lib/write-zsh-application.nix { inherit pkgs; };
   device = "ASUS PRIME B760M-AJ D4";
   zoneSize = "60";
   normalColor = "00BFFF";
@@ -16,8 +17,9 @@
     };
     text = builtins.readFile ./galleria-case-lighting/files/galleria-case-lighting.zsh;
   };
-in {
+in
+{
   t4ko.ecoMode.lightingCommand = caseLightingCommand;
 
-  home.packages = [caseLightingCommand];
+  home.packages = [ caseLightingCommand ];
 }

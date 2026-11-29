@@ -1,6 +1,8 @@
-{config, ...}: let
+{ config, ... }:
+let
   paletteCss = config.t4ko.desktop.paletteCss;
-in {
+in
+{
   xdg.configFile."swaync/config.json".text = builtins.toJSON {
     positionX = "right";
     positionY = "top";
@@ -41,7 +43,5 @@ in {
   };
 
   xdg.configFile."swaync/style.css".text =
-    ''@import url("${paletteCss}");''
-    + "\n"
-    + builtins.readFile ./swaync/files/style.css;
+    ''@import url("${paletteCss}");'' + "\n" + builtins.readFile ./swaync/files/style.css;
 }

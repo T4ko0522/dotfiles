@@ -5,7 +5,8 @@
   lib,
   username,
   ...
-}: {
+}:
+{
   # Run after nix-homebrew sets up the prefix (order 500), before bundle (1000).
   # Homebrew's completion sandbox can write here once the parent exists.
   system.activationScripts.homebrew.text = lib.mkOrder 750 ''

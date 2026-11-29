@@ -2,7 +2,8 @@
   pkgs,
   config,
   ...
-}: {
+}:
+{
   # VRChat は OpenVR(SteamVR API) を要求するが、Linux の SteamVR は不安定なため
   # OpenComposite で OpenVR -> OpenXR(WiVRn) に変換し、SteamVR を回避する。
   # (xrizer は現行 VRChat でグリップ操作の不具合があるため OpenComposite を採用)
@@ -28,9 +29,9 @@
       version = 1;
       jsonid = "vrpathreg";
       external_drivers = null;
-      config = ["${config.xdg.dataHome}/Steam/config"];
-      log = ["${config.xdg.dataHome}/Steam/logs"];
-      runtime = ["${pkgs.opencomposite}/lib/opencomposite"];
+      config = [ "${config.xdg.dataHome}/Steam/config" ];
+      log = [ "${config.xdg.dataHome}/Steam/logs" ];
+      runtime = [ "${pkgs.opencomposite}/lib/opencomposite" ];
     };
   };
 
@@ -38,6 +39,5 @@
   # 毎回辿るのは面倒なので ~/Pictures/VRChat から辿れるようにする。
   # mkOutOfStoreSymlink で nix store を経由せず可変パスへ直接 symlink を張る。
   home.file."Pictures/VRChat".source =
-    config.lib.file.mkOutOfStoreSymlink
-    "${config.home.homeDirectory}/.local/share/Steam/steamapps/compatdata/438100/pfx/drive_c/users/steamuser/Pictures/VRChat";
+    config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.local/share/Steam/steamapps/compatdata/438100/pfx/drive_c/users/steamuser/Pictures/VRChat";
 }

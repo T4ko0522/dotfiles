@@ -4,12 +4,14 @@
   localPackages,
   pkgs,
   ...
-}: let
+}:
+let
   palettes = import ../../../lib/theme-palettes.nix;
   desktop = config.t4ko.desktop;
   paletteColor = lib.types.strMatching "#[0-9A-Fa-f]{6}";
   paletteNames = builtins.attrNames palettes.mocha;
-in {
+in
+{
   options.t4ko.desktop = {
     palette = lib.mkOption {
       type = lib.types.enum (builtins.attrNames palettes);
@@ -21,7 +23,7 @@ in {
       type = lib.types.addCheck (lib.types.attrsOf paletteColor) (
         colors: lib.all (name: builtins.elem name paletteNames) (builtins.attrNames colors)
       );
-      default = {};
+      default = { };
       example = {
         base = "#20242c";
         fg = "#eceff4";
@@ -47,7 +49,9 @@ in {
   config = {
     t4ko.desktop.paletteColors = palettes.${desktop.palette} // desktop.paletteOverrides;
     t4ko.desktop.paletteCss = pkgs.writeText "desktop-palette.css" (
-      lib.concatMapAttrsStringSep "" (name: color: "@define-color ${name} ${color};\n") desktop.paletteColors
+      lib.concatMapAttrsStringSep "" (
+        name: color: "@define-color ${name} ${color};\n"
+      ) desktop.paletteColors
     );
 
     home.pointerCursor = {

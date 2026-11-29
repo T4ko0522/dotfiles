@@ -4,7 +4,8 @@
   userExtraGroups,
   username,
   ...
-}: {
+}:
+{
   users.users.${username} = {
     isNormalUser = true;
     description = "T4ko";
@@ -13,7 +14,7 @@
   };
 
   users.groups = lib.optionalAttrs (lib.elem "plugdev" userExtraGroups) {
-    plugdev = {};
+    plugdev = { };
   };
 
   programs.zsh.enable = true;

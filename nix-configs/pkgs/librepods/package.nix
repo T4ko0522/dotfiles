@@ -2,7 +2,8 @@
   appimageTools,
   fetchurl,
   lib,
-}: let
+}:
+let
   pname = "librepods";
   version = "0.1.0";
 
@@ -15,25 +16,25 @@
     inherit pname version src;
   };
 in
-  appimageTools.wrapType2 {
-    inherit pname version src;
+appimageTools.wrapType2 {
+  inherit pname version src;
 
-    profile = ''
-      export WGPU_BACKEND=gl
-    '';
+  profile = ''
+    export WGPU_BACKEND=gl
+  '';
 
-    extraInstallCommands = ''
-      install -Dm444 ${appimageContents}/librepods.desktop $out/share/applications/librepods.desktop
-      install -Dm444 ${appimageContents}/me.kavishdevar.librepods.png \
-        $out/share/icons/hicolor/512x512/apps/me.kavishdevar.librepods.png
-    '';
+  extraInstallCommands = ''
+    install -Dm444 ${appimageContents}/librepods.desktop $out/share/applications/librepods.desktop
+    install -Dm444 ${appimageContents}/me.kavishdevar.librepods.png \
+      $out/share/icons/hicolor/512x512/apps/me.kavishdevar.librepods.png
+  '';
 
-    meta = {
-      description = "AirPods feature controller for Linux";
-      homepage = "https://github.com/librepods-org/librepods";
-      license = lib.licenses.gpl3Only;
-      mainProgram = "librepods";
-      platforms = ["x86_64-linux"];
-      sourceProvenance = with lib.sourceTypes; [binaryNativeCode];
-    };
-  }
+  meta = {
+    description = "AirPods feature controller for Linux";
+    homepage = "https://github.com/librepods-org/librepods";
+    license = lib.licenses.gpl3Only;
+    mainProgram = "librepods";
+    platforms = [ "x86_64-linux" ];
+    sourceProvenance = with lib.sourceTypes; [ binaryNativeCode ];
+  };
+}

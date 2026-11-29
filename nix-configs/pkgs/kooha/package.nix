@@ -1,4 +1,5 @@
-{stdenv}: let
+{ stdenv }:
+let
   # Pin Kooha 2.3.0 and its build dependencies independently of system updates.
   source = builtins.fetchTree {
     type = "github";
@@ -9,10 +10,10 @@
   };
   pinnedPkgs = import source.outPath {
     inherit (stdenv.hostPlatform) system;
-    config = {};
-    overlays = [];
+    config = { };
+    overlays = [ ];
   };
 in
-  pinnedPkgs.kooha.overrideAttrs (old: {
-    patches = (old.patches or []) ++ [./support-pipewire-dmabuf.patch];
-  })
+pinnedPkgs.kooha.overrideAttrs (old: {
+  patches = (old.patches or [ ]) ++ [ ./support-pipewire-dmabuf.patch ];
+})

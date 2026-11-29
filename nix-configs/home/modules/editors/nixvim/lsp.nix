@@ -55,15 +55,19 @@
         cmdline.enabled = false;
         keymap = {
           preset = "default";
-          "<CR>" = ["fallback"];
+          "<CR>" = [ "fallback" ];
         };
         completion.list.selection = {
           preselect = true;
           auto_insert = false;
         };
         sources = {
-          cmdline = [];
-          default = ["lsp" "path" "buffer"];
+          cmdline = [ ];
+          default = [
+            "lsp"
+            "path"
+            "buffer"
+          ];
         };
       };
     };

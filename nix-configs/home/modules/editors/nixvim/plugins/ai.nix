@@ -1,4 +1,4 @@
-{localPackages}: {
+{ localPackages }: {
   plugins.copilot-lua = {
     enable = true;
     package = localPackages.copilotLua;

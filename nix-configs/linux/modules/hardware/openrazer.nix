@@ -2,10 +2,11 @@
   pkgs,
   username,
   ...
-}: {
+}:
+{
   hardware.openrazer = {
     enable = true;
-    users = [username];
+    users = [ username ];
   };
-  environment.systemPackages = [pkgs.openrazer-daemon];
+  environment.systemPackages = [ pkgs.openrazer-daemon ];
 }

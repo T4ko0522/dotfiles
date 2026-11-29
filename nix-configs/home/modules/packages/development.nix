@@ -3,7 +3,8 @@
   pkgs,
   playwrightCli,
   ...
-}: {
+}:
+{
   home.packages = with pkgs; [
     rustup
     nodejs

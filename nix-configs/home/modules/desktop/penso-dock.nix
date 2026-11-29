@@ -3,7 +3,8 @@
   lib,
   localPackages,
   ...
-}: let
+}:
+let
   cfg = config.t4ko.pensoDock;
   dock = lib.getExe cfg.package;
   milliseconds = lib.types.ints.between 0 2147483647;
@@ -18,7 +19,8 @@
     raised = false;
     shadow = true;
   };
-in {
+in
+{
   options.t4ko.pensoDock = {
     animation = {
       showDelayMs = lib.mkOption {
@@ -49,10 +51,10 @@ in {
     t4ko.pensoDock.package = localPackages.pensoDock.override {
       inherit (cfg.animation) showDelayMs hideDelayMs slideDurationMs;
     };
-    home.packages = [cfg.package];
+    home.packages = [ cfg.package ];
 
     # Apply managed settings through Dock's CLI so it can retain pinned apps.
-    home.activation.configurePensoDock = lib.hm.dag.entryAfter ["writeBoundary"] ''
+    home.activation.configurePensoDock = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
       (
         export DOCK_CONFIG_DIR=${lib.escapeShellArg "${config.xdg.configHome}/dock"}
         run ${dock} ctl position bottom

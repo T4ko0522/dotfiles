@@ -2,7 +2,8 @@
   handy,
   pkgs,
   ...
-}: {
+}:
+{
   home.sessionVariables.PROTON_PASS_LINUX_KEYRING = "dbus";
 
   home.packages = with pkgs; [

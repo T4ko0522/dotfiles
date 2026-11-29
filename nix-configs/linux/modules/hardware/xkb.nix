@@ -1,4 +1,4 @@
-{keyboardLayout, ...}: {
+{ keyboardLayout, ... }: {
   services.xserver.xkb = {
     layout = keyboardLayout.xkbLayout;
     model = keyboardLayout.xkbModel;
@@ -6,7 +6,7 @@
 
     extraLayouts.corne-jp = {
       description = "Japanese layout for Corne with US grave/tilde key";
-      languages = ["jpn"];
+      languages = [ "jpn" ];
       symbolsFile = ./files/corne-jp.xkb;
     };
   };

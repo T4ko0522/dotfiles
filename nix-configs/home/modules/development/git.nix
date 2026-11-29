@@ -4,9 +4,11 @@
   osConfig,
   pkgs,
   ...
-}: let
+}:
+let
   signingKey = "${config.home.homeDirectory}/.ssh/id_ed25519_signing_${osConfig.networking.hostName}.pub";
-in {
+in
+{
   programs.git = {
     enable = true;
     lfs.enable = true;
@@ -37,7 +39,9 @@ in {
         };
         secrets = {
           providers = "git secrets --aws-provider";
-          patterns = lib.splitString "\n" (lib.removeSuffix "\n" (builtins.readFile ./files/git-secrets.regex));
+          patterns = lib.splitString "\n" (
+            lib.removeSuffix "\n" (builtins.readFile ./files/git-secrets.regex)
+          );
           allowed = [
             "AKIAIOSFODNN7EXAMPLE"
             "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"

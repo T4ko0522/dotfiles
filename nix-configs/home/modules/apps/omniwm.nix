@@ -2,7 +2,8 @@
   config,
   dotfilesPath,
   ...
-}: {
+}:
+{
   t4ko.macMode.targets.omniwm = {
     agent = "omniwm";
     appPath = "/Applications/OmniWM.app";

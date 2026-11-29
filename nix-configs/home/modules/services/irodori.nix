@@ -4,20 +4,22 @@
   lib,
   pkgs,
   ...
-}: let
+}:
+let
   root = "${homeDirectory}/Project/github.com/T4ko0522/irodori-interface";
   data = "${root}/data";
   tunnelId = "adc2a5b7-8bc9-4167-8b0d-de3bd0eb86fb";
-in {
-  home.activation.createIrodoriLogs = lib.hm.dag.entryBetween ["setupLaunchAgents"] ["writeBoundary"] ''
-    run mkdir -p ${lib.escapeShellArg "${data}/logs"}
-  '';
+in
+{
+  home.activation.createIrodoriLogs =
+    lib.hm.dag.entryBetween [ "setupLaunchAgents" ] [ "writeBoundary" ]
+      ''
+        run mkdir -p ${lib.escapeShellArg "${data}/logs"}
+      '';
 
   home.file.".cloudflared/irodori.yml".text =
-    lib.replaceStrings
-    ["@tunnelId@" "@homeDirectory@"]
-    [tunnelId homeDirectory]
-    (builtins.readFile ./irodori/files/cloudflared.yml);
+    lib.replaceStrings [ "@tunnelId@" "@homeDirectory@" ] [ tunnelId homeDirectory ]
+      (builtins.readFile ./irodori/files/cloudflared.yml);
 
   launchd.agents = {
     irodori-worker = {

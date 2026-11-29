@@ -1,3 +1,3 @@
-{...}: {
-  imports = [../modules/services/wivrn.nix];
+{ ... }: {
+  imports = [ ../modules/services/wivrn.nix ];
 }

@@ -28,7 +28,10 @@
     colorizer = {
       enable = true;
       settings = {
-        filetypes = ["*" "!markdown"];
+        filetypes = [
+          "*"
+          "!markdown"
+        ];
         user_commands = true;
         options = {
           parsers = {
@@ -52,7 +55,12 @@
           show_start = true;
           show_end = true;
         };
-        exclude.filetypes = ["help" "neo-tree" "toggleterm" "lazy"];
+        exclude.filetypes = [
+          "help"
+          "neo-tree"
+          "toggleterm"
+          "lazy"
+        ];
       };
     };
     lualine = {

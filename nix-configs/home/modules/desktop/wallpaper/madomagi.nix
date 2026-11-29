@@ -1,4 +1,4 @@
-{wallpaperId}: {
+{ wallpaperId }: {
   inherit wallpaperId;
   perMonitor = {
     eDP-1 = "3384019940";

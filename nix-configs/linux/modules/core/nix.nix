@@ -1,6 +1,8 @@
-_: let
+_:
+let
   binaryCaches = import ../../../lib/binary-caches.nix;
-in {
+in
+{
   nix.settings = {
     accept-flake-config = true;
     experimental-features = [

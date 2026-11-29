@@ -1,7 +1,8 @@
 {
   fetchurl,
   runCommand,
-}: let
+}:
+let
   version = "1786933449527";
 
   petJson = fetchurl {
@@ -14,7 +15,7 @@
     hash = "sha256-X78V/9xrsSsZxhV0Sq2i+d1dbDjuik2oH3qbOYqDMBw=";
   };
 in
-  runCommand "codex-pet-reimu-${version}" {} ''
-    install -Dm444 ${petJson} "$out/pet.json"
-    install -Dm444 ${spritesheet} "$out/spritesheet.webp"
-  ''
+runCommand "codex-pet-reimu-${version}" { } ''
+  install -Dm444 ${petJson} "$out/pet.json"
+  install -Dm444 ${spritesheet} "$out/spritesheet.webp"
+''

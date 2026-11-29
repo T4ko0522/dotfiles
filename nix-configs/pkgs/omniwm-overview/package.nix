@@ -9,8 +9,8 @@ stdenv.mkDerivation {
   version = "0.1.0";
 
   src = ./.;
-  nativeBuildInputs = [swift];
-  buildInputs = [apple-sdk_14];
+  nativeBuildInputs = [ swift ];
+  buildInputs = [ apple-sdk_14 ];
   dontStrip = true;
 
   buildPhase = ''
@@ -42,6 +42,6 @@ stdenv.mkDerivation {
   meta = {
     description = "Native-resolution workspace overview for OmniWM";
     mainProgram = "omniwm-overview";
-    platforms = ["aarch64-darwin"];
+    platforms = [ "aarch64-darwin" ];
   };
 }

@@ -3,8 +3,9 @@
   lib,
   pkgs,
   ...
-}: let
-  writeZshApplication = import ../../../lib/write-zsh-application.nix {inherit pkgs;};
+}:
+let
+  writeZshApplication = import ../../../lib/write-zsh-application.nix { inherit pkgs; };
   cfg = config.t4ko.ecoMode;
   wallpaperUnit = "wallpaper-engine.service";
   wallpaperRestoreUnit = "eco-mode-wallpaper-restore.service";
@@ -26,14 +27,18 @@
       export ECO_MODE_WALLPAPER_RESTORE_UNIT=${lib.escapeShellArg wallpaperRestoreUnit}
       export ECO_MODE_WAYBAR_UNIT=${lib.escapeShellArg waybarUnit}
       export ECO_MODE_POWER_PROFILES_COMMAND=${lib.escapeShellArg (lib.getExe' pkgs.power-profiles-daemon "powerprofilesctl")}
-      export ECO_MODE_LIGHTING_COMMAND=${lib.escapeShellArg (lib.optionalString (cfg.lightingCommand != null) (lib.getExe cfg.lightingCommand))}
+      export ECO_MODE_LIGHTING_COMMAND=${
+        lib.escapeShellArg (
+          lib.optionalString (cfg.lightingCommand != null) (lib.getExe cfg.lightingCommand)
+        )
+      }
 
       exec ${lib.getExe pkgs.zsh} -f ${./eco-mode/eco-mode.sh} "$@"
     '';
   };
   ecoModeToggleCommand = writeZshApplication {
     name = "eco-mode-toggle";
-    runtimeInputs = [pkgs.systemd];
+    runtimeInputs = [ pkgs.systemd ];
     text = ''
       exec systemd-run \
         --user \
@@ -43,7 +48,8 @@
         ${lib.getExe ecoModeCommand} toggle
     '';
   };
-in {
+in
+{
   options.t4ko.ecoMode = {
     stateDirectory = lib.mkOption {
       type = lib.types.str;
@@ -94,18 +100,18 @@ in {
       toggleCommand = ecoModeToggleCommand;
     };
 
-    home.packages = [ecoModeCommand];
+    home.packages = [ ecoModeCommand ];
 
     systemd.user.services.eco-mode = {
       Unit = {
         Description = "Apply persistent desktop eco mode";
-        After = ["wivrn.service"];
+        After = [ "wivrn.service" ];
       };
       Service = {
         Type = "oneshot";
         ExecStart = "${lib.getExe ecoModeCommand} apply";
       };
-      Install.WantedBy = ["default.target"];
+      Install.WantedBy = [ "default.target" ];
     };
   };
 }

@@ -4,8 +4,9 @@
   localPackages,
   pkgs,
   ...
-}: let
-  writeZshApplication = import ../../../lib/write-zsh-application.nix {inherit pkgs;};
+}:
+let
+  writeZshApplication = import ../../../lib/write-zsh-application.nix { inherit pkgs; };
   cfg = config.t4ko.wallpaper;
   backdropCacheDir = "${config.xdg.cacheHome}/wallpaper-engine-backdrop";
   engineSettingsFile = "${config.xdg.configHome}/linux-wallpaperengine/settings.json";
@@ -37,21 +38,18 @@
 
       perMonitor = lib.mkOption {
         type = lib.types.attrsOf lib.types.str;
-        default = {};
+        default = { };
         description = "Wallpaper Engine wallpaper IDs keyed by monitor name. Overrides wallpaperId for matching monitors.";
       };
 
       perMonitorScaling = lib.mkOption {
         type = monitorScalingType;
-        default = {};
+        default = { };
         description = "linux-wallpaperengine scaling modes keyed by monitor name.";
       };
     };
   };
-  mkPresetMonitors = preset:
-    if preset.monitors == null
-    then cfg.monitors
-    else preset.monitors;
+  mkPresetMonitors = preset: if preset.monitors == null then cfg.monitors else preset.monitors;
   mkWallpaperIdForMonitor = preset: monitor: preset.perMonitor.${monitor} or preset.wallpaperId;
   timePresetNames = [
     "morning"
@@ -68,40 +66,41 @@
     night = ./wallpaper/night.nix;
     madomagi = ./wallpaper/madomagi.nix;
   };
-  defaultPresets =
-    lib.mapAttrs (
-      _: themeFile:
-        import themeFile {
-          inherit (cfg) wallpaperId;
-        }
-    )
-    themeFiles;
+  defaultPresets = lib.mapAttrs (
+    _: themeFile:
+    import themeFile {
+      inherit (cfg) wallpaperId;
+    }
+  ) themeFiles;
   availablePresets = lib.concatStringsSep " " (lib.attrNames cfg.presets);
-  runtimeArgs =
-    [
-      "--assets-dir"
-      cfg.assetsDir
-      "--fps"
-      (toString cfg.fps)
-    ]
-    ++ lib.optional cfg.silent "--silent"
-    ++ lib.optional cfg.noAudioProcessing "--no-audio-processing";
+  runtimeArgs = [
+    "--assets-dir"
+    cfg.assetsDir
+    "--fps"
+    (toString cfg.fps)
+  ]
+  ++ lib.optional cfg.silent "--silent"
+  ++ lib.optional cfg.noAudioProcessing "--no-audio-processing";
   # The previous engine captured after 150 frames.
   captureDelayMs = builtins.div 150000 cfg.fps;
-  presetTargets = pkgs.writeText "wallpaper-presets.json" (builtins.toJSON (
-    lib.mapAttrs (
-      _: preset:
+  presetTargets = pkgs.writeText "wallpaper-presets.json" (
+    builtins.toJSON (
+      lib.mapAttrs (
+        _: preset:
         map (monitor: {
           inherit monitor;
           wallpaper = mkWallpaperIdForMonitor preset monitor;
           scaling = preset.perMonitorScaling.${monitor} or (cfg.perMonitorScaling.${monitor} or "default");
         }) (mkPresetMonitors preset)
+      ) cfg.presets
     )
-    cfg.presets
-  ));
+  );
   waitForEngine = writeZshApplication {
     name = "wallpaper-engine-ready";
-    runtimeInputs = [pkgs.coreutils pkgs.iproute2];
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.iproute2
+    ];
     text = builtins.readFile ./wallpaper/files/wallpaper-engine-ready.sh;
   };
   runWithEngine = writeZshApplication {
@@ -128,7 +127,12 @@
   };
   wallpaperBackdropCommand = writeZshApplication {
     name = "wallpaper-refresh-backdrops";
-    runtimeInputs = [pkgs.coreutils pkgs.jq pkgs.niri pkgs.util-linux];
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.jq
+      pkgs.niri
+      pkgs.util-linux
+    ];
     runtimeEnv = {
       WALLPAPER_BACKDROP_CACHE = backdropCacheDir;
       WALLPAPER_CAPTURE_DELAY_MS = toString captureDelayMs;
@@ -140,7 +144,11 @@
   };
   wallpaperApplyCommand = writeZshApplication {
     name = "wallpaper-apply";
-    runtimeInputs = [pkgs.jq pkgs.niri pkgs.util-linux];
+    runtimeInputs = [
+      pkgs.jq
+      pkgs.niri
+      pkgs.util-linux
+    ];
     runtimeEnv = {
       WALLPAPER_ENGINE_CLI = engineCommand;
       WALLPAPER_PLAYBACK_ARGS = runtimeArgs;
@@ -151,7 +159,7 @@
   };
   wallpaperPresetCommand = writeZshApplication {
     name = "wallpaper-preset";
-    runtimeInputs = [pkgs.jq];
+    runtimeInputs = [ pkgs.jq ];
     runtimeEnv = {
       WALLPAPER_APPLY = lib.getExe wallpaperApplyCommand;
       WALLPAPER_AVAILABLE_PRESETS = availablePresets;
@@ -163,7 +171,7 @@
   };
   wallpaperRestoreCommand = writeZshApplication {
     name = "wallpaper-restore";
-    runtimeInputs = [pkgs.coreutils];
+    runtimeInputs = [ pkgs.coreutils ];
     runtimeEnv = {
       WALLPAPER_ACTIVE_PRESET = cfg.activePreset;
       WALLPAPER_PRESET = lib.getExe wallpaperPresetCommand;
@@ -176,7 +184,8 @@
     };
     text = builtins.readFile ./wallpaper/files/wallpaper-restore.sh;
   };
-in {
+in
+{
   options.t4ko.wallpaper = {
     wallpaperId = lib.mkOption {
       type = lib.types.str;
@@ -222,7 +231,7 @@ in {
 
     perMonitorScaling = lib.mkOption {
       type = monitorScalingType;
-      default = {};
+      default = { };
       description = "Default Wallpaper Engine scaling modes by output. Presets can override individual outputs.";
     };
 
@@ -306,11 +315,8 @@ in {
         assertion =
           !cfg.scheduleEnabled
           || lib.all (
-            name:
-              lib.hasAttr name cfg.timePresets
-              && lib.hasAttr cfg.timePresets.${name} cfg.presets
-          )
-          timePresetNames;
+            name: lib.hasAttr name cfg.timePresets && lib.hasAttr cfg.timePresets.${name} cfg.presets
+          ) timePresetNames;
         message = "Every t4ko.wallpaper.timePresets value must refer to a configured preset.";
       }
     ];
@@ -318,13 +324,16 @@ in {
     xdg.desktopEntries.linux-wallpaperengine = {
       name = "Linux Wallpaper Engine";
       exec = lib.getExe wallpaperEngineGui;
-      categories = ["Settings" "DesktopSettings"];
+      categories = [
+        "Settings"
+        "DesktopSettings"
+      ];
     };
 
     systemd.user.services.wallpaper-engine = {
       Unit = {
         Description = "Linux Wallpaper Engine daemon";
-        PartOf = ["graphical-session.target"];
+        PartOf = [ "graphical-session.target" ];
         ConditionPathExists = "!${ecoModeStateFile}";
       };
       Service = {
@@ -339,17 +348,17 @@ in {
     systemd.user.paths.wallpaper-backdrop = {
       Unit = {
         Description = "Watch Wallpaper Engine assignments for Overview backgrounds";
-        PartOf = ["graphical-session.target"];
+        PartOf = [ "graphical-session.target" ];
       };
       Path.PathChanged = engineSettingsFile;
-      Install.WantedBy = ["graphical-session.target"];
+      Install.WantedBy = [ "graphical-session.target" ];
     };
 
     systemd.user.services.wallpaper-backdrop = {
       Unit = {
         Description = "Refresh Noctalia Overview backgrounds for changed wallpapers";
-        After = [engineUnit];
-        PartOf = ["graphical-session.target"];
+        After = [ engineUnit ];
+        PartOf = [ "graphical-session.target" ];
         ConditionPathExists = "!${ecoModeStateFile}";
         StartLimitIntervalSec = 0;
       };
@@ -387,7 +396,7 @@ in {
         ];
         Persistent = true;
       };
-      Install.WantedBy = ["timers.target"];
+      Install.WantedBy = [ "timers.target" ];
     };
   };
 }

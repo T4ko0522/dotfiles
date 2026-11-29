@@ -3,8 +3,9 @@
   lanzabooteModule,
   pkgs,
   ...
-}: {
-  imports = [lanzabooteModule];
+}:
+{
+  imports = [ lanzabooteModule ];
   environment.systemPackages = with pkgs; [
     sbctl
   ];

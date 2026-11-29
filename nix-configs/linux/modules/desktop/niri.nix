@@ -1,5 +1,6 @@
-{pkgs, ...}: let
-  writeZshApplication = import ../../../lib/write-zsh-application.nix {inherit pkgs;};
+{ pkgs, ... }:
+let
+  writeZshApplication = import ../../../lib/write-zsh-application.nix { inherit pkgs; };
   niriSessionDiagnostic = writeZshApplication {
     name = "niri-session-diagnostic";
     strict = false;
@@ -11,14 +12,15 @@
   };
   niriWithDiagnostics = pkgs.symlinkJoin {
     name = "niri-with-session-diagnostics-${pkgs.niri.version}";
-    paths = [pkgs.niri];
+    paths = [ pkgs.niri ];
     passthru.providedSessions = pkgs.niri.passthru.providedSessions;
     postBuild = ''
       rm "$out/bin/niri-session"
       ln -s ${pkgs.lib.getExe niriSessionDiagnostic} "$out/bin/niri-session"
     '';
   };
-in {
+in
+{
   programs.niri = {
     enable = true;
     package = niriWithDiagnostics;

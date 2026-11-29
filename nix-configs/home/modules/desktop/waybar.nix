@@ -4,44 +4,52 @@
   localPackages,
   pkgs,
   ...
-}: let
+}:
+let
   c = config.t4ko.desktop.paletteColors;
   paletteCss = config.t4ko.desktop.paletteCss;
   themedStyle = file: ''@import url("${paletteCss}");'' + "\n" + builtins.readFile file;
-  writeZshApplication = import ../../../lib/write-zsh-application.nix {inherit pkgs;};
+  writeZshApplication = import ../../../lib/write-zsh-application.nix { inherit pkgs; };
   powerMenu = writeZshApplication {
     name = "waybar-power-menu";
     strict = false;
-    runtimeInputs = [pkgs.procps pkgs.nwg-bar];
+    runtimeInputs = [
+      pkgs.procps
+      pkgs.nwg-bar
+    ];
     text = builtins.readFile ./waybar/files/power-menu.zsh;
   };
   traySeparator = writeZshApplication {
     name = "waybar-tray-separator";
     strict = false;
-    runtimeInputs = [pkgs.systemd pkgs.gnused];
+    runtimeInputs = [
+      pkgs.systemd
+      pkgs.gnused
+    ];
     text = builtins.readFile ./waybar/files/tray-separator.zsh;
   };
   backlightSeparator = writeZshApplication {
     name = "waybar-backlight-separator";
     strict = false;
-    runtimeInputs = [pkgs.coreutils pkgs.gnugrep];
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.gnugrep
+    ];
     text = builtins.readFile ./waybar/files/backlight-separator.zsh;
   };
-  jsonFormat = pkgs.formats.json {};
+  jsonFormat = pkgs.formats.json { };
   normalWaybarConfig = config.xdg.configFile."waybar/config".source;
-  ecoBar =
-    config.programs.waybar.settings.mainBar
-    // {
-      modules-center = lib.remove "cava" config.programs.waybar.settings.mainBar.modules-center;
-    };
-  ecoBarWithoutModules = removeAttrs ecoBar ["modules"];
+  ecoBar = config.programs.waybar.settings.mainBar // {
+    modules-center = lib.remove "cava" config.programs.waybar.settings.mainBar.modules-center;
+  };
+  ecoBarWithoutModules = removeAttrs ecoBar [ "modules" ];
   ecoBarModules = lib.optionalAttrs (ecoBar.modules != null) ecoBar.modules;
   ecoWaybarConfig = jsonFormat.generate "waybar-eco-config.json" [
     (lib.filterAttrs (_: value: value != null) (ecoBarWithoutModules // ecoBarModules))
   ];
   waybarLauncher = writeZshApplication {
     name = "waybar-managed";
-    runtimeInputs = [pkgs.waybar];
+    runtimeInputs = [ pkgs.waybar ];
     runtimeEnv = {
       WAYBAR_CONFIG = toString normalWaybarConfig;
       WAYBAR_ECO_CONFIG = toString ecoWaybarConfig;
@@ -49,7 +57,8 @@
     };
     text = builtins.readFile ./waybar/files/waybar-managed.zsh;
   };
-in {
+in
+{
   xdg.configFile = {
     "waybar/config".force = true;
     "nwg-bar/power-menu.json".text = builtins.toJSON [
@@ -134,7 +143,7 @@ in {
 
         "group/left2" = {
           orientation = "horizontal";
-          modules = ["mpris"];
+          modules = [ "mpris" ];
         };
 
         "niri/workspaces" = {

@@ -3,7 +3,8 @@
   homeDirectory,
   username,
   ...
-}: {
+}:
+{
   home = {
     inherit homeDirectory username;
     stateVersion = "26.05";

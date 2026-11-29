@@ -17,7 +17,10 @@
             hide_gitignored = true;
             hide_ignored = false;
             hide_hidden = false;
-            never_show = [".DS_Store" "thumbs.db"];
+            never_show = [
+              ".DS_Store"
+              "thumbs.db"
+            ];
           };
         };
       };

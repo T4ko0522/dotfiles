@@ -2,7 +2,8 @@
   config,
   pkgs,
   ...
-}: {
+}:
+{
   extraPackages = with pkgs; [
     alejandra
     biome
@@ -27,9 +28,9 @@
           json.__raw = ''{ "biome", "prettierd", "prettier", stop_after_first = true }'';
           yaml.__raw = ''{ "prettierd", "prettier", stop_after_first = true }'';
           markdown.__raw = ''{ "prettierd", "prettier", stop_after_first = true }'';
-          lua = ["stylua"];
+          lua = [ "stylua" ];
           nix.__raw = ''{ "nix_fmt", "alejandra", stop_after_first = true }'';
-          sh = ["shfmt"];
+          sh = [ "shfmt" ];
         };
         formatters.nix_fmt.command = "nixfmt";
         format_on_save = {
@@ -45,7 +46,7 @@
         browser = "";
         combine_preview = 0;
         combine_preview_auto_refresh = 1;
-        filetypes = ["markdown"];
+        filetypes = [ "markdown" ];
         open_to_the_world = 0;
         theme = "dark";
       };

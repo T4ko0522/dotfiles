@@ -3,9 +3,10 @@
   lib,
   pkgs,
   ...
-}: let
-  writeZshApplication = import ../../../lib/write-zsh-application.nix {inherit pkgs;};
-  launcher = import ../../../lib/launcher-preferences.nix {inherit homeDirectory;};
+}:
+let
+  writeZshApplication = import ../../../lib/write-zsh-application.nix { inherit pkgs; };
+  launcher = import ../../../lib/launcher-preferences.nix { inherit homeDirectory; };
   extensions = [
     {
       name = "Browser Bookmarks";
@@ -34,18 +35,22 @@
   ];
   raycastSetup = writeZshApplication {
     name = "raycast-setup";
-    text =
-      ''
-        extension_names=(${lib.escapeShellArgs (map (extension: extension.name) extensions)})
-        extension_urls=(${lib.escapeShellArgs (map (extension: "raycast://extensions/${extension.id}?source=webstore") extensions)})
-        ghq_root_path=${lib.escapeShellArg launcher.ghqRootPath}
-        search_files_in_root=${lib.escapeShellArg (lib.boolToString launcher.searchFilesInRoot)}
-        clipboard_monitoring=${lib.escapeShellArg (lib.boolToString launcher.clipboard.monitoring)}
-      ''
-      + builtins.readFile ./raycast/files/setup.zsh;
+    text = ''
+      extension_names=(${lib.escapeShellArgs (map (extension: extension.name) extensions)})
+      extension_urls=(${
+        lib.escapeShellArgs (
+          map (extension: "raycast://extensions/${extension.id}?source=webstore") extensions
+        )
+      })
+      ghq_root_path=${lib.escapeShellArg launcher.ghqRootPath}
+      search_files_in_root=${lib.escapeShellArg (lib.boolToString launcher.searchFilesInRoot)}
+      clipboard_monitoring=${lib.escapeShellArg (lib.boolToString launcher.clipboard.monitoring)}
+    ''
+    + builtins.readFile ./raycast/files/setup.zsh;
   };
-in {
-  home.packages = [raycastSetup];
+in
+{
+  home.packages = [ raycastSetup ];
 
   t4ko.macMode.targets.raycast = {
     agent = "raycast";
@@ -55,7 +60,12 @@ in {
   launchd.agents.raycast = {
     enable = true;
     config = {
-      ProgramArguments = ["/usr/bin/open" "-W" "-a" "/Applications/Raycast.app"];
+      ProgramArguments = [
+        "/usr/bin/open"
+        "-W"
+        "-a"
+        "/Applications/Raycast.app"
+      ];
       RunAtLoad = false;
       KeepAlive = false;
       ProcessType = "Interactive";
@@ -66,8 +76,17 @@ in {
   xdg.configFile."raycast/vicinae-migration.json".text = builtins.toJSON {
     inherit extensions;
     preferences = launcher;
-    builtInCommands = ["file-search" "clipboard-history" "calculator"];
+    builtInCommands = [
+      "file-search"
+      "clipboard-history"
+      "calculator"
+    ];
     ghqEditor = "Zed";
-    excluded = ["systemd" "wallpaper-presets" "niri" "wayland"];
+    excluded = [
+      "systemd"
+      "wallpaper-presets"
+      "niri"
+      "wayland"
+    ];
   };
 }

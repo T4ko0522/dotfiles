@@ -3,30 +3,36 @@
   lib,
   pkgs,
   ...
-}: let
+}:
+let
   inherit (config.boot) lanzaboote loader;
-  writeZshApplication = import ../../../lib/write-zsh-application.nix {inherit pkgs;};
+  writeZshApplication = import ../../../lib/write-zsh-application.nix { inherit pkgs; };
   esp = loader.efi.efiSysMountPoint;
-  timeout =
-    if loader.timeout == null
-    then "no"
-    else toString loader.timeout;
-in {
+  timeout = if loader.timeout == null then "no" else toString loader.timeout;
+in
+{
   options.boot.loader.external.installHook = lib.mkOption {
-    apply = lanzabooteHook:
+    apply =
+      lanzabooteHook:
       lib.getExe (writeZshApplication {
         name = "install-limine-lanzaboote";
-        runtimeInputs = with pkgs; [coreutils util-linux gnugrep limine sbsigntool efibootmgr];
-        text =
-          ''
-            esp=${lib.escapeShellArg esp}
-            timeout=${lib.escapeShellArg timeout}
-            cert=${lib.escapeShellArg lanzaboote.publicKeyFile}
-            key=${lib.escapeShellArg lanzaboote.privateKeyFile}
-            lanzaboote_hook=${lib.escapeShellArg lanzabooteHook}
-            limine_efi=${pkgs.limine}/share/limine/BOOTX64.EFI
-          ''
-          + builtins.readFile ./files/install-limine-lanzaboote.zsh;
+        runtimeInputs = with pkgs; [
+          coreutils
+          util-linux
+          gnugrep
+          limine
+          sbsigntool
+          efibootmgr
+        ];
+        text = ''
+          esp=${lib.escapeShellArg esp}
+          timeout=${lib.escapeShellArg timeout}
+          cert=${lib.escapeShellArg lanzaboote.publicKeyFile}
+          key=${lib.escapeShellArg lanzaboote.privateKeyFile}
+          lanzaboote_hook=${lib.escapeShellArg lanzabooteHook}
+          limine_efi=${pkgs.limine}/share/limine/BOOTX64.EFI
+        ''
+        + builtins.readFile ./files/install-limine-lanzaboote.zsh;
       });
   };
 

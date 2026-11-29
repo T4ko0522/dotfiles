@@ -26,7 +26,7 @@
     mini = {
       enable = true;
       modules = {
-        ai = {};
+        ai = { };
         surround.mappings = {
           add = "gsa";
           delete = "gsd";
