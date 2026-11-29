@@ -11,27 +11,40 @@ let
   cfg = config.t4ko.niri;
   quickShell = config.t4ko.quickShell;
   wallpaper = config.t4ko.wallpaper;
-  wallpaperStartupCommands =
-    lib.optionalString (wallpaper.fallbackImage != null) ''
-      spawn-at-startup "${pkgs.swaybg}/bin/swaybg" "--mode" "${wallpaper.fallbackMode}" "--image" "${wallpaper.fallbackImage}"
-    ''
-    + ''spawn-at-startup "${lib.getExe wallpaper.restoreCommand}"'';
+  wallpaperFallbackCommand = lib.optionalString (wallpaper.fallbackImage != null) (
+    lib.replaceStrings
+      [ "@swaybg@" "@mode@" "@image@" ]
+      [ "${pkgs.swaybg}/bin/swaybg" wallpaper.fallbackMode "${wallpaper.fallbackImage}" ]
+      (builtins.readFile ./niri/files/wallpaper-fallback.kdl)
+  );
   lockscreenCommand = lib.getExe config.t4ko.lockscreen.command;
   quickShellAppIdRegex = lib.replaceStrings [ "\\" ] [ "\\\\" ] (lib.escapeRegex quickShell.appId);
 
+  monitorTemplate = lib.splitString "\n" (builtins.readFile ./niri/files/monitor.kdl);
   renderMonitor =
     name: output:
     let
-      parts =
-        lib.optional output.focusAtStartup "    focus-at-startup"
-        ++ lib.optional (output.mode != null) "    mode \"${output.mode}\""
-        ++ lib.optional (
-          output.position != null
-        ) "    position x=${toString output.position.x} y=${toString output.position.y}"
-        ++ lib.optional (output.transform != null) "    transform \"${output.transform}\"";
+      optionalValues = {
+        "@focus@" = if output.focusAtStartup then "" else null;
+        "@mode@" = output.mode;
+        "@x@" = if output.position != null then toString output.position.x else null;
+        "@y@" = if output.position != null then toString output.position.y else null;
+        "@transform@" = output.transform;
+      };
+      enabledValues = lib.filterAttrs (_: value: value != null) optionalValues;
+      disabledMarkers = builtins.attrNames (lib.filterAttrs (_: value: value == null) optionalValues);
+      enabledLines = builtins.filter (
+        line: !lib.any (marker: lib.hasInfix marker line) disabledMarkers
+      ) monitorTemplate;
+      replacements = enabledValues // {
+        "@name@" = name;
+      };
     in
-    lib.optionalString (parts != [ ]) (
-      "output \"${name}\" {\n" + lib.concatMapStrings (p: p + "\n") parts + "}\n\n"
+    lib.optionalString (enabledValues != { }) (
+      lib.replaceStrings (builtins.attrNames replacements) (builtins.attrValues replacements) (
+        lib.concatStringsSep "\n" enabledLines
+      )
+      + "\n"
     );
 in
 {
@@ -95,7 +108,8 @@ in
         "@xwayland-satellite@"
         "@zsh@"
         "@penso-dock@"
-        "@wallpaper-startup-commands@"
+        "@wallpaper-fallback-command@\n"
+        "@wallpaper-restore@"
         "@keybinds@"
       ]
       [
@@ -112,7 +126,8 @@ in
         "${localPackages.xwaylandSatellite}/bin/xwayland-satellite"
         (lib.getExe pkgs.zsh)
         (lib.getExe config.t4ko.pensoDock.package)
-        wallpaperStartupCommands
+        wallpaperFallbackCommand
+        (lib.getExe wallpaper.restoreCommand)
         (lib.replaceStrings
           [ "@quick-shell-command@" "@quick-shell-mod-f-command@" "@lockscreen-command@" ]
           [ (lib.getExe quickShell.command) (lib.getExe quickShell.modFCommand) lockscreenCommand ]

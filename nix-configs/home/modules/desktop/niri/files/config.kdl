@@ -182,7 +182,8 @@ xwayland-satellite {
 spawn-at-startup "@zsh@" "-f" "-c" "sleep 2 && fcitx5 -rd"
 spawn-at-startup "noctalia"
 spawn-at-startup "@penso-dock@"
-@wallpaper-startup-commands@
+@wallpaper-fallback-command@
+spawn-at-startup "@wallpaper-restore@"
 
 binds {
 @keybinds@

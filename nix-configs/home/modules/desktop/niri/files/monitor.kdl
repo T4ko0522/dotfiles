@@ -1,0 +1,6 @@
+output "@name@" {
+@focus@    focus-at-startup
+    mode "@mode@"
+    position x=@x@ y=@y@
+    transform "@transform@"
+}
