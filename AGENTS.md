@@ -41,6 +41,7 @@ Linux と Darwin の構成は、それぞれ `nix-configs/lib/mk-nixos.nix` と 
 
 ## ファイルの配置
 
+- 機種固有の値や設定は `nix-configs/hosts/` の該当ホストに置きます。
 - `nix-configs/linux/modules/` には複数の構成で共有する単一機能の NixOS 設定を置きます。モジュールからプロファイルを読み込まないでください。
 - `nix-configs/linux/profiles/` には用途別に機能をまとめます。個々の機能はモジュールに実装し、プロファイルは原則として `imports` で組み立てます。
 - `nix-configs/darwin/modules/` と `nix-configs/darwin/profiles/` も同じ責務分担にします。
@@ -48,7 +49,7 @@ Linux と Darwin の構成は、それぞれ `nix-configs/lib/mk-nixos.nix` と 
 - アプリが書き戻さない静的な設定は `nix-configs/home/modules/**/files/` に置き、Home Manager から Nix ストア経由で配置します。
 - アプリが書き戻す設定ファイルは、担当する Home Manager モジュールの `files/` に置き、`dotfilesPath` と `mkOutOfStoreSymlink` で管理します。
 - `nix-configs/home/modules/packages/*.nix` の `home.packages` は、コマンドラインツール、開発、ゲームなど既存の分類に合わせてください。
-- ローカルパッケージは `nix-configs/pkgs/` に定義し、共通のものは `nix-configs/pkgs/default.nix`、Linux 専用のものは `nix-configs/pkgs/linux.nix` に登録します。Linux、Darwin、Home Manager の各モジュールからは `localPackages` で参照します。
+- ローカルパッケージの生成や上流パッケージのビルド定義の補正は `nix-configs/pkgs/` に置きます。共通のローカルパッケージは `nix-configs/pkgs/default.nix`、Linux 専用のものは `nix-configs/pkgs/linux.nix` に登録します。Linux、Darwin、Home Manager の各モジュールからは `localPackages` で参照します。
 - 追加キャッシュの URL と公開鍵は `nix-configs/lib/binary-caches.nix` に定義します。Linux・Darwin のモジュールと CI の共通アクションがこのファイルを読み込みます。
 - モジュールを新設したら参照元の `imports` に、パッケージを新設したら対応するパッケージ登録先に追加します。フレークの評価に使う新規ファイルは Git の追跡対象にしてください。評価前に `git add -N <path>` を使うこともできます。
 
@@ -65,12 +66,15 @@ Linux と Darwin の構成は、それぞれ `nix-configs/lib/mk-nixos.nix` と 
 - [`T4ko0522/skills`](https://github.com/T4ko0522/skills) を唯一の直接依存先とし、選択したスキルと Home Manager モジュールを取り込みます。
 - スキルの追加・更新と外部の取得元の選択は `T4ko0522/skills` で管理します。このリポジトリの `nix-configs/home/modules/agents/agent-skills.nix` は、配置先と既存ディレクトリの移行処理を設定します。
 
-## コードの書式
+## Nix コードの規約
 
-- Nix の整形には `nixfmt` を使います。
-- Nix ファイルは既存の `{pkgs, ...}: { ... }` の形式に合わせます。
-- パッケージ一覧は原則として既存の `with pkgs; [ ... ]` の形式に合わせます。
+- Nix の書式は `nixfmt` の出力に従います。
 - 新しいファイル名は小文字にし、単語の区切りにハイフンを使います。
+- モジュールで使う引数は引数リストに名前を列挙し、参照元が分かるように `pkgs.foo` や `lib.foo` と書きます。モジュール内での `with` はパッケージ一覧の直前に限ります。計算値に名前を付ける場合は `let` を使います。
+- 設定には既存のオプションや引数を優先します。それらで表現できず、ホストやプロファイルからの指定やモジュール間の共有が必要な値は `t4ko.*` のオプションとして定義します。型と説明を明示し、入力が省略されたときの値が必要なら既定値を定義します。
+- `config` の値を条件にオプション定義を適用する場合は `lib.mkIf` を使い、値そのものを選ぶ場合は `if` を使います。ほかのモジュールから通常の定義で上書きできる既定値には `lib.mkDefault` を使います。`lib.mkForce` を使う場合は、上書きが必要な理由をコメントに書きます。
+- 同じ理由で一緒に変更する設定は共通化します。値を受け渡すだけの関数や、まとまった設定を細切れにするファイル分割は避けます。
+- コメントには、上流の制約や設定値を選んだ理由など、コードから読み取れない判断を書きます。
 - 設定の移動や構造の整理では、構造の変更と挙動の変更を混ぜないでください。
 
 ## 開発方針
