@@ -48,6 +48,7 @@
   vulkan-loader,
   x264,
   xrizer,
+  zsh,
   cudaSupport ? config.cudaSupport,
   # WiVRn defaults to the first path but the others can be manually selected
   ovrCompatSearchPaths ? "${xrizer}/lib/xrizer:${opencomposite}/lib/opencomposite",
@@ -84,14 +85,7 @@ stdenv.mkDerivation (finalAttrs: {
 
   # Let's make sure our monado source revision matches what is used by WiVRn upstream
   postUnpack = ''
-    ourMonadoRev="${finalAttrs.monado.src.rev}"
-    theirMonadoRev=$(cat ${finalAttrs.src.name}/monado-rev)
-    if [ ! "$theirMonadoRev" == "$ourMonadoRev" ]; then
-      echo "Our Monado source revision doesn't match CMakeLists.txt." >&2
-      echo "  theirs: $theirMonadoRev" >&2
-      echo "    ours: $ourMonadoRev" >&2
-      return 1
-    fi
+    ${lib.getExe zsh} -fe ${./check-monado-revision.zsh} ${lib.escapeShellArg finalAttrs.monado.src.rev} ${lib.escapeShellArg finalAttrs.src.name}
   '';
 
   nativeBuildInputs =
@@ -197,12 +191,7 @@ stdenv.mkDerivation (finalAttrs: {
 
   # dlopen and setcap require an absolute driver RUNPATH for NVENC.
   postFixup = ''
-    driverLib=${addDriverRunpath.driverLink}/lib
-    for f in "$out"/bin/.wivrn-server-wrapped "$out"/lib/wivrn/*.so*; do
-      if [ -f "$f" ] && patchelf --print-rpath "$f" >/dev/null 2>&1; then
-        patchelf --add-rpath "$driverLib" "$f"
-      fi
-    done
+    ${lib.getExe zsh} -fe ${./add-driver-runpath.zsh} ${lib.escapeShellArg addDriverRunpath.driverLink}
   '';
 
   desktopItems = lib.optionals (!clientLibOnly) [

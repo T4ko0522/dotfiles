@@ -3,29 +3,21 @@
   pkgs,
 }: let
   appDir = "${basePackage}/opt/codex-desktop";
-  patchBrowserCache = pkgs.writeShellScript "codex-desktop-patch-browser-cache" ''
-    set -eu
-
-    cacheRoot="''${CODEX_HOME:-$HOME/.codex}/plugins/cache/openai-bundled"
-
-    for pluginId in browser chrome; do
-      bundledClient="${appDir}/resources/plugins/openai-bundled/plugins/$pluginId/scripts/browser-client.mjs"
-      pluginCache="$cacheRoot/$pluginId"
-
-      [ -f "$bundledClient" ] && [ -d "$pluginCache" ] || continue
-
-      while IFS= read -r -d "" cacheDir; do
-        cacheClient="$cacheDir/scripts/browser-client.mjs"
-        [ -f "$cacheClient" ] && [ ! -L "$cacheClient" ] || continue
-        ${pkgs.gnugrep}/bin/grep -Eq \
-          'codexLinuxPerUserBrowserSocketDir|codexLinuxIabSocketScope' \
-          "$cacheClient" || continue
-
-        ${pkgs.coreutils}/bin/install -m 0644 "$bundledClient" "$cacheClient"
-      done < <(${pkgs.findutils}/bin/find "$pluginCache" -mindepth 1 -maxdepth 1 -type d -print0)
-    done
-  '';
-  launcher = pkgs.writeShellScript "codex-desktop" ''
+  patchBrowserCache = pkgs.writeScript "codex-desktop-patch-browser-cache" (
+    "#!${pkgs.zsh}/bin/zsh -f\n"
+    + pkgs.lib.replaceStrings
+    ["@appDir@" "@gnugrep@" "@coreutils@" "@findutils@"]
+    [appDir (toString pkgs.gnugrep) (toString pkgs.coreutils) (toString pkgs.findutils)]
+    (builtins.readFile ./patch-browser-cache.zsh)
+  );
+  fixDesktopFile = pkgs.writeText "codex-desktop-fix-desktop-file.zsh" (
+    pkgs.lib.replaceStrings
+    ["@basePackage@" "@gnugrep@" "@gnused@"]
+    [(toString basePackage) (toString pkgs.gnugrep) (toString pkgs.gnused)]
+    (builtins.readFile ./fix-desktop-file.zsh)
+  );
+  launcher = pkgs.writeScript "codex-desktop" ''
+    #!${pkgs.zsh}/bin/zsh -f
     ${patchBrowserCache}
     exec ${basePackage}/bin/codex-desktop "$@"
   '';
@@ -41,13 +33,7 @@ in
       mkdir -p "$out/libexec"
       ln -s ${patchBrowserCache} "$out/libexec/codex-desktop-patch-browser-cache"
 
-      desktopFile="$out/share/applications/codex-desktop.desktop"
-      if [ -e "$desktopFile" ]; then
-        desktopTarget="$(readlink -f "$desktopFile")"
-        rm -f "$desktopFile"
-        substitute "$desktopTarget" "$desktopFile" \
-          --replace-fail "${basePackage}/bin/codex-desktop" "$out/bin/codex-desktop"
-      fi
+      ${pkgs.zsh}/bin/zsh -fe ${fixDesktopFile}
     '';
 
     inherit (basePackage) meta;
