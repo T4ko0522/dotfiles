@@ -9,6 +9,19 @@
 let
   launcher = import ../../../lib/launcher-preferences.nix { inherit homeDirectory; };
   writeZshApplication = import ../../../lib/write-zsh-application.nix { inherit pkgs; };
+  paletteFile = config.t4ko.wallpaper.themePaletteFile or null;
+  renderTheme = writeZshApplication {
+    name = "vicinae-wallpaper-theme";
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.jq
+    ];
+    runtimeEnv = {
+      WALLPAPER_PALETTE = paletteFile;
+      VICINAE_THEME_DIR = "${config.xdg.dataHome}/vicinae/themes";
+    };
+    text = builtins.readFile ./vicinae/files/wallpaper-theme.zsh;
+  };
   extensions = localPackages.vicinaeExtensions;
   wallpaperPresetScripts = lib.mapAttrs' (
     presetName: _:
@@ -45,6 +58,11 @@ in
       autoStart = true;
     };
     settings = {
+      theme = lib.mkIf (paletteFile != null) {
+        dark.name = "wallpaper-dark";
+        light.name = "wallpaper-light";
+      };
+
       # ルート検索でファイルも表示する (file search)
       search_files_in_root = launcher.searchFilesInRoot;
 
@@ -58,6 +76,28 @@ in
           preferences = launcher.clipboard;
         };
       };
+    };
+  };
+
+  systemd.user = lib.mkIf (paletteFile != null) {
+    services.vicinae-wallpaper-theme = {
+      Unit = {
+        Description = "Update the Vicinae themes from the desktop wallpaper";
+        Before = [ "vicinae.service" ];
+      };
+      Service = {
+        Type = "oneshot";
+        ExecStart = lib.getExe renderTheme;
+      };
+      Install.WantedBy = [ "graphical-session.target" ];
+    };
+    paths.vicinae-wallpaper-theme = {
+      Unit = {
+        Description = "Watch the wallpaper palette for Vicinae";
+        PartOf = [ "graphical-session.target" ];
+      };
+      Path.PathChanged = paletteFile;
+      Install.WantedBy = [ "graphical-session.target" ];
     };
   };
 
