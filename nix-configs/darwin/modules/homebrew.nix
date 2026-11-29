@@ -49,7 +49,6 @@
       "github"
       "google-chrome"
       "karabiner-elements"
-      "omniwm"
       "proton-pass"
       "raycast"
       "rustdesk"

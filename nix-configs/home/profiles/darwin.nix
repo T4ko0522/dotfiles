@@ -6,7 +6,6 @@
     ../modules/apps/zed.nix
     ../modules/apps/karabiner.nix
     ../modules/apps/raycast.nix
-    ../modules/apps/omniwm.nix
     ../modules/packages/darwin-cli.nix
   ];
 

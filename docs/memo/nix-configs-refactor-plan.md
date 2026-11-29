@@ -35,7 +35,7 @@
 
 Home の共通 CLI・開発・agent 設定を `home/profiles/common.nix` に集める。現行の workstation / Darwin profile が直接共有する 21 ファイルには WezTerm・Zed の GUI 設定も含まれるため、21 ファイル全体をそのまま common に移さず、GUI 設定は desktop 側へ残す。
 
-`packages/desktop.nix` からの `core-cli.nix` import を共通 profile へ移し、lazygit 等の重複する package 指定を整理する。Linux 固有の Claude 通知設定、Darwin 固有の CLI・Karabiner・Raycast・OmniWM は対応する側に残す。共通 module 内の OS 分岐は、共有 import であることだけを理由に削除しない。
+`packages/desktop.nix` からの `core-cli.nix` import を共通 profile へ移し、lazygit 等の重複する package 指定を整理する。Linux 固有の Claude 通知設定、Darwin 固有の CLI・Karabiner・Raycast は対応する側に残す。共通 module 内の OS 分岐は、共有 import であることだけを理由に削除しない。
 
 `linux/profiles/gaming.nix` 内の Steam / GameMode 設定を機能 module へ、`vr.nix` 内の WiVRn / OpenXR 設定を `linux/modules/services/wivrn.nix` へ移す。desktop の VR 有効化と laptop の選択を維持し、移動と同時に GPU 設定を汎用化しない。
 
@@ -104,7 +104,7 @@ Nix は両モードを利用できる固定環境を構築し、Home Manager 側
 | macOS のログイン状態 | 維持 | 維持 |
 | SSH・開発 CLI・AI CLI・既存の常駐処理 | 維持 | 維持 |
 | GUI アプリのインストール・設定、macOS preferences | 維持 | 維持 |
-| 管理対象の OmniWM / Raycast | 起動 | 停止 |
+| 管理対象の Raycast | 起動 | 停止 |
 | 管理対象以外のブラウザ・エディタ等 | 操作しない | 操作しない |
 | 現行のスリープ防止 | 共通設定として維持 | 共通設定として維持 |
 
@@ -123,7 +123,7 @@ mac-mode status
 - 同じ切り替えを再実行しても安全に状態を合わせる。途中失敗では非ゼロで終了し、失敗した管理対象を表示する。希望モードは残し、再実行で調整できるようにする。
 - `status` は希望モードと観測した実稼働を分けて表示する。状態ファイルを書けただけで切り替え成功としない。
 - アプリ module が起動ジョブと必要な終了方法を定義し、mode 管理は明示した対象だけを制御する。GUI process の一括探索・強制終了は行わない。
-- ログイン時と Home Manager 再適用時にも保存済みモードを尊重する。OmniWM / Raycast の無条件 `RunAtLoad` を見直し、server 中に一度起動してから停止する構造を避ける。
+- ログイン時と Home Manager 再適用時にも保存済みモードを尊重する。Raycast の `RunAtLoad` は無効にし、server 中の自動起動を防ぐ。
 
 Raycast は現在 `/usr/bin/open -W -a` 経由で起動するため、起動ジョブの停止とアプリ本体の終了を別々に確認する。現行の [Home Manager launchd 実装](https://github.com/nix-community/home-manager/blob/32904dfe1cf86039f3c8c9f41f94e1cfd76dbb34/modules/launchd/default.nix) と macmini 実機で、ユーザーの GUI session に対する制御とアプリの正常終了を検証する。
 
@@ -142,7 +142,7 @@ Raycast は現在 `/usr/bin/open -W -a` 経由で起動するため、起動ジ�
 | 4 | `.github/` を 3 workflow に整理し、Nix installer・起動条件・日次更新時刻を変更する | YAML / actionlint と旧参照の検索で構成を確認する。GitHub 上で通常 PR・lock-only PR・master の lock 更新 push・手動実行を確認し、検証 job の維持、publish の抑止条件撤去、App token による直接更新コミットの CI 起動を確認する |
 | 5 | package registry を OS 分離し、builder の入力と配線を整理する | Darwin の Plymouth input 依存を解消し、各 host の package 選択と外部 module の登録を維持する。対象 package の評価・必要な build、既存 profile 検証を行う |
 | 6 | Linux desktop の公開契約を整理する | KDL、Waybar 設定、eco 状態パス、公開コマンドを比較する。対象生成物を build し、実機で起動・省電力・ロック復帰を確認する |
-| 7 | Darwin の mode 管理を実装し、Darwin Home profile へ import して OmniWM / Raycast に接続する | `macos-mode.nix` が `home/profiles/darwin.nix` 経由で有効になる。初回 desktop、desktop → server → desktop、同一モードの再実行、失敗表示、再ログイン、HM 再適用を実機で確認する。SSH・CLI・管理対象外アプリを維持する |
+| 7 | Darwin の mode 管理を実装し、Darwin Home profile へ import して Raycast に接続する | `macos-mode.nix` が `home/profiles/darwin.nix` 経由で有効になる。初回 desktop、desktop → server → desktop、同一モードの再実行、失敗表示、再ログイン、HM 再適用を実機で確認する。SSH・CLI・管理対象外アプリを維持する |
 | 8 | Linux の package set 統一を別変更として判断・実施する | 現行との差分を比較し、overlay/config による derivation・依存・生成設定の変更を説明できる。意図しない差分があれば原因を解消してから採用する |
 | 9 | 実装後の構成と依存図を照合する | import、外部 input、package、runtime mode 管理の責務を図へ反映する。最後に全構成の検証結果と未確認事項を記録する |
 | 10 | Lua の linter / 整形チェックと `justfile` を削除する | CI の `lua-formatting` / StyLua チェックを削除し、リポジトリの検証が Lua チェックや `just` に依存しないことを確認する。不要になった専用依存を整理し、README・運用文書・Raycast setup 等の案内を直接コマンドへ更新するか、不要な案内を削除する。旧コマンドの稼働参照を検索して解消する。Nix 構文・整形・lint、profile / cache 検証と両 OS の build を維持する。`AGENTS.md` の最終整備は下記 TODO とし、完了条件には含めない |
@@ -165,14 +165,14 @@ Darwin の identity・CLI・agent 定義は対象属性を個別に評価する�
 
 `.github/` の変更では YAML と actionlint に加え、composite action の inputs を選んだ installer revision と照合する。実際の GitHub runner で Nix 導入、既存検証、build、署名・publish の成功を確認し、日次更新の schedule と手動起動の両方を確認する。ローカル検証だけで GitHub のイベント起動・認証・schedule が確認済みとは扱わない。
 
-書き戻し可能な Zed・lazygit・fcitx5・Karabiner・OmniWM 設定は、現在の out-of-store symlink 方針を維持する。関連ファイルを移動する場合は文字列パスも一緒に更新する。
+書き戻し可能な Zed・lazygit・fcitx5・Karabiner 設定は、現在の out-of-store symlink 方針を維持する。関連ファイルを移動する場合は文字列パスも一緒に更新する。
 
 ### 実機で確認する挙動
 
 | 環境 | 確認内容 |
 | --- | --- |
 | Linux laptop / desktop | 画面配置、キー操作、静的背景 → 壁紙復元の起動順序、時刻別 preset、省電力中の復元抑止、元々稼働していた対象だけの復元、ロック解除時の画面・壁紙復帰 |
-| macmini | mode 操作中に Nix 再適用を呼ばないこと、OmniWM / Raycast の実体の停止と再起動、二重起動防止、状態保存と実稼働表示、失敗後の再実行、server の再ログイン・HM 再適用時の維持 |
+| macmini | mode 操作中に Nix 再適用を呼ばないこと、Raycast の実体の停止と再起動、二重起動防止、状態保存と実稼働表示、失敗後の再実行、server の再ログイン・HM 再適用時の維持 |
 | macmini の共通環境 | SSH 接続、開発 CLI、既存常駐処理、管理対象外 GUI、GUI アプリのインストール、preferences、スリープ防止が切り替えで変更されないこと |
 
 ログアウト・再ログインの確認は作業を退避できるタイミングで行い、接続断を伴う確認として扱う。build による検証と、構成を適用した実機での確認を分けて記録する。

@@ -9,23 +9,18 @@ let
   cfg = config.t4ko.macMode;
   targets = pkgs.writeText "mac-mode-targets.json" (
     builtins.toJSON (
-      map
-        (
-          name:
-          let
-            target = cfg.targets.${name};
-            label = config.launchd.agents.${target.agent}.config.Label;
-          in
-          {
-            inherit name label;
-            inherit (target) appPath;
-            plist = "${config.home.homeDirectory}/Library/LaunchAgents/${label}.plist";
-          }
-        )
-        [
-          "omniwm"
-          "raycast"
-        ]
+      map (
+        name:
+        let
+          target = cfg.targets.${name};
+          label = config.launchd.agents.${target.agent}.config.Label;
+        in
+        {
+          inherit name label;
+          inherit (target) appPath;
+          plist = "${config.home.homeDirectory}/Library/LaunchAgents/${label}.plist";
+        }
+      ) [ "raycast" ]
     )
   );
   command = writeZshApplication {

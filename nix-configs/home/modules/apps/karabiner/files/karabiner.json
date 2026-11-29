@@ -332,107 +332,8 @@
             ]
           },
           {
-            "description": "Niri bindings on macOS: launchers, duplicate movement keys and system controls",
+            "description": "Niri bindings on macOS: launchers and system controls",
             "manipulators": [
-              {
-                "type": "basic",
-                "from": {
-                  "key_code": "c",
-                  "modifiers": {
-                    "mandatory": [
-                      "command"
-                    ],
-                    "optional": [
-                      "caps_lock"
-                    ]
-                  }
-                },
-                "to": [
-                  {
-                    "shell_command": "/Applications/OmniWM.app/Contents/MacOS/omniwmctl command center-column"
-                  }
-                ]
-              },
-              {
-                "type": "basic",
-                "from": {
-                  "key_code": "left_arrow",
-                  "modifiers": {
-                    "mandatory": [
-                      "command",
-                      "control"
-                    ],
-                    "optional": [
-                      "caps_lock"
-                    ]
-                  }
-                },
-                "to": [
-                  {
-                    "shell_command": "/Applications/OmniWM.app/Contents/MacOS/omniwmctl command move-column left"
-                  }
-                ]
-              },
-              {
-                "type": "basic",
-                "from": {
-                  "key_code": "right_arrow",
-                  "modifiers": {
-                    "mandatory": [
-                      "command",
-                      "control"
-                    ],
-                    "optional": [
-                      "caps_lock"
-                    ]
-                  }
-                },
-                "to": [
-                  {
-                    "shell_command": "/Applications/OmniWM.app/Contents/MacOS/omniwmctl command move-column right"
-                  }
-                ]
-              },
-              {
-                "type": "basic",
-                "from": {
-                  "key_code": "down_arrow",
-                  "modifiers": {
-                    "mandatory": [
-                      "command",
-                      "control"
-                    ],
-                    "optional": [
-                      "caps_lock"
-                    ]
-                  }
-                },
-                "to": [
-                  {
-                    "shell_command": "/Applications/OmniWM.app/Contents/MacOS/omniwmctl command move-window-down"
-                  }
-                ]
-              },
-              {
-                "type": "basic",
-                "from": {
-                  "key_code": "up_arrow",
-                  "modifiers": {
-                    "mandatory": [
-                      "command",
-                      "control"
-                    ],
-                    "optional": [
-                      "caps_lock"
-                    ]
-                  }
-                },
-                "to": [
-                  {
-                    "shell_command": "/Applications/OmniWM.app/Contents/MacOS/omniwmctl command move-window-up"
-                  }
-                ]
-              },
               {
                 "type": "basic",
                 "from": {
@@ -468,25 +369,6 @@
                 "to": [
                   {
                     "shell_command": "/usr/bin/open -a Raycast"
-                  }
-                ]
-              },
-              {
-                "type": "basic",
-                "from": {
-                  "key_code": "tab",
-                  "modifiers": {
-                    "mandatory": [
-                      "option"
-                    ],
-                    "optional": [
-                      "caps_lock"
-                    ]
-                  }
-                },
-                "to": [
-                  {
-                    "shell_command": "/Applications/OmniWM.app/Contents/MacOS/omniwmctl command open-command-palette windows"
                   }
                 ]
               },
@@ -628,26 +510,6 @@
                 "to": [
                   {
                     "shell_command": "/usr/bin/open 'raycast://extensions/raycast/clipboard-history/clipboard-history'"
-                  }
-                ]
-              },
-              {
-                "type": "basic",
-                "from": {
-                  "key_code": "slash",
-                  "modifiers": {
-                    "mandatory": [
-                      "command",
-                      "shift"
-                    ],
-                    "optional": [
-                      "caps_lock"
-                    ]
-                  }
-                },
-                "to": [
-                  {
-                    "shell_command": "/Applications/OmniWM.app/Contents/MacOS/omniwmctl command open-command-palette commands"
                   }
                 ]
               }
