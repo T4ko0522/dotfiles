@@ -4,20 +4,21 @@
   pkgs,
   ...
 }: let
+  writeZshApplication = import ../../../lib/write-zsh-application.nix {inherit pkgs;};
   wine = pkgs.wineWow64Packages.stable;
   prefix = "${config.home.homeDirectory}/.local/share/vmagicmirror/prefix";
   executable = "${prefix}/drive_c/VMagicMirror/VMagicMirror.exe";
-  vmagicmirror = pkgs.writeShellScriptBin "vmagicmirror" ''
-    export WINEPREFIX=${lib.escapeShellArg prefix}
-
-    if [ ! -f ${lib.escapeShellArg executable} ]; then
-      echo "VMagicMirror is not installed in $WINEPREFIX." >&2
-      echo "Expected executable: ${executable}" >&2
-      exit 1
-    fi
-
-    exec ${wine}/bin/wine ${lib.escapeShellArg executable} "$@"
-  '';
+  vmagicmirror = writeZshApplication {
+    name = "vmagicmirror";
+    strict = false;
+    text =
+      ''
+        vmagicmirror_executable=${lib.escapeShellArg executable}
+        vmagicmirror_wine=${lib.escapeShellArg "${wine}/bin/wine"}
+        export WINEPREFIX=${lib.escapeShellArg prefix}
+      ''
+      + builtins.readFile ./vmagicmirror/files/launch.zsh;
+  };
 in {
   home.packages = [vmagicmirror];
 

@@ -1,0 +1,6 @@
+tunnel: @tunnelId@
+credentials-file: @homeDirectory@/.cloudflared/@tunnelId@.json
+ingress:
+  - hostname: api.t4ko.com
+    service: http://127.0.0.1:8080
+  - service: http_status:404

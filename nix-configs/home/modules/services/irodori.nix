@@ -13,14 +13,11 @@ in {
     run mkdir -p ${lib.escapeShellArg "${data}/logs"}
   '';
 
-  home.file.".cloudflared/irodori.yml".text = ''
-    tunnel: ${tunnelId}
-    credentials-file: ${homeDirectory}/.cloudflared/${tunnelId}.json
-    ingress:
-      - hostname: api.t4ko.com
-        service: http://127.0.0.1:8080
-      - service: http_status:404
-  '';
+  home.file.".cloudflared/irodori.yml".text =
+    lib.replaceStrings
+    ["@tunnelId@" "@homeDirectory@"]
+    [tunnelId homeDirectory]
+    (builtins.readFile ./irodori/files/cloudflared.yml);
 
   launchd.agents = {
     irodori-worker = {
