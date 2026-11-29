@@ -10,14 +10,9 @@
   );
 in {
   home.activation.seedCodexConfig = lib.hm.dag.entryAfter ["writeBoundary"] ''
-    codex_cfg="${config.home.homeDirectory}/.codex/config.toml"
-    codex_tmpl="${configTemplate}"
-    mkdir -p "${config.home.homeDirectory}/.codex"
-    if [ -L "$codex_cfg" ] || [ ! -e "$codex_cfg" ]; then
-      rm -f "$codex_cfg"
-      cp "$codex_tmpl" "$codex_cfg"
-      chmod u+w "$codex_cfg"
-    fi
+    ${lib.getExe pkgs.zsh} -f ${./files/codex/seed-config.zsh} \
+      ${lib.escapeShellArg "${config.home.homeDirectory}/.codex"} \
+      ${lib.escapeShellArg (toString configTemplate)}
   '';
 
   home.file = {

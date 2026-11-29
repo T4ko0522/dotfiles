@@ -1,6 +1,6 @@
-#!/usr/bin/env bash
+#!/usr/bin/env zsh
 # Claude Code statusline — fast, short, reliable
-# - Bash regex (no jq fork)
+# - Zsh regex (no jq fork)
 # - Atomic printf (no partial display)
 # - Git branch cached to file (skip on cold start)
 # - Short format: "Context: X% | $session / $daily today | Model"
@@ -11,12 +11,12 @@ exec 2>/dev/null
 input=$(cat) || exit 0
 [ -z "$input" ] && exit 0
 
-# --- Parse JSON with bash regex ---
-[[ "$input" =~ \"session_id\":\"([^\"]+)\" ]]       && sid="${BASH_REMATCH[1]}"
-[[ "$input" =~ \"display_name\":\"([^\"]+)\" ]]      && model="${BASH_REMATCH[1]}"
-[[ "$input" =~ \"total_cost_usd\":([0-9.]+) ]]       && cost="${BASH_REMATCH[1]}"
-[[ "$input" =~ \"used_percentage\":([0-9.]+) ]]       && pct="${BASH_REMATCH[1]%%.*}"
-[[ "$input" =~ \"cwd\":\"([^\"]+)\" ]]               && cwd="${BASH_REMATCH[1]}"
+# --- Parse JSON with zsh regex ---
+[[ "$input" =~ \"session_id\":\"([^\"]+)\" ]]       && sid="${match[1]}"
+[[ "$input" =~ \"display_name\":\"([^\"]+)\" ]]      && model="${match[1]}"
+[[ "$input" =~ \"total_cost_usd\":([0-9.]+) ]]       && cost="${match[1]}"
+[[ "$input" =~ \"used_percentage\":([0-9.]+) ]]       && pct="${match[1]%%.*}"
+[[ "$input" =~ \"cwd\":\"([^\"]+)\" ]]               && cwd="${match[1]}"
 
 [ -z "$sid" ] && exit 0
 pct="${pct:-0}"
@@ -25,7 +25,7 @@ pct="${pct:-0}"
 cwd="${cwd//$'\\'/\/}"
 cwd="${cwd//\/\//\/}"
 if [[ "$cwd" == [A-Z]:/* ]]; then
-  dl="${cwd:0:1}"; cwd="/${dl,}${cwd:2}"
+  dl="${cwd:0:1}"; cwd="/${(L)dl}${cwd:2}"
 fi
 short="${cwd/#$HOME/\~}"
 
@@ -58,9 +58,9 @@ cache_out="$CACHE/${sid}.out"
 daily="0.00" burn="0.00" tokens="0"
 if [ -s "$cache_out" ]; then
   raw=$(cat "$cache_out")
-  [[ "$raw" =~ \$([0-9.]+)\ today ]]                       && daily="${BASH_REMATCH[1]}"
-  [[ "$raw" =~ \$([0-9.]+)/hr ]]                            && burn="${BASH_REMATCH[1]}"
-  [[ "$raw" =~ $'\xf0\x9f\xa7\xa0 '([0-9,]+) ]]            && tokens="${BASH_REMATCH[1]}"
+  [[ "$raw" =~ \$([0-9.]+)\ today ]]                       && daily="${match[1]}"
+  [[ "$raw" =~ \$([0-9.]+)/hr ]]                            && burn="${match[1]}"
+  [[ "$raw" =~ $'\xf0\x9f\xa7\xa0 '([0-9,]+) ]]            && tokens="${match[1]}"
 fi
 
 # Cost section
@@ -89,7 +89,7 @@ cache_mtime=$(stat -c %Y "$cache_out" 2>/dev/null || echo 0)
 LOCK="$CACHE/${sid}.lock"
 if mkdir "$LOCK" 2>/dev/null; then
   echo $$ > "$LOCK/pid"
-  echo "$input" > "$CACHE/${sid}.in"
+  printf '%s\n' "$input" > "$CACHE/${sid}.in"
   (
     timeout 15 ccusage statusline --cache --refresh-interval 30 --visual-burn-rate emoji \
       < "$CACHE/${sid}.in" > "${cache_out}.tmp" 2>/dev/null
