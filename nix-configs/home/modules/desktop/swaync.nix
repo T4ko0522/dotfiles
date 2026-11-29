@@ -1,5 +1,5 @@
-_: let
-  c = import ../../../lib/theme.nix;
+{config, ...}: let
+  paletteCss = config.t4ko.desktop.paletteCss;
 in {
   xdg.configFile."swaync/config.json".text = builtins.toJSON {
     positionX = "right";
@@ -41,15 +41,7 @@ in {
   };
 
   xdg.configFile."swaync/style.css".text =
-    ''
-      @define-color bg rgba(30, 30, 46, 0.96);
-      @define-color fg ${c.fg};
-      @define-color surface ${c.surface};
-      @define-color overlay ${c.overlay};
-      @define-color lavender ${c.lavender};
-      @define-color mauve ${c.mauve};
-      @define-color yellow ${c.yellow};
-      @define-color red ${c.red};
-    ''
+    ''@import url("${paletteCss}");''
+    + "\n"
     + builtins.readFile ./swaync/files/style.css;
 }

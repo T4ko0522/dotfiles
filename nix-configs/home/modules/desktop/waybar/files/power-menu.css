@@ -1,0 +1,35 @@
+window {
+  background-color: transparent;
+}
+
+#outer-box {
+  margin: 0;
+}
+
+#inner-box {
+  background-color: alpha(@mantle, 0.94);
+  border: 1px solid alpha(@lavender, 0.22);
+  border-radius: 8px;
+  box-shadow: 0 16px 44px alpha(@crust, 0.55);
+  margin: 0;
+  padding: 8px;
+}
+
+button,
+image {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+button {
+  color: @fg;
+  margin: 0 3px;
+  padding: 8px 14px;
+  border-radius: 6px;
+}
+
+button:hover {
+  background-color: alpha(@mauve, 0.18);
+  color: @lavender;
+}

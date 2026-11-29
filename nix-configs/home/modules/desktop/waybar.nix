@@ -5,15 +5,28 @@
   pkgs,
   ...
 }: let
-  c = import ../../../lib/theme.nix;
-  powerMenu = pkgs.writeShellScriptBin "waybar-power-menu" ''
-    if ${pkgs.procps}/bin/pgrep -u "$USER" -x nwg-bar >/dev/null; then
-      ${pkgs.procps}/bin/pkill -u "$USER" -x nwg-bar
-      exit 0
-    fi
-
-    exec ${pkgs.nwg-bar}/bin/nwg-bar -p top -f -a middle -mt 34 -i 34 -t power-menu.json -s power-menu.css
-  '';
+  c = config.t4ko.desktop.paletteColors;
+  paletteCss = config.t4ko.desktop.paletteCss;
+  themedStyle = file: ''@import url("${paletteCss}");'' + "\n" + builtins.readFile file;
+  writeZshApplication = import ../../../lib/write-zsh-application.nix {inherit pkgs;};
+  powerMenu = writeZshApplication {
+    name = "waybar-power-menu";
+    strict = false;
+    runtimeInputs = [pkgs.procps pkgs.nwg-bar];
+    text = builtins.readFile ./waybar/files/power-menu.zsh;
+  };
+  traySeparator = writeZshApplication {
+    name = "waybar-tray-separator";
+    strict = false;
+    runtimeInputs = [pkgs.systemd pkgs.gnused];
+    text = builtins.readFile ./waybar/files/tray-separator.zsh;
+  };
+  backlightSeparator = writeZshApplication {
+    name = "waybar-backlight-separator";
+    strict = false;
+    runtimeInputs = [pkgs.coreutils pkgs.gnugrep];
+    text = builtins.readFile ./waybar/files/backlight-separator.zsh;
+  };
   jsonFormat = pkgs.formats.json {};
   normalWaybarConfig = config.xdg.configFile."waybar/config".source;
   ecoBar =
@@ -26,17 +39,15 @@
   ecoWaybarConfig = jsonFormat.generate "waybar-eco-config.json" [
     (lib.filterAttrs (_: value: value != null) (ecoBarWithoutModules // ecoBarModules))
   ];
-  waybarLauncher = pkgs.writeShellApplication {
+  waybarLauncher = writeZshApplication {
     name = "waybar-managed";
     runtimeInputs = [pkgs.waybar];
-    text = ''
-      config_file=${normalWaybarConfig}
-      if [ -e ${lib.escapeShellArg config.t4ko.ecoMode.enabledFile} ]; then
-        config_file=${ecoWaybarConfig}
-      fi
-
-      exec waybar --config "$config_file"
-    '';
+    runtimeEnv = {
+      WAYBAR_CONFIG = toString normalWaybarConfig;
+      WAYBAR_ECO_CONFIG = toString ecoWaybarConfig;
+      WAYBAR_ECO_MODE_FILE = config.t4ko.ecoMode.enabledFile;
+    };
+    text = builtins.readFile ./waybar/files/waybar-managed.zsh;
   };
 in {
   xdg.configFile = {
@@ -59,43 +70,7 @@ in {
       }
     ];
 
-    "nwg-bar/power-menu.css".text = ''
-      window {
-        background-color: transparent;
-      }
-
-      #outer-box {
-        margin: 0;
-      }
-
-      #inner-box {
-        background-color: rgba(24, 24, 37, 0.94);
-        border: 1px solid rgba(180, 190, 254, 0.22);
-        border-radius: 8px;
-        box-shadow: 0 16px 44px rgba(17, 17, 27, 0.55);
-        margin: 0;
-        padding: 8px;
-      }
-
-      button,
-      image {
-        background: transparent;
-        border: none;
-        box-shadow: none;
-      }
-
-      button {
-        color: ${c.fg};
-        margin: 0 3px;
-        padding: 8px 14px;
-        border-radius: 6px;
-      }
-
-      button:hover {
-        background-color: rgba(203, 166, 247, 0.18);
-        color: ${c.lavender};
-      }
-    '';
+    "nwg-bar/power-menu.css".text = themedStyle ./waybar/files/power-menu.css;
   };
 
   programs.waybar = {
@@ -174,13 +149,13 @@ in {
         };
 
         "custom/separator2" = {
-          exec = "sh -c 'count=$(busctl --user get-property org.kde.StatusNotifierWatcher /StatusNotifierWatcher org.kde.StatusNotifierWatcher RegisteredStatusNotifierItems 2>/dev/null | sed -n \"s/^as \\([0-9]\\+\\).*/\\1/p\"); if [ \"\${count:-0}\" -gt 0 ]; then echo \"{\\\"text\\\":\\\"|\\\",\\\"class\\\":\\\"show\\\"}\"; else echo \"{\\\"text\\\":\\\"\\\",\\\"class\\\":\\\"hide\\\"}\"; fi'";
+          exec = lib.getExe traySeparator;
           return-type = "json";
           interval = 5;
         };
 
         "custom/separator3" = {
-          exec = "sh -c '[ -d /sys/class/backlight ] && [ \"$(ls -A /sys/class/backlight 2>/dev/null)\" ] && ls /sys/class/power_supply 2>/dev/null | grep -q \"^BAT\" && echo \"|\"'";
+          exec = lib.getExe backlightSeparator;
           tooltip = false;
           interval = "once";
         };
@@ -450,26 +425,11 @@ in {
       };
     };
 
-    style =
-      ''
-        /* Catppuccin Mocha */
-        @define-color bg rgba(30, 30, 46, 0.95);
-        @define-color fg ${c.fg};
-        @define-color mantle ${c.mantle};
-        @define-color surface ${c.surface};
-        @define-color overlay ${c.overlay};
-        @define-color lavender ${c.lavender};
-        @define-color mauve ${c.mauve};
-        @define-color green ${c.green};
-        @define-color yellow ${c.yellow};
-        @define-color peach ${c.peach};
-        @define-color red ${c.red};
-      ''
-      + builtins.readFile ./waybar/files/style.css;
+    style = themedStyle ./waybar/files/style.css;
   };
 
   systemd.user.services.waybar.Service = {
-    ExecStartPre = "${pkgs.runtimeShell} -c '${pkgs.procps}/bin/pkill -u %u -f \"(^|/)waybar($|[[:space:]])\" || true'";
+    ExecStartPre = "${lib.getExe pkgs.zsh} -f -c '${pkgs.procps}/bin/pkill -u %u -f \"(^|/)waybar($|[[:space:]])\" || true'";
     ExecStart = lib.mkForce (lib.getExe waybarLauncher);
   };
   systemd.user.services.waybar.Unit.X-SwitchMethod = "restart";
