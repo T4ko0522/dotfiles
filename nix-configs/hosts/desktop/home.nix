@@ -79,6 +79,8 @@
     }
   ];
 
+  t4ko.wallpaper.perMonitorScaling.DP-1 = "fill";
+
   t4ko.niri.monitors = {
     "DP-1" = {
       mode = "1920x1080@144.000";

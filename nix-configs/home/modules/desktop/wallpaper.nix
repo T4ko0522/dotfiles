@@ -7,11 +7,20 @@
 }: let
   cfg = config.t4ko.wallpaper;
   backdropCacheDir = "${config.xdg.cacheHome}/wallpaper-engine-backdrop";
+  engineSettingsFile = "${config.xdg.configHome}/linux-wallpaperengine/settings.json";
   enginePackage = localPackages.linuxWallpaperengine;
   engineCommand = lib.getExe enginePackage;
   engineUnit = "wallpaper-engine.service";
   ecoModeStateFile = config.t4ko.ecoMode.enabledFile;
   noctaliaCommand = lib.getExe config.programs.noctalia.package;
+  monitorScalingType = lib.types.attrsOf (
+    lib.types.enum [
+      "stretch"
+      "fit"
+      "fill"
+      "default"
+    ]
+  );
   presetType = lib.types.submodule {
     options = {
       wallpaperId = lib.mkOption {
@@ -32,14 +41,7 @@
       };
 
       perMonitorScaling = lib.mkOption {
-        type = lib.types.attrsOf (
-          lib.types.enum [
-            "stretch"
-            "fit"
-            "fill"
-            "default"
-          ]
-        );
+        type = monitorScalingType;
         default = {};
         description = "linux-wallpaperengine scaling modes keyed by monitor name.";
       };
@@ -91,7 +93,7 @@
         map (monitor: {
           inherit monitor;
           wallpaper = mkWallpaperIdForMonitor preset monitor;
-          scaling = preset.perMonitorScaling.${monitor} or "default";
+          scaling = preset.perMonitorScaling.${monitor} or (cfg.perMonitorScaling.${monitor} or "default");
         }) (mkPresetMonitors preset)
     )
     cfg.presets
@@ -123,22 +125,26 @@
     name = "wallpaperengine-gui";
     text = ''exec ${lib.getExe runWithEngine} ${lib.getExe' enginePackage "wallpaperengine-gui"} "$@"'';
   };
-  wallpaperApplyCommand = pkgs.writeShellApplication {
-    name = "wallpaper-apply";
-    runtimeInputs = [
-      pkgs.coreutils
-      pkgs.findutils
-      pkgs.jq
-      pkgs.niri
-      pkgs.util-linux
-    ];
+  wallpaperBackdropCommand = pkgs.writeShellApplication {
+    name = "wallpaper-refresh-backdrops";
+    runtimeInputs = [pkgs.coreutils pkgs.jq pkgs.niri pkgs.util-linux];
     runtimeEnv = {
       WALLPAPER_BACKDROP_CACHE = backdropCacheDir;
       WALLPAPER_CAPTURE_DELAY_MS = toString captureDelayMs;
       WALLPAPER_ENGINE_CLI = engineCommand;
+      WALLPAPER_ENGINE_SETTINGS = engineSettingsFile;
       WALLPAPER_NOCTALIA = noctaliaCommand;
+    };
+    text = builtins.readFile ./wallpaper/files/wallpaper-refresh-backdrops.sh;
+  };
+  wallpaperApplyCommand = pkgs.writeShellApplication {
+    name = "wallpaper-apply";
+    runtimeInputs = [pkgs.jq pkgs.niri pkgs.util-linux];
+    runtimeEnv = {
+      WALLPAPER_ENGINE_CLI = engineCommand;
       WALLPAPER_PLAYBACK_ARGS = runtimeArgs;
       WALLPAPER_PRESETS_FILE = toString presetTargets;
+      WALLPAPER_REFRESH_BACKDROPS = lib.getExe wallpaperBackdropCommand;
     };
     text = builtins.readFile ./wallpaper/files/wallpaper-apply.sh;
   };
@@ -211,6 +217,12 @@ in {
       default = lib.attrNames config.t4ko.niri.monitors;
       defaultText = lib.literalExpression "lib.attrNames config.t4ko.niri.monitors";
       description = "Niri screen roots that receive the configured wallpaper. Defaults to the monitors defined in t4ko.niri.monitors for the active host.";
+    };
+
+    perMonitorScaling = lib.mkOption {
+      type = monitorScalingType;
+      default = {};
+      description = "Default Wallpaper Engine scaling modes by output. Presets can override individual outputs.";
     };
 
     activePreset = lib.mkOption {
@@ -320,6 +332,30 @@ in {
         ExecStartPost = lib.getExe waitForEngine;
         Restart = "on-failure";
         TimeoutStartSec = "10s";
+      };
+    };
+
+    systemd.user.paths.wallpaper-backdrop = {
+      Unit = {
+        Description = "Watch Wallpaper Engine assignments for Overview backgrounds";
+        PartOf = ["graphical-session.target"];
+      };
+      Path.PathChanged = engineSettingsFile;
+      Install.WantedBy = ["graphical-session.target"];
+    };
+
+    systemd.user.services.wallpaper-backdrop = {
+      Unit = {
+        Description = "Refresh Noctalia Overview backgrounds for changed wallpapers";
+        After = [engineUnit];
+        PartOf = ["graphical-session.target"];
+        ConditionPathExists = "!${ecoModeStateFile}";
+        StartLimitIntervalSec = 0;
+      };
+      Service = {
+        Type = "oneshot";
+        ExecCondition = "${lib.getExe' pkgs.systemd "systemctl"} --user is-active --quiet ${engineUnit}";
+        ExecStart = lib.getExe wallpaperBackdropCommand;
       };
     };
 

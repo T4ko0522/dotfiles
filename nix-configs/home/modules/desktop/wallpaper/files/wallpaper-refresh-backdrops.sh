@@ -1,0 +1,180 @@
+read_targets() {
+  if [[ ! -f "$WALLPAPER_ENGINE_SETTINGS" ]]; then
+    jq -c 'map_values(null)' <<< "$sizes"
+    return
+  fi
+  jq -c --argjson sizes "$sizes" '
+    def property_value:
+      if .kind == "color" then
+        .rgba | map(tostring) | join(" ")
+        | if contains(".") then . else sub("^(?<n>-?[0-9]+)"; "\(.n).0") end
+      else .value | tostring end;
+
+    ($sizes | map_values(null)) + (.saved.assignments | to_entries
+    | map(
+        .key as $monitor | $sizes[$monitor] as $size
+        | select($size != null and .value.ownership.kind == "independent")
+        | .value.wallpaper as $wallpaper
+        | $wallpaper.source as $source
+        | select($source.kind == "path" or $source.kind == "workshop")
+        | $wallpaper.playback as $playback
+        | .value = (
+            ["--bg", ($source.path // ($source.id | tostring)),
+             "--window", $size,
+             "--scaling", $wallpaper.presentation.scaling,
+             "--clamp", $wallpaper.presentation.clamp,
+             "--fps", ($playback.fps | tostring),
+             "--hwdec", "no",
+             "--web-render-scale", ($playback.web_render_scale | tostring),
+             "--silent"]
+            + (if $wallpaper.assets_override then ["--assets-dir", $wallpaper.assets_override] else [] end)
+            + (if $playback.audio_processing then [] else ["--no-audio-processing"] end)
+            + [("mouse", "parallax", "particles") as $feature
+               | select($playback["\($feature)_enabled"] | not) | "--disable-\($feature)"]
+            + [$wallpaper.properties[] | "--property", (.name + "=" + (.value | property_value))]
+            + [$wallpaper.raw_properties[] | "--property", (.name + "=" + .value)]
+          )
+      ) | from_entries)
+  ' "$WALLPAPER_ENGINE_SETTINGS"
+}
+
+capture() (
+  image=$1
+  shift
+  runtime=$XDG_RUNTIME_DIR
+  private=$(mktemp -d "$runtime/we-cap.XXXXXX") || exit 1
+  daemon=
+  trap '
+    if [[ -n "$daemon" ]]; then
+      kill -TERM "$daemon" 2>/dev/null || true
+      for ((i = 0; i < 50; i++)); do
+        kill -0 "$daemon" 2>/dev/null || break
+        sleep 0.1
+      done
+      if ((i == 50)); then
+        kill -KILL "$daemon" 2>/dev/null || true
+      fi
+      wait "$daemon" 2>/dev/null || true
+    fi
+    rm -r -- "$private"
+  ' EXIT
+  trap 'exit 143' TERM
+  trap 'exit 130' INT
+  display=$WAYLAND_DISPLAY
+  if [[ "$display" != /* ]]; then
+    display="$runtime/$display"
+  fi
+  capture_env=(
+    "XDG_RUNTIME_DIR=$private"
+    "XDG_CONFIG_HOME=$private/config"
+    "WAYLAND_DISPLAY=$display"
+    "PULSE_SERVER=${PULSE_SERVER-unix:$runtime/pulse/native}"
+  )
+
+  # Keep capture crashes isolated from the daemon playing the desktop wallpaper.
+  env "${capture_env[@]}" "$WALLPAPER_ENGINE_CLI" --daemon &
+  daemon=$!
+  shopt -s nullglob
+  for ((i = 0; i < 100; i++)); do
+    sockets=("$private"/we-*/control.sock)
+    if kill -0 "$daemon" 2>/dev/null && [[ -S "${sockets[0]:-}" ]]; then
+      timeout --kill-after=5s "$((delay / 1000 + 30))s" \
+        env "${capture_env[@]}" "$WALLPAPER_ENGINE_CLI" "$@" \
+        --screenshot "$delay" --screenshot-output "$image" >/dev/null
+      exit $?
+    fi
+    kill -0 "$daemon" 2>/dev/null || break
+    sleep 0.05
+  done
+  echo "Capture daemon did not start" >&2
+  exit 1
+)
+
+still_current() {
+  local targets latest
+  targets=$(read_targets) || return 1
+  latest=$(jq -c --arg monitor "$1" '.[$monitor]' <<< "$targets") || return 1
+  [[ "$latest" == "$2" ]] || return 2
+}
+
+refresh() {
+  local monitor=$1 args=$2 fingerprint image current previous result attempt
+  local -a flags
+  still_current "$monitor" "$args" || return "$?"
+  fingerprint=$(printf '%s\n%s' "$delay" "$args" | sha256sum) || return 1
+  image="$cache/backdrop-$monitor-${fingerprint%% *}.png"
+
+  if [[ -f "$image" ]]; then
+    if current=$("$WALLPAPER_NOCTALIA" msg wallpaper-get "$monitor" 2>/dev/null) && [[ "$current" == "$image" ]]; then
+      return 0
+    fi
+  else
+    mapfile -d '' -t flags < <(jq -j '.[] | ., "\u0000"' <<< "$args")
+    capture "$image" "${flags[@]}" || return 1
+  fi
+
+  for ((attempt = 0; attempt < 40; attempt++)); do
+    still_current "$monitor" "$args" || return "$?"
+    if result=$("$WALLPAPER_NOCTALIA" msg wallpaper-set "$monitor" "$image" 2>&1); then
+      for previous in "$cache/backdrop-$monitor-"*.png; do
+        if [[ -f "$previous" && "$previous" != "$image" && "${previous%-*}" == "$cache/backdrop-$monitor" ]]; then
+          rm -- "$previous" || return 1
+        fi
+      done
+      echo "Updated Noctalia Overview background for $monitor"
+      return 0
+    fi
+    sleep 0.25
+  done
+  echo "Noctalia rejected the background update: $result" >&2
+  return 1
+}
+
+delay=$WALLPAPER_CAPTURE_DELAY_MS
+cache=$WALLPAPER_BACKDROP_CACHE
+exec 9>"$XDG_RUNTIME_DIR/wallpaper-preset.lock"
+flock 9
+outputs=$(niri msg --json outputs)
+sizes=$(jq -c '
+  with_entries(
+    .key as $monitor
+    | select(($ARGS.positional | length == 0 or index($monitor) != null)
+             and .value.current_mode != null and .value.logical != null)
+    | .value |= (
+        .logical.transform as $transform | .modes[.current_mode]
+        | if ($transform | tostring | test("(90|270)$"))
+          then "0x0x\(.height)x\(.width)" else "0x0x\(.width)x\(.height)" end
+      )
+  )
+' --args "$@" <<< "$outputs")
+mkdir -p "$cache"
+
+declare -A attempted=() failures=()
+targets=$(read_targets)
+while true; do
+  changed=false
+  while IFS= read -r -d '' monitor && IFS= read -r -d '' args; do
+    [[ "${attempted[$monitor]:-}" != "$args" ]] || continue
+    attempted[$monitor]=$args
+    unset 'failures[$monitor]'
+    [[ "$args" != null ]] || continue
+    if refresh "$monitor" "$args"; then
+      continue
+    else
+      status=$?
+    fi
+    if ((status == 2)); then
+      unset 'attempted[$monitor]'
+      changed=true
+    else
+      echo "Failed to refresh Overview background for $monitor" >&2
+      failures[$monitor]=1
+    fi
+  done < <(jq -j 'to_entries[] | .key, "\u0000", (.value | tojson), "\u0000"' <<< "$targets")
+  latest=$(read_targets)
+  if [[ "$changed" == false && "$latest" == "$targets" ]]; then
+    (("${#failures[@]}" == 0))
+    exit $?
+  fi
+  targets=$latest
+done
