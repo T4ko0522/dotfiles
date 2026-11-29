@@ -1182,7 +1182,6 @@
         "playwright": "playwright",
         "serpantinum": "serpantinum",
         "spotify-cli": "spotify-cli",
-        "vial-qmk": "vial-qmk",
         "vicinae": "vicinae"
       }
     },
@@ -1469,24 +1468,6 @@
         "owner": "numtide",
         "repo": "treefmt-nix",
         "type": "github"
-      }
-    },
-    "vial-qmk": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1785107739,
-        "narHash": "sha256-8o85Xsf6Tt7/vTVoOMNtPUULuqc9QY8cvkgxXRf1xoo=",
-        "ref": "refs/heads/vial",
-        "rev": "dd43959ae5c08d8a28d38a1acf7b04e86b14a344",
-        "revCount": 29808,
-        "submodules": true,
-        "type": "git",
-        "url": "https://github.com/vial-kb/vial-qmk"
-      },
-      "original": {
-        "submodules": true,
-        "type": "git",
-        "url": "https://github.com/vial-kb/vial-qmk"
       }
     },
     "vicinae": {

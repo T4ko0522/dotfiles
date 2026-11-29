@@ -14,7 +14,7 @@ GitHub Actions で次の三つのワークフローを実行します。
 
 ## 構成
 
-- `flake.nix` はフレークの入力、Linux と Darwin のホスト構成、開発用シェルを定義します。
+- `flake.nix` はフレークの入力と Linux・Darwin のホスト構成を定義します。
 - `nix-configs/lib/` には Linux と Darwin の構成を組み立てる関数と共有データを置きます。
 - `nix-configs/hosts/` の `laptop/`、`desktop/`、`macmini/` にシステム構成と Home Manager 構成の起点を置きます。物理ホストの構成で自動生成されたハードウェア設定は、目的に必要な場合に変更してください。
 - `nix-configs/linux/modules/` には単一機能を担当する NixOS モジュールを置きます。
@@ -33,9 +33,7 @@ Linux の対象は `x86_64-linux`、`macmini` の対象は `aarch64-darwin` で�
 - `nixosConfigurations.laptop` は `laptop` のホスト構成です。
 - `nixosConfigurations.desktop` は `desktop` のホスト構成です。
 - `nixosConfigurations.default` は `laptop` の別名です。
-- `devShells.x86_64-linux.default` は QMK と Vial の作業用シェルです。
 - `darwinConfigurations.macmini` は nix-darwin、Home Manager、nix-homebrew を組み合わせた構成です。
-- `devShells.aarch64-darwin.default` はこのリポジトリの整形・検証用シェルです。
 
 Linux と Darwin の構成は、それぞれ `nix-configs/lib/mk-nixos.nix` と `nix-configs/lib/mk-macos.nix` で組み立てます。`macmini` は単一の構成で管理します。適用後は `mac-mode desktop` と `mac-mode server` でモードを切り替え、`mac-mode status` で状態を確認します。
 

@@ -42,11 +42,6 @@
 
     nixvim.url = "github:nix-community/nixvim/nixos-26.05";
 
-    vial-qmk = {
-      url = "git+https://github.com/vial-kb/vial-qmk?submodules=1";
-      flake = false;
-    };
-
     handy.url = "github:cjpais/Handy";
 
     vicinae.url = "github:vicinaehq/vicinae";
@@ -87,7 +82,6 @@
     {
       nix-cachyos-kernel,
       nixpkgs,
-      nixpkgs-darwin,
       nix-darwin,
       nix-homebrew,
       homebrew-core,
@@ -95,7 +89,6 @@
       home-manager,
       handy,
       nixvim,
-      vial-qmk,
       vicinae,
       noctalia,
       arto,
@@ -113,7 +106,6 @@
     }:
     let
       system = "x86_64-linux";
-      pkgs = nixpkgs.legacyPackages.${system};
       # Upstream injects --browser into commands that reject it (eval, close, etc.).
       playwrightCliFor =
         system:
@@ -221,36 +213,6 @@
       nixosConfigurations = {
         inherit laptop desktop;
         default = laptop;
-      };
-
-      devShells.aarch64-darwin.default =
-        let
-          darwinPkgs = nixpkgs-darwin.legacyPackages.aarch64-darwin;
-        in
-        darwinPkgs.mkShell {
-          packages = with darwinPkgs; [
-            alejandra
-            deadnix
-            git
-            statix
-          ];
-        };
-
-      devShells.${system} = {
-        default = pkgs.mkShell {
-          packages = with pkgs; [
-            avrdude
-            dfu-util
-            gcc-arm-embedded
-            git
-            git-secrets
-            gnumake
-            qmk
-            unzip
-          ];
-
-          VIAL_QMK_SRC = "${vial-qmk}";
-        };
       };
     };
 }
