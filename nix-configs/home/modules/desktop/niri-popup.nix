@@ -4,8 +4,9 @@
   pkgs,
   ...
 }: let
+  writeZshApplication = import ../../../lib/write-zsh-application.nix {inherit pkgs;};
   cfg = config.t4ko.niri.popup;
-  popupctl = pkgs.writeShellApplication {
+  popupctl = writeZshApplication {
     name = "niri-popupctl";
     runtimeInputs = [
       pkgs.jq

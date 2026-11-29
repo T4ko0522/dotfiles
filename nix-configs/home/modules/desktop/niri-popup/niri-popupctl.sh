@@ -1,17 +1,17 @@
-#!/usr/bin/env bash
+#!/usr/bin/env zsh
 
 usage() {
   printf '%s\n' "usage: niri-popupctl {close-on-focus-loss APP_ID_PATTERN|open-primary-selection URI_PREFIX|open-uri URI}" >&2
   exit 64
 }
 
-declare -A popup_window_ids=()
+typeset -A popup_window_ids=()
 armed=false
 
 close_popup_windows() {
   local id
 
-  for id in "${!popup_window_ids[@]}"; do
+  for id in "${(@k)popup_window_ids}"; do
     niri msg action close-window --id "$id" || true
   done
 
@@ -27,7 +27,7 @@ sync_popup_windows() {
   popup_window_ids=()
   armed=false
   while IFS=$'\t' read -r id focused; do
-    popup_window_ids["$id"]=1
+    popup_window_ids[$id]=1
     if [ "$focused" = true ]; then
       armed=true
     fi
@@ -50,7 +50,7 @@ handle_window_opened_or_changed() {
   fi
   id="$(jq -er '.id' <<<"$window")" || return 0
 
-  popup_window_ids["$id"]=1
+  popup_window_ids[$id]=1
   if jq -e '.is_focused' <<<"$window" >/dev/null; then
     armed=true
   fi
@@ -61,7 +61,7 @@ handle_window_closed() {
   local id
 
   id="$(jq -er '.WindowClosed.id? // empty' <<<"$event")" || return 0
-  unset 'popup_window_ids[$id]'
+  unset "popup_window_ids[$id]"
   if [ "${#popup_window_ids[@]}" -eq 0 ]; then
     armed=false
   fi
@@ -73,7 +73,7 @@ handle_window_focus_changed() {
   local event="$1"
   local id
 
-  if id="$(jq -er '.WindowFocusChanged.id? // empty' <<<"$event")" && [[ -v popup_window_ids[$id] ]]; then
+  if id="$(jq -er '.WindowFocusChanged.id? // empty' <<<"$event")" && [[ -n ${popup_window_ids[$id]:-} ]]; then
     armed=true
     return
   fi
@@ -152,6 +152,6 @@ main() {
   esac
 }
 
-if [ "${BASH_SOURCE[0]}" = "$0" ]; then
+if [[ $ZSH_EVAL_CONTEXT != *:file ]]; then
   main "$@"
 fi

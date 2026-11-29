@@ -17,7 +17,7 @@
         lib.nameValuePair "vicinae/scripts/wallpaper-${builtins.hashString "sha256" presetName}.sh" {
           executable = true;
           text = ''
-            #!/bin/sh
+            #!${lib.getExe pkgs.zsh} -f
             # @vicinae.schemaVersion 1
             # @vicinae.title Wallpaper: ${presetName}
             # @vicinae.mode compact

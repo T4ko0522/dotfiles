@@ -127,7 +127,7 @@
   in {
     executable = true;
     text = lib.concatStringsSep "\n" [
-      "#!${pkgs.runtimeShell}"
+      "#!${lib.getExe pkgs.zsh} -f"
       "# @vicinae.schemaVersion 1"
       "# @vicinae.title Apps: ${presetName}"
       "# @vicinae.mode compact"
