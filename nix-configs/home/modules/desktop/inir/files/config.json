@@ -70,5 +70,8 @@
     "ocrLanguage": "jpn+eng",
     "japaneseLookup": { "enabled": false }
   },
-  "screenRecord": { "showOsd": true }
+  "screenRecord": {
+    "audioMode": "system",
+    "showOsd": true
+  }
 }

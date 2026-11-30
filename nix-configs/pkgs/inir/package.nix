@@ -31,6 +31,10 @@ inirPackage.overrideAttrs (old: {
     substituteInPlace "$payload/scripts/videos/record.sh" \
       --replace-fail '        -t' ""
 
+    # The region toolbar uses the configured recording audio source.
+    substituteInPlace "$payload/modules/shared/regionSelector/OptionsToolbar.qml" \
+      --replace-fail 'RegionSelection.SnipAction.Record,' 'RegionSelection.SnipAction.RecordWithSound,'
+
     # Do not start swayidle just for the after-resume hook when idle handling is disabled.
     substituteInPlace "$payload/services/Idle.qml" \
       --replace-fail 'if (inhibit) return' \
