@@ -163,8 +163,7 @@ let
     ];
     runtimeEnv = {
       WALLPAPER_BACKDROP_CACHE = backdropCacheDir;
-      # Capture after roughly 150 frames at the configured playback rate.
-      WALLPAPER_CAPTURE_DELAY_MS = toString (builtins.div 150000 cfg.fps);
+      WALLPAPER_CAPTURE_DELAY_MS = "2000";
       WALLPAPER_ENGINE_CLI = engineCommand;
       WALLPAPER_ENGINE_SETTINGS = engineSettingsFile;
     };

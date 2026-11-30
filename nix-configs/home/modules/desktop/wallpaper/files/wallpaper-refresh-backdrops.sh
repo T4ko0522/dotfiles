@@ -72,7 +72,7 @@ capture() (
   )
 
   # Keep capture crashes isolated from the daemon playing the desktop wallpaper.
-  env "${capture_env[@]}" "$WALLPAPER_ENGINE_CLI" --daemon &
+  env "${capture_env[@]}" LWE_SCREENSHOT_DELAY_FROM_DAEMON_START=1 "$WALLPAPER_ENGINE_CLI" --daemon &
   daemon=$!
   setopt NULL_GLOB
   for ((i = 0; i < 100; i++)); do
@@ -102,7 +102,7 @@ refresh() {
   local -a flags
   local flag
   still_current "$monitor" "$args" || return "$?"
-  fingerprint=$(printf '%s\n%s' "$delay" "$args" | sha256sum) || return 1
+  fingerprint=$(printf 'daemon-start\n%s\n%s' "$delay" "$args" | sha256sum) || return 1
   image="$cache/backdrop-$monitor-${fingerprint%% *}.png"
 
   if [[ ! -s "$image" ]]; then
@@ -118,13 +118,15 @@ refresh() {
     fi
   fi
   still_current "$monitor" "$args" || return "$?"
+  touch -m -- "$image" || return 1
   images[$monitor]=$image
 }
 
 delay=$WALLPAPER_CAPTURE_DELAY_MS
 cache=$WALLPAPER_BACKDROP_CACHE
-exec 9>"$XDG_RUNTIME_DIR/wallpaper-preset.lock"
+exec 9>"$XDG_RUNTIME_DIR/wallpaper-backdrop.lock"
 flock 9
+exec 8>"$XDG_RUNTIME_DIR/wallpaper-preset.lock"
 outputs=$(niri msg --json outputs)
 sizes=$(jq -c '
   with_entries(
@@ -162,6 +164,9 @@ while true; do
       failures[$monitor]=1
     fi
   done < <(jq -j 'to_entries[] | .key, "\u0000", (.value | tojson), "\u0000"' <<< "$targets")
+  # A capture can take tens of seconds. Synchronize with wallpaper changes only
+  # when validating and publishing the completed images.
+  flock 8
   latest=$(read_targets)
   if [[ "$changed" == false && "$latest" == "$targets" ]]; then
     manifest=$(mktemp "$cache/outputs.XXXXXX")
@@ -171,15 +176,21 @@ while true; do
       [range(0; length; 2) | select($pairs[. + 1] != null) |
         {key: $pairs[.], value: $pairs[. + 1]}] | from_entries' > "$manifest"
     mv -f -- "$manifest" "$cache/outputs.json"
+    flock -u 8
     for monitor in "${(@k)images}"; do
-      for previous in "$cache/backdrop-$monitor-"*.png(N); do
-        if [[ "$previous" != "$images[$monitor]" && "${previous%-*}" == "$cache/backdrop-$monitor" ]]; then
-          rm -- "$previous"
+      kept=0
+      for previous in "$cache/backdrop-$monitor-"*.png(N.om); do
+        [[ "$previous" != "$images[$monitor]" && "${previous%-*}" == "$cache/backdrop-$monitor" ]] || continue
+        if (( kept < 3 )); then
+          kept=$((kept + 1))
+        else
+          rm -f -- "$previous"
         fi
       done
     done
     (("${#failures[@]}" == 0))
     exit $?
   fi
+  flock -u 8
   targets=$latest
 done
