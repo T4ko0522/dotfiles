@@ -26,7 +26,6 @@
     spotify
     swaybg
     swayidle
-    vesktop
     vial
     wezterm
     zed-editor

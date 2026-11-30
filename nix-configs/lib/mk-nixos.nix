@@ -10,6 +10,7 @@
   llm-agents,
   lanzabooteModule,
   nani-translate-linux,
+  nixcord,
   nixpkgs,
   nixvim,
   personal-skills,
@@ -17,6 +18,7 @@
   serpantinum,
   spotify-cli,
   system,
+  vesktopPackage,
   vicinae,
   zen-browser,
 }:
@@ -89,9 +91,11 @@ nixpkgs.lib.nixosSystem {
               localPackages
               personal-skills
               username
+              vesktopPackage
               ;
           };
           sharedModules = [
+            nixcord.homeModules.nixcord
             nixvim.homeModules.nixvim
             vicinae.homeManagerModules.default
             codex-desktop-linux.homeManagerModules.default

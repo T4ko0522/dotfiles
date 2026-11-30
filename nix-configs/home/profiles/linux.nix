@@ -22,6 +22,7 @@
     ../modules/editors/nixvim
     ../modules/apps/firefox.nix
     ../modules/apps/nani-translate.nix
+    ../modules/apps/vesktop.nix
     ../modules/apps/vicinae.nix
     ../modules/apps/vmagicmirror.nix
     ../modules/apps/spotify.nix

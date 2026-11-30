@@ -40,6 +40,15 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    nixcord = {
+      url = "github:4evy/nixcord";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        nixpkgs-packages.follows = "nixpkgs-unstable";
+        home-manager.follows = "home-manager";
+      };
+    };
+
     nixvim.url = "github:nix-community/nixvim/nixos-26.05";
 
     handy.url = "github:cjpais/Handy";
@@ -96,6 +105,8 @@
       homebrew-cask,
       home-manager,
       handy,
+      nixcord,
+      nixpkgs-unstable,
       nixvim,
       vicinae,
       arto,
@@ -133,6 +144,7 @@
           linux-wallpaperengine
           llm-agents
           nani-translate-linux
+          nixcord
           nixpkgs
           nixvim
           personal-skills
@@ -146,6 +158,7 @@
           ;
         lanzabooteModule = lanzaboote.nixosModules.lanzaboote;
         kernelPackages = nix-cachyos-kernel.legacyPackages.${system}.linuxPackages-cachyos-rc;
+        vesktopPackage = nixpkgs-unstable.legacyPackages.${system}.vesktop;
       };
 
       mkMacos = import ./nix-configs/lib/mk-macos.nix {
