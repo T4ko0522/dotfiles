@@ -57,37 +57,11 @@ in
   codexbar = pkgs.callPackage ./codexbar/package.nix { };
   inir = pkgs.callPackage ./inir/package.nix { inherit inirPackage; };
   librepods = pkgs.callPackage ./librepods/package.nix { };
-  linuxWallpaperengine = linuxWallpaperenginePackage.overrideAttrs (old: {
-    # Like Scene, Video must yield when another output fills the shared program cache.
-    patches = (old.patches or [ ]) ++ [
-      (pkgs.writeText "video-program-backpressure.patch" ''
-        --- a/crates/app/src/render/video/programs.rs
-        +++ b/crates/app/src/render/video/programs.rs
-        @@ -8,7 +8,7 @@
-         use wallpaperengine_media::{AllocationKind, CompileOutcome, ShaderSource, VideoCompiler};
-         use wallpaperengine_platform::{
-             Result,
-        -    gpu_cache::{ProgramArtifact, ProgramLease, ProgramRequest, VideoProgramSource},
-        +    gpu_cache::{ProgramArtifact, ProgramLease, ProgramQueueFull, ProgramRequest, VideoProgramSource},
-             wayland::{GpuResources, WaylandHost},
-         };
-         use wallpaperengine_resources::{Budget, Reservation};
-        @@ -95,7 +95,8 @@
-                                     result: None,
-                                 })
-                             }
-        -                    Err(e) => s.fail(e.to_string()),
-        +                    Err(error) if error.is::<ProgramQueueFull>() => s.queued = Some(artifact),
-        +                    Err(error) => s.fail(error.to_string()),
-                         }
-                     }
-                 }
-      '')
-    ];
+  linuxWallpaperengine = linuxWallpaperenginePackage.overrideAttrs {
     # The control tests persist settings under short deadlines.
     RUST_TEST_THREADS = "1";
     dontUseCargoParallelTests = true;
-  });
+  };
   niriWithDiagnostics = pkgs.callPackage ./niri-with-diagnostics/package.nix { };
   pensoDock = pkgs.callPackage ./penso-dock/package.nix { };
   vicinaeExtensions = import ./vicinae-extensions {
