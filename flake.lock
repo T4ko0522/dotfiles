@@ -1219,7 +1219,8 @@
         "playwright": "playwright",
         "serpantinum": "serpantinum",
         "spotify-cli": "spotify-cli",
-        "vicinae": "vicinae"
+        "vicinae": "vicinae",
+        "zen-browser": "zen-browser"
       }
     },
     "rust-overlay": {
@@ -1559,6 +1560,29 @@
         "owner": "yutakobayashidev",
         "repo": "skills",
         "rev": "e29d115339db439f40d38ed6be75664628f7ff3a",
+        "type": "github"
+      }
+    },
+    "zen-browser": {
+      "inputs": {
+        "home-manager": [
+          "home-manager"
+        ],
+        "nixpkgs": [
+          "nixpkgs-unstable"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796061361,
+        "narHash": "sha256-XmQRYmCd22MpWiwyFtuuDJuar4nennR0AlRgAdznQgQ=",
+        "owner": "0xc000022070",
+        "repo": "zen-browser-flake",
+        "rev": "c7698fe8722342121891fa6a6ac1353264304075",
+        "type": "github"
+      },
+      "original": {
+        "owner": "0xc000022070",
+        "repo": "zen-browser-flake",
         "type": "github"
       }
     }

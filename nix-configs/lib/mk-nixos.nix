@@ -18,6 +18,7 @@
   spotify-cli,
   system,
   vicinae,
+  zen-browser,
 }:
 {
   configuration,
@@ -95,6 +96,7 @@ nixpkgs.lib.nixosSystem {
             vicinae.homeManagerModules.default
             codex-desktop-linux.homeManagerModules.default
             nani-translate-linux.homeManagerModules.default
+            zen-browser.homeModules.beta
           ];
           users.${username} = import homeConfiguration;
         };

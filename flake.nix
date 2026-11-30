@@ -44,6 +44,14 @@
 
     handy.url = "github:cjpais/Handy";
 
+    zen-browser = {
+      url = "github:0xc000022070/zen-browser-flake";
+      inputs = {
+        nixpkgs.follows = "nixpkgs-unstable";
+        home-manager.follows = "home-manager";
+      };
+    };
+
     vicinae.url = "github:vicinaehq/vicinae";
 
     arto.url = "github:arto-app/Arto";
@@ -102,6 +110,7 @@
       codex-desktop-linux,
       personal-skills,
       playwright,
+      zen-browser,
       ...
     }:
     let
@@ -133,6 +142,7 @@
           spotify-cli
           system
           vicinae
+          zen-browser
           ;
         lanzabooteModule = lanzaboote.nixosModules.lanzaboote;
         kernelPackages = nix-cachyos-kernel.legacyPackages.${system}.linuxPackages-cachyos-rc;

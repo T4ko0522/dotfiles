@@ -27,6 +27,7 @@
     ../modules/apps/spotify.nix
     ../modules/apps/wezterm.nix
     ../modules/apps/zed.nix
+    ../modules/apps/zen-browser
     ../modules/agents/codex-desktop.nix
     ../modules/desktop/user-dirs.nix
     ../modules/desktop/mime-apps.nix
