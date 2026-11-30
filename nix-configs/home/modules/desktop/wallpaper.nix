@@ -180,6 +180,7 @@ let
       WALLPAPER_ENGINE_CLI = engineCommand;
       WALLPAPER_PLAYBACK_ARGS = runtimeArgs;
       WALLPAPER_PRESETS_FILE = toString presetTargets;
+      WALLPAPER_WORKSHOP_SELECTION = workshopSelectionFile;
     };
     text = builtins.readFile ./wallpaper/files/wallpaper-apply.sh;
   };
@@ -206,11 +207,14 @@ let
     runtimeEnv = {
       WALLPAPER_ECO_MODE_FILE = ecoModeStateFile;
       WALLPAPER_ENGINE_CLI = engineCommand;
+      WALLPAPER_ENGINE_SETTINGS = engineSettingsFile;
       WALLPAPER_PLAYBACK_ARGS = runtimeArgs;
       WALLPAPER_RUN_WITH_ENGINE = lib.getExe runWithEngine;
       WALLPAPER_WORKSHOP_CACHE = "${config.xdg.cacheHome}/wallpaper-engine-workshop";
       WALLPAPER_WORKSHOP_FALLBACK = "${../../../assets/wallpapers/black-plaine-nix.png}";
+      WALLPAPER_WORKSHOP_THUMBNAILS = "${config.xdg.configHome}/wallpaper-engine-workshop/thumbnails";
       WALLPAPER_THEME_GROUPS = toString groupsFile;
+      WALLPAPER_WORKSHOP_GROUP_NAMES = builtins.toJSON (lib.attrNames wallpaperGroups);
       WALLPAPER_WORKSHOP_DP1_GROUPS = builtins.toJSON wallpaperCatalogue.DP-1;
       WALLPAPER_WORKSHOP_SCALING = builtins.toJSON cfg.perMonitorScaling;
       WALLPAPER_WORKSHOP_SELECTION = workshopSelectionFile;
@@ -223,6 +227,7 @@ let
     runtimeEnv = {
       WALLPAPER_ACTIVE_PRESET = cfg.activePreset;
       WALLPAPER_PRESET = lib.getExe wallpaperPresetCommand;
+      WALLPAPER_WORKSHOP = lib.getExe workshopCommand;
       WALLPAPER_SCHEDULE_ENABLED = lib.boolToString cfg.scheduleEnabled;
       WALLPAPER_MORNING_PRESET = cfg.timePresets.morning or "";
       WALLPAPER_DAY_PRESET = cfg.timePresets.day or "";
@@ -413,6 +418,23 @@ in
 
     systemd.user = {
       services = {
+        wallpaper-workshop-rotate = {
+          Unit = {
+            Description = "Rotate Workshop wallpapers by color group";
+            PartOf = [ "graphical-session.target" ];
+            After = [ engineUnit ];
+            ConditionPathExists = [
+              workshopSelectionFile
+              "!${ecoModeStateFile}"
+            ];
+          };
+          Service = {
+            Type = "oneshot";
+            ExecCondition = "${lib.getExe' pkgs.systemd "systemctl"} --user is-active --quiet ${engineUnit}";
+            ExecStart = "${lib.getExe workshopCommand} rotate";
+          };
+        };
+
         wallpaper-engine = {
           Unit = {
             Description = "Linux Wallpaper Engine daemon";
@@ -485,6 +507,18 @@ in
           };
           Install.WantedBy = [ "graphical-session.target" ];
         };
+      };
+
+      timers.wallpaper-workshop-rotate = {
+        Unit = {
+          Description = "Check Workshop wallpaper rotation deadlines";
+          PartOf = [ "graphical-session.target" ];
+        };
+        Timer = {
+          OnCalendar = "minutely";
+          AccuracySec = "1s";
+        };
+        Install.WantedBy = [ "graphical-session.target" ];
       };
 
       paths.wallpaper-backdrop = {

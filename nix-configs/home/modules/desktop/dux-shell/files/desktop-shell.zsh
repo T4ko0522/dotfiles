@@ -53,6 +53,8 @@ case "$action" in
     esac
     ;;
   wallpaper)
+    export WALLPAPER_WORKSHOP_OUTPUT
+    WALLPAPER_WORKSHOP_OUTPUT=$(niri msg --json focused-output | jq -er '.name | strings | select(length > 0)')
     exec serpantinum-wallpaper-picker
     ;;
   *)

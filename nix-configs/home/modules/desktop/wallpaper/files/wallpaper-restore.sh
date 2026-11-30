@@ -20,4 +20,5 @@ else
   active_preset=$WALLPAPER_ACTIVE_PRESET
 fi
 
-exec "$WALLPAPER_PRESET" "$active_preset"
+"$WALLPAPER_PRESET" "$active_preset"
+exec "$WALLPAPER_WORKSHOP" restore-random

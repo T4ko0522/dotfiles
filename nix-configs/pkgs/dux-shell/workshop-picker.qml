@@ -8,7 +8,16 @@ ShellRoot {
         wallpaperOnly: true
         property bool opened: false
 
-        Component.onCompleted: Qt.callLater(() => Serpantinum.ShellRouter.handleCommand("open", "wallpaper", ""))
+        Component.onCompleted: Qt.callLater(() => {
+            const output = Quickshell.env("WALLPAPER_WORKSHOP_OUTPUT");
+            const screen = Quickshell.screens.find(screen => screen.name === output);
+            if (screen) {
+                Serpantinum.ShellRouter.open("wallpaper", "", screen);
+            } else {
+                console.warn("Wallpaper picker output is unavailable:", output);
+                Qt.quit();
+            }
+        })
 
         onIsVisibleChanged: {
             if (isVisible)

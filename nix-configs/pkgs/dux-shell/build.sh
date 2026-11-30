@@ -57,6 +57,7 @@ makeWrapper "$duxShellPackage/bin/dms" "$out/bin/dms" \
 makeWrapper "$duxTools/bin/qs" "$out/bin/serpantinum-wallpaper-picker" \
   --add-flags "-p $serpDir/workshop-picker.qml --no-duplicate" \
   --prefix PATH : "$duxRuntimePath" \
+  --prefix QT_PLUGIN_PATH : "$duxQtImageFormats/lib/qt-6/plugins" \
   --prefix QML_IMPORT_PATH : "$duxQtMultimedia/lib/qt-6/qml"
 makeWrapper "$duxTools/bin/qs" "$out/bin/serpantinum-desktop-widgets" \
   --add-flags "-p $serpDir/serpantinum-desktop-widgets.qml" \

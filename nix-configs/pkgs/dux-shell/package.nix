@@ -1,6 +1,7 @@
 {
   duxShellPackage,
   duxTools,
+  duxQtImageFormats,
   duxQtMultimedia,
   lib,
   makeWrapper,
@@ -11,7 +12,7 @@
 runCommand "dux-shell-with-serpantinum-equalizer-${duxShellPackage.version}" {
   nativeBuildInputs = [ makeWrapper ];
   inherit duxShellPackage serpantinumPackage;
-  inherit duxTools duxQtMultimedia;
+  inherit duxTools duxQtImageFormats duxQtMultimedia;
   duxRuntimePath = lib.makeBinPath [
     duxTools
     serpantinumPackage

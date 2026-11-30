@@ -51,6 +51,7 @@ in
     inherit duxShellPackage;
     serpantinumPackage = serpantinum;
     inherit duxTools;
+    duxQtImageFormats = duxPkgs.qt6.qtimageformats;
     duxQtMultimedia = duxPkgs.qt6.qtmultimedia;
   };
   inherit serpantinum;
