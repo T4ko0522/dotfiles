@@ -247,7 +247,11 @@ case "${1:-}" in
   catalogue)
     if [[ -r "$manifest" ]]; then
       jq -c --slurpfile groups "$WALLPAPER_THEME_GROUPS" '
-        with_entries(.value = {title: .value.title, group: $groups[0][.key]})
+        with_entries(
+          .key as $id
+          | select($groups[0] | has($id))
+          | .value = {title: .value.title, group: $groups[0][$id]}
+        )
       ' "$manifest"
     else
       print -- '{}'

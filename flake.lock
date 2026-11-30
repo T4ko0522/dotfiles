@@ -1272,11 +1272,11 @@
         "ski": "ski"
       },
       "locked": {
-        "lastModified": 1795888681,
-        "narHash": "sha256-Ogqkn4GsdgxQtirfAuicWca5hfgrgKaMZRlO0ic9cpA=",
+        "lastModified": 1796025309,
+        "narHash": "sha256-se7hvh3pKPkm2bC6YRU4nSp0/Kd47120DuATbUpz+xw=",
         "owner": "ilyamiro",
         "repo": "serpantinum",
-        "rev": "2e7ecfe1233fd54c489595539769739641f93be3",
+        "rev": "058d91caaf0c5f19223414a02c2c2b8a34812313",
         "type": "github"
       },
       "original": {
