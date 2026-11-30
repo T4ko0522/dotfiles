@@ -3,7 +3,7 @@ Mod+Shift+Slash { show-hotkey-overlay; }
 Mod+Q { spawn "wezterm"; }
 Mod+Shift+Q { spawn "@quick-shell-command@"; }
 Alt+Space { spawn "vicinae" "open"; }
-Alt+Tab { spawn @window-switcher-command@; }
+Mod+Shift+W { spawn @window-switcher-command@; }
 Mod+S { spawn @control-center-command@; }
 Mod+V { spawn "vicinae" "deeplink" "vicinae://launch/clipboard/history"; }
 Mod+E { close-window; }

@@ -2,7 +2,7 @@ Ctrl+Alt+V hotkey-overlay-title="Serpantinum audio" { spawn "@desktop-shell@" "a
 Ctrl+Alt+P hotkey-overlay-title="Power menu" { spawn "@desktop-shell@" "ipc" "powermenu" "toggle"; }
 Ctrl+Alt+N hotkey-overlay-title="Notepad" { spawn "@desktop-shell@" "ipc" "notepad" "toggle"; }
 Ctrl+Alt+L hotkey-overlay-title="Calendar" { spawn "@desktop-shell@" "calendar"; }
-Mod+Shift+W hotkey-overlay-title="Wallpaper (Steam Workshop)" { spawn "@desktop-shell@" "wallpaper"; }
+Alt+Tab hotkey-overlay-title="Wallpaper (Steam Workshop)" { spawn "@desktop-shell@" "wallpaper"; }
 Ctrl+Alt+F5 hotkey-overlay-title="Scrolling screenshot" { spawn "@desktop-shell@" "screenshot" "scroll"; }
 Ctrl+Print { screenshot-screen; }
 Alt+Print { screenshot-window; }
