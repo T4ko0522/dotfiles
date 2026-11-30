@@ -2,12 +2,14 @@
   imports = [ ../../home/profiles/linux.nix ];
 
   t4ko = {
+    desktopShell.serpantinumWidgetLayouts.HDMI-A-1 = ../../home/modules/desktop/dux-shell/files/visualizer-layout.json;
+
     appPresets.startup.apps = [
       {
         name = "Vesktop";
         command = [ "vesktop" ];
         matcher.appId = "^vesktop$";
-        output = "eDP-1";
+        output = "eDP-2";
         workspace = 1;
         column = 1;
         columnWidth = 100;
@@ -16,7 +18,7 @@
         name = "Google Chrome";
         command = [ "google-chrome" ];
         matcher.appId = "^google-chrome$";
-        output = "eDP-1";
+        output = "eDP-2";
         workspace = 1;
         column = 2;
         columnWidth = 100;
@@ -28,7 +30,7 @@
           appId = "^$";
           title = "^LibrePods$";
         };
-        output = "eDP-1";
+        output = "eDP-2";
         workspace = 1;
         column = 3;
         columnWidth = 66.667;
@@ -58,7 +60,7 @@
         name = "Brave";
         command = [ "brave" ];
         matcher.appId = "^brave-browser$";
-        output = "eDP-1";
+        output = "eDP-2";
         workspace = 2;
         column = 1;
         columnWidth = 100;
@@ -67,7 +69,7 @@
         name = "Spotify";
         command = [ "spotify" ];
         matcher.appId = "^spotify$";
-        output = "eDP-1";
+        output = "eDP-2";
         workspace = 2;
         column = 2;
         columnWidth = 100;
@@ -85,7 +87,7 @@
         name = "Steam";
         command = [ "steam" ];
         matcher.appId = "^steam$";
-        output = "eDP-1";
+        output = "eDP-2";
         workspace = 3;
         column = 1;
         columnWidth = 100;
@@ -108,7 +110,7 @@
     ];
 
     niri.monitors = {
-      "eDP-1" = {
+      "eDP-2" = {
         mode = "1920x1080@165.016";
         position = {
           x = 0;
@@ -125,9 +127,9 @@
       };
     };
 
-    wallpaper.monitors = [
-      "HDMI-A-1"
-      "eDP-1"
-    ];
+    wallpaper.perMonitorScaling = {
+      eDP-2 = "fill";
+      HDMI-A-1 = "fill";
+    };
   };
 }

@@ -11,20 +11,7 @@ let
   cfg = config.t4ko.niri;
   quickShell = config.t4ko.quickShell;
   wallpaper = config.t4ko.wallpaper;
-  desktopShellEnabled = config.t4ko.desktopShell.enable or false;
   desktopShellCommand = lib.getExe config.t4ko.desktopShell.command;
-  captureMenuCommand =
-    if desktopShellEnabled then
-      ''"${desktopShellCommand}" "capture" "menu"''
-    else
-      ''"${lib.getExe localPackages.inir}" "region" "menu"'';
-  classicStartup = lib.optionalString (!desktopShellEnabled) ''
-    spawn-at-startup "noctalia"
-    spawn-at-startup "${lib.getExe config.t4ko.pensoDock.package}"
-  '';
-  classicWallpaperRestore = lib.optionalString (!desktopShellEnabled) ''
-    spawn-at-startup "${lib.getExe wallpaper.restoreCommand}"
-  '';
   wallpaperFallbackCommand = lib.optionalString (wallpaper.fallbackImage != null) (
     lib.replaceStrings
       [ "@swaybg@" "@mode@" "@image@" ]
@@ -123,9 +110,7 @@ in
         "@quick-shell-app-id-regex@"
         "@xwayland-satellite@"
         "@zsh@"
-        "@classic-startup@"
         "@wallpaper-fallback-command@\n"
-        "@classic-wallpaper-restore@"
         "@keybinds@"
       ]
       [
@@ -141,9 +126,7 @@ in
         quickShellAppIdRegex
         "${localPackages.xwaylandSatellite}/bin/xwayland-satellite"
         (lib.getExe pkgs.zsh)
-        classicStartup
         wallpaperFallbackCommand
-        classicWallpaperRestore
         (lib.replaceStrings
           [
             "@quick-shell-command@"
@@ -158,23 +141,11 @@ in
             (lib.getExe quickShell.command)
             (lib.getExe quickShell.modFCommand)
             lockscreenCommand
-            captureMenuCommand
-            (
-              if desktopShellEnabled then
-                ''"${desktopShellCommand}" "window-switcher"''
-              else
-                ''"noctalia" "msg" "window-switcher"''
-            )
-            (
-              if desktopShellEnabled then
-                ''"${desktopShellCommand}" "control-center"''
-              else
-                ''"noctalia" "msg" "panel-toggle" "control-center"''
-            )
-            (lib.optionalString desktopShellEnabled (
-              lib.replaceStrings [ "@desktop-shell@" ] [ desktopShellCommand ] (
-                builtins.readFile ./niri/files/desktop-shell-keybinds.kdl
-              )
+            ''"${desktopShellCommand}" "capture" "menu"''
+            ''"${desktopShellCommand}" "window-switcher"''
+            ''"${desktopShellCommand}" "control-center"''
+            (lib.replaceStrings [ "@desktop-shell@" ] [ desktopShellCommand ] (
+              builtins.readFile ./niri/files/desktop-shell-keybinds.kdl
             ))
           ]
           (builtins.readFile ./niri/files/keybinds.kdl)

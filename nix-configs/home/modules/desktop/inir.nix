@@ -8,56 +8,23 @@
 let
   inherit (localPackages) duxFonts inir;
   fonts = import ../../../lib/desktop-shell-fonts.nix;
-  desktopShellEnabled = config.t4ko.desktopShell.enable or false;
   settings = lib.recursiveUpdate (builtins.fromJSON (builtins.readFile ./inir/files/config.json)) {
     appearance = {
+      theme = "auto";
       typography = {
         mainFont = fonts.interface;
         monospaceFont = fonts.monospace;
         titleFont = fonts.display;
       };
-    }
-    // lib.optionalAttrs desktopShellEnabled { theme = "auto"; };
+    };
   };
-  settingsFile = (pkgs.formats.json { }).generate "inir-settings.json" (
-    lib.recursiveUpdate settings {
-      regionSelector.savePath = "${config.xdg.userDirs.pictures}/Screenshots";
-      screenRecord.savePath = "${config.xdg.userDirs.videos}/Recordings";
-    }
-  );
   captureSettingsFile = (pkgs.formats.json { }).generate "inir-capture-settings.json" (
     lib.recursiveUpdate settings {
-      enabledPanels = [
-        "iiBackground"
-        "iiRecordingOsd"
-        "iiRegionSelector"
-      ];
-      knownPanels = [ ];
-      modules = {
-        background = true;
-        bar = false;
-        dock = false;
-        lock = false;
-        notificationPopup = false;
-        polkit = false;
-        regionSelector = true;
-        verticalBar = false;
-      };
       regionSelector.savePath = "${config.xdg.userDirs.pictures}/Screenshots";
       screenRecord.savePath = "${config.xdg.userDirs.videos}/Recordings";
     }
   );
   writeZshApplication = import ../../../lib/write-zsh-application.nix { inherit pkgs; };
-  prepareConfig = writeZshApplication {
-    name = "inir-prepare-config";
-    runtimeInputs = [
-      pkgs.coreutils
-      pkgs.diffutils
-      pkgs.jq
-    ];
-    runtimeEnv.INIR_SETTINGS = toString settingsFile;
-    text = builtins.readFile ./inir/files/prepare-config.zsh;
-  };
   prepareCaptureConfig = writeZshApplication {
     name = "inir-prepare-capture-config";
     runtimeInputs = [
@@ -77,29 +44,7 @@ in
   ++ inir.passthru.deps.fonts;
   fonts.fontconfig.enable = true;
 
-  systemd.user.services.inir = lib.mkIf (!desktopShellEnabled) {
-    Unit = {
-      Description = "iNiR notifications, desktop widgets and capture tools";
-      PartOf = [ "niri.service" ];
-      After = [ "niri.service" ];
-    };
-    Service = {
-      Type = "dbus";
-      BusName = "org.freedesktop.Notifications";
-      ExecStartPre = lib.getExe prepareConfig;
-      ExecStart = "${lib.getExe inir} run --session";
-      Environment = [
-        "GSETTINGS_BACKEND=memory"
-        "QS_DISABLE_POLKIT=1"
-      ];
-      Restart = "on-failure";
-      RestartSec = "2s";
-      TimeoutStartSec = "15s";
-    };
-    Install.WantedBy = [ "niri.service" ];
-  };
-
-  systemd.user.services.inir-capture = lib.mkIf desktopShellEnabled {
+  systemd.user.services.inir-capture = {
     Unit = {
       Description = "iNiR desktop widgets and region capture tools for Dux Shell";
       PartOf = [ "dux-shell.service" ];

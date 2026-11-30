@@ -160,11 +160,7 @@ window-rule {
 layer-rule {
     match namespace="^quickshell$"
     match namespace="^dms:blurwallpaper$"
-    place-within-backdrop true
-}
-
-layer-rule {
-    match namespace="^noctalia-backdrop"
+    match namespace="^wallpaper-engine:overview-backdrop$"
     place-within-backdrop true
 }
 
@@ -192,9 +188,7 @@ xwayland-satellite {
 }
 
 spawn-at-startup "@zsh@" "-f" "-c" "sleep 2 && fcitx5 -rd"
-@classic-startup@
 @wallpaper-fallback-command@
-@classic-wallpaper-restore@
 
 binds {
 @keybinds@

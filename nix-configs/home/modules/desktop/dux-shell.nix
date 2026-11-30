@@ -173,7 +173,6 @@ let
 in
 {
   options.t4ko.desktopShell = {
-    enable = lib.mkEnableOption "Dux Shell desktop for Niri";
     serpantinumWidgetLayouts = lib.mkOption {
       type = lib.types.attrsOf lib.types.path;
       default = { };
@@ -186,16 +185,9 @@ in
       default = command;
       description = "Command for opening Dux Shell panels and companion tools.";
     };
-    themeCommand = lib.mkOption {
-      type = lib.types.package;
-      readOnly = true;
-      internal = true;
-      default = themeCommand;
-      description = "Apply the generated Wallpaper Engine palette to the desktop shells.";
-    };
   };
 
-  config = lib.mkIf cfg.enable {
+  config = {
     home.packages = [
       command
       duxShell

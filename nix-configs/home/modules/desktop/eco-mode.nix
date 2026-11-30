@@ -9,7 +9,6 @@ let
   cfg = config.t4ko.ecoMode;
   wallpaperUnit = "wallpaper-engine.service";
   wallpaperRestoreUnit = "eco-mode-wallpaper-restore.service";
-  waybarUnit = "waybar.service";
   ecoModeCommand = writeZshApplication {
     name = "eco-mode";
     runtimeInputs = [
@@ -27,7 +26,6 @@ let
       export ECO_MODE_WALLPAPER_RESTORE_UNIT=${lib.escapeShellArg wallpaperRestoreUnit}
       export ECO_MODE_WORKSHOP_SELECTION=${lib.escapeShellArg config.t4ko.wallpaper.workshopSelectionFile}
       export ECO_MODE_WORKSHOP_RESTORE=${lib.escapeShellArg (lib.getExe config.t4ko.wallpaper.workshopCommand)}
-      export ECO_MODE_WAYBAR_UNIT=${lib.escapeShellArg waybarUnit}
       export ECO_MODE_POWER_PROFILES_COMMAND=${lib.escapeShellArg (lib.getExe' pkgs.power-profiles-daemon "powerprofilesctl")}
       export ECO_MODE_LIGHTING_COMMAND=${
         lib.escapeShellArg (
@@ -36,18 +34,6 @@ let
       }
 
       exec ${lib.getExe pkgs.zsh} -f ${./eco-mode/eco-mode.sh} "$@"
-    '';
-  };
-  ecoModeToggleCommand = writeZshApplication {
-    name = "eco-mode-toggle";
-    runtimeInputs = [ pkgs.systemd ];
-    text = ''
-      exec systemd-run \
-        --user \
-        --collect \
-        --quiet \
-        --unit=eco-mode-toggle \
-        ${lib.getExe ecoModeCommand} toggle
     '';
   };
 in
@@ -88,19 +74,10 @@ in
       readOnly = true;
       description = "Command that queries and changes desktop eco mode.";
     };
-
-    toggleCommand = lib.mkOption {
-      type = lib.types.package;
-      readOnly = true;
-      description = "Detached eco mode toggle command suitable for Waybar click handlers.";
-    };
   };
 
   config = {
-    t4ko.ecoMode = {
-      command = ecoModeCommand;
-      toggleCommand = ecoModeToggleCommand;
-    };
+    t4ko.ecoMode.command = ecoModeCommand;
 
     home.packages = [ ecoModeCommand ];
 

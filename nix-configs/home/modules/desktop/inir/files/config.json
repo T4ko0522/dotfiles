@@ -2,10 +2,8 @@
   "panelFamily": "ii",
   "enabledPanels": [
     "iiBackground",
-    "iiNotificationPopup",
     "iiRecordingOsd",
-    "iiRegionSelector",
-    "iiSidebarRight"
+    "iiRegionSelector"
   ],
   "knownPanels": [],
   "modules": {
@@ -13,7 +11,7 @@
     "bar": false,
     "dock": false,
     "lock": false,
-    "notificationPopup": true,
+    "notificationPopup": false,
     "polkit": false,
     "regionSelector": true,
     "verticalBar": false

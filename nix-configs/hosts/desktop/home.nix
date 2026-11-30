@@ -5,12 +5,9 @@
   ];
 
   t4ko = {
-    desktopShell = {
-      enable = true;
-      serpantinumWidgetLayouts = {
-        DP-1 = ./serpantinum-widgets/dp-1.json;
-        DP-2 = ./serpantinum-widgets/dp-2.json;
-      };
+    desktopShell.serpantinumWidgetLayouts = {
+      DP-1 = ./serpantinum-widgets/dp-1.json;
+      DP-2 = ../../home/modules/desktop/dux-shell/files/visualizer-layout.json;
     };
 
     appPresets.startup.apps = [

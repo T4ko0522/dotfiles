@@ -94,7 +94,6 @@ in
     inherit pkgs;
     inherit (vicinaeExtensionLib) mkRayCastExtension mkVicinaeExtension;
   };
-  waycal = pkgs.callPackage ./waycal/package.nix { };
   xwaylandSatellite = pkgs.xwayland-satellite;
   wivrnNvenc = pkgs.callPackage ./wivrn/package.nix { cudaSupport = true; };
 }

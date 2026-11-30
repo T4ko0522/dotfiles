@@ -8,7 +8,6 @@ set -euo pipefail
 : "${ECO_MODE_WALLPAPER_UNIT:?ECO_MODE_WALLPAPER_UNIT is required}"
 : "${ECO_MODE_WALLPAPER_RESTORE:?ECO_MODE_WALLPAPER_RESTORE is required}"
 : "${ECO_MODE_WALLPAPER_RESTORE_UNIT:?ECO_MODE_WALLPAPER_RESTORE_UNIT is required}"
-: "${ECO_MODE_WAYBAR_UNIT:?ECO_MODE_WAYBAR_UNIT is required}"
 : "${ECO_MODE_POWER_PROFILES_COMMAND:?ECO_MODE_POWER_PROFILES_COMMAND is required}"
 : "${ECO_MODE_LIGHTING_COMMAND:=}"
 
@@ -28,10 +27,6 @@ lock_state() {
   mkdir -p "$ECO_MODE_STATE_DIR"
   exec 9>"$lock_file"
   flock 9
-}
-
-reload_waybar() {
-  systemctl --user try-restart "$ECO_MODE_WAYBAR_UNIT" >/dev/null 2>&1 || true
 }
 
 stop_targets() {
@@ -96,7 +91,6 @@ enable_mode() {
   stop_targets
   enable_power_saver
   set_lighting off
-  reload_waybar
 }
 
 restore_unit() {
@@ -148,7 +142,6 @@ disable_mode() {
   fi
 
   set_lighting on
-  reload_waybar
   return "$restore_status"
 }
 
@@ -164,9 +157,9 @@ apply_mode() {
 
 print_status() {
   if [[ -e "$enabled_file" ]]; then
-    printf '%s\n' '{"text":"","class":"enabled","tooltip":"Eco mode: ON\\nPower saver is active; Wallpaper Engine, WiVRn, and Cava are stopped"}'
+    printf '%s\n' '{"text":"","class":"enabled","tooltip":"Eco mode: ON\\nPower saver is active; Wallpaper Engine and WiVRn are stopped"}'
   else
-    printf '%s\n' '{"text":"","class":"disabled","tooltip":"Eco mode: OFF\\nClick to enable power saver and stop Wallpaper Engine, WiVRn, and Cava"}'
+    printf '%s\n' '{"text":"","class":"disabled","tooltip":"Eco mode: OFF\\nEnable power saver and stop Wallpaper Engine and WiVRn"}'
   fi
 }
 

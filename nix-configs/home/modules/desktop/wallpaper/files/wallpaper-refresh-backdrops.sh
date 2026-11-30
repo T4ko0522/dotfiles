@@ -98,40 +98,27 @@ still_current() {
 }
 
 refresh() {
-  local monitor=$1 args=$2 fingerprint image current previous result attempt
+  local monitor=$1 args=$2 fingerprint image
   local -a flags
   local flag
   still_current "$monitor" "$args" || return "$?"
   fingerprint=$(printf '%s\n%s' "$delay" "$args" | sha256sum) || return 1
   image="$cache/backdrop-$monitor-${fingerprint%% *}.png"
 
-  if [[ -f "$image" ]]; then
-    if current=$("$WALLPAPER_NOCTALIA" msg wallpaper-get "$monitor" 2>/dev/null) && [[ "$current" == "$image" ]]; then
-      return 0
-    fi
-  else
+  if [[ ! -s "$image" ]]; then
     flags=()
     while IFS= read -r -d '' flag; do
       flags+=("$flag")
     done < <(jq -j '.[] | ., "\u0000"' <<< "$args")
-    capture "$image" "${flags[@]}" || return 1
-  fi
-
-  for ((attempt = 0; attempt < 40; attempt++)); do
-    still_current "$monitor" "$args" || return "$?"
-    if result=$("$WALLPAPER_NOCTALIA" msg wallpaper-set "$monitor" "$image" 2>&1); then
-      for previous in "$cache/backdrop-$monitor-"*.png(N); do
-        if [[ -f "$previous" && "$previous" != "$image" && "${previous%-*}" == "$cache/backdrop-$monitor" ]]; then
-          rm -- "$previous" || return 1
-        fi
-      done
-      echo "Updated Noctalia Overview background for $monitor"
-      return 0
+    local pending
+    pending=$(mktemp --suffix=.png "$cache/capture.XXXXXX") || return 1
+    if ! capture "$pending" "${flags[@]}" || [[ ! -s "$pending" ]] || ! mv -f -- "$pending" "$image"; then
+      rm -f -- "$pending"
+      return 1
     fi
-    sleep 0.25
-  done
-  echo "Noctalia rejected the background update: $result" >&2
-  return 1
+  fi
+  still_current "$monitor" "$args" || return "$?"
+  images[$monitor]=$image
 }
 
 delay=$WALLPAPER_CAPTURE_DELAY_MS
@@ -153,14 +140,14 @@ sizes=$(jq -c '
 ' --args "$@" <<< "$outputs")
 mkdir -p "$cache"
 
-typeset -A attempted=() failures=()
+typeset -A attempted=() failures=() images=()
 targets=$(read_targets)
 while true; do
   changed=false
   while IFS= read -r -d '' monitor && IFS= read -r -d '' args; do
     [[ "${attempted[$monitor]:-}" != "$args" ]] || continue
     attempted[$monitor]=$args
-    unset "failures[$monitor]"
+    unset "failures[$monitor]" "images[$monitor]"
     [[ "$args" != null ]] || continue
     if refresh "$monitor" "$args"; then
       continue
@@ -177,6 +164,20 @@ while true; do
   done < <(jq -j 'to_entries[] | .key, "\u0000", (.value | tojson), "\u0000"' <<< "$targets")
   latest=$(read_targets)
   if [[ "$changed" == false && "$latest" == "$targets" ]]; then
+    manifest=$(mktemp "$cache/outputs.XXXXXX")
+    for monitor in "${(@k)images}"; do
+      printf '%s\0%s\0' "$monitor" "$images[$monitor]"
+    done | jq -Rs 'split("\u0000") | . as $pairs |
+      [range(0; length; 2) | select($pairs[. + 1] != null) |
+        {key: $pairs[.], value: $pairs[. + 1]}] | from_entries' > "$manifest"
+    mv -f -- "$manifest" "$cache/outputs.json"
+    for monitor in "${(@k)images}"; do
+      for previous in "$cache/backdrop-$monitor-"*.png(N); do
+        if [[ "$previous" != "$images[$monitor]" && "${previous%-*}" == "$cache/backdrop-$monitor" ]]; then
+          rm -- "$previous"
+        fi
+      done
+    done
     (("${#failures[@]}" == 0))
     exit $?
   fi

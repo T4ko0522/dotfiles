@@ -10,7 +10,6 @@
   llm-agents,
   lanzabooteModule,
   nani-translate-linux,
-  noctalia,
   nixpkgs,
   nixvim,
   personal-skills,
@@ -53,7 +52,6 @@ nixpkgs.lib.nixosSystem {
     home-manager.nixosModules.home-manager
     configuration
     vicinae.nixosModules.default
-    noctalia.nixosModules.default
     (
       { pkgs, ... }:
       let
@@ -97,7 +95,6 @@ nixpkgs.lib.nixosSystem {
             vicinae.homeManagerModules.default
             codex-desktop-linux.homeManagerModules.default
             nani-translate-linux.homeManagerModules.default
-            noctalia.homeModules.default
           ];
           users.${username} = import homeConfiguration;
         };

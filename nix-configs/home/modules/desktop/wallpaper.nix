@@ -14,7 +14,6 @@ let
   enginePackage = localPackages.linuxWallpaperengine;
   engineCommand = lib.getExe enginePackage;
   engineUnit = "wallpaper-engine.service";
-  themeEnabled = config.t4ko.desktopShell.enable or false;
   themeOutput = lib.findFirst (
     output: config.t4ko.niri.monitors.${output}.focusAtStartup or false
   ) "" cfg.monitors;
@@ -28,7 +27,6 @@ let
     builtins.toJSON (builtins.listToAttrs groupAssignments)
   );
   ecoModeStateFile = config.t4ko.ecoMode.enabledFile;
-  noctaliaCommand = lib.getExe config.programs.noctalia.package;
   monitorScalingType = lib.types.attrsOf (
     lib.types.enum [
       "stretch"
@@ -95,8 +93,6 @@ let
   ]
   ++ lib.optional cfg.silent "--silent"
   ++ lib.optional cfg.noAudioProcessing "--no-audio-processing";
-  # The previous engine captured after 150 frames.
-  captureDelayMs = builtins.div 150000 cfg.fps;
   presetTargets = pkgs.writeText "wallpaper-presets.json" (
     builtins.toJSON (
       lib.mapAttrs (
@@ -167,10 +163,10 @@ let
     ];
     runtimeEnv = {
       WALLPAPER_BACKDROP_CACHE = backdropCacheDir;
-      WALLPAPER_CAPTURE_DELAY_MS = toString captureDelayMs;
+      # Capture after roughly 150 frames at the configured playback rate.
+      WALLPAPER_CAPTURE_DELAY_MS = toString (builtins.div 150000 cfg.fps);
       WALLPAPER_ENGINE_CLI = engineCommand;
       WALLPAPER_ENGINE_SETTINGS = engineSettingsFile;
-      WALLPAPER_NOCTALIA = noctaliaCommand;
     };
     text = builtins.readFile ./wallpaper/files/wallpaper-refresh-backdrops.sh;
   };
@@ -185,7 +181,6 @@ let
       WALLPAPER_ENGINE_CLI = engineCommand;
       WALLPAPER_PLAYBACK_ARGS = runtimeArgs;
       WALLPAPER_PRESETS_FILE = toString presetTargets;
-      WALLPAPER_REFRESH_BACKDROPS = lib.getExe wallpaperBackdropCommand;
     };
     text = builtins.readFile ./wallpaper/files/wallpaper-apply.sh;
   };
@@ -242,9 +237,9 @@ in
 {
   options.t4ko.wallpaper = {
     themePaletteFile = lib.mkOption {
-      type = lib.types.nullOr lib.types.str;
+      type = lib.types.str;
       readOnly = true;
-      description = "Fixed palette selected by the active wallpaper's color group when Dux Shell is enabled.";
+      description = "Path to the palette selected by the active wallpaper's color group.";
     };
 
     wallpaperId = lib.mkOption {
@@ -304,7 +299,7 @@ in
     scheduleEnabled = lib.mkOption {
       type = lib.types.bool;
       default = true;
-      description = "Enable time-based wallpaper switching.";
+      description = "Select a wallpaper preset by time of day when running wallpaper-restore.";
     };
 
     timePresets = lib.mkOption {
@@ -374,8 +369,7 @@ in
 
   config = {
     t4ko.wallpaper = {
-      themePaletteFile =
-        if themeEnabled then "${config.xdg.stateHome}/wallpaper-engine/theme.json" else null;
+      themePaletteFile = "${config.xdg.stateHome}/wallpaper-engine/theme.json";
       presetCommand = wallpaperPresetCommand;
       restoreCommand = wallpaperRestoreCommand;
       inherit workshopCommand workshopSelectionFile;
@@ -435,24 +429,46 @@ in
           };
         };
 
-        wallpaper-backdrop = lib.mkIf (!themeEnabled) {
+        wallpaper-backdrop = {
           Unit = {
-            Description = "Refresh Noctalia Overview backgrounds for changed wallpapers";
+            Description = "Capture Wallpaper Engine backgrounds for niri Overview";
             After = [ engineUnit ];
-            PartOf = [ "graphical-session.target" ];
-            ConditionPathExists = "!${ecoModeStateFile}";
+            PartOf = [ engineUnit ];
             StartLimitIntervalSec = 0;
+            ConditionPathExists = [
+              engineSettingsFile
+              "!${ecoModeStateFile}"
+            ];
           };
           Service = {
             Type = "oneshot";
-            ExecCondition = [
-              "${lib.getExe' pkgs.systemd "systemctl"} --user is-active --quiet ${engineUnit}"
-            ];
+            ExecCondition = "${lib.getExe' pkgs.systemd "systemctl"} --user is-active --quiet ${engineUnit}";
             ExecStart = lib.getExe wallpaperBackdropCommand;
           };
+          Install.WantedBy = [ engineUnit ];
         };
 
-        wallpaper-theme = lib.mkIf themeEnabled {
+        wallpaper-backdrop-display = {
+          Unit = {
+            Description = "Display Wallpaper Engine captures in niri Overview";
+            BindsTo = [ engineUnit ];
+            After = [
+              engineUnit
+              "wallpaper-backdrop.service"
+            ];
+          };
+          Service = {
+            Environment = [
+              "WALLPAPER_BACKDROP_CACHE=${backdropCacheDir}"
+              "QS_DISABLE_POLKIT=1"
+            ];
+            ExecStart = "${lib.getExe pkgs.quickshell} -p ${./wallpaper/files/overview-backdrop.qml}";
+            Restart = "on-failure";
+          };
+          Install.WantedBy = [ engineUnit ];
+        };
+
+        wallpaper-theme = {
           Unit = {
             Description = "Apply the fixed palette for the active wallpaper group";
             PartOf = [ "graphical-session.target" ];
@@ -470,47 +486,24 @@ in
           };
           Install.WantedBy = [ "graphical-session.target" ];
         };
-
-        wallpaper-time-of-day = lib.mkIf (!themeEnabled && cfg.scheduleEnabled) {
-          Unit.Description = "Apply the current time-of-day wallpaper preset";
-          Service = {
-            Type = "oneshot";
-            ExecStart = lib.getExe wallpaperRestoreCommand;
-          };
-        };
       };
 
-      paths.wallpaper-backdrop = lib.mkIf (!themeEnabled) {
+      paths.wallpaper-backdrop = {
         Unit = {
-          Description = "Watch Wallpaper Engine assignments for Overview backgrounds";
+          Description = "Watch Wallpaper Engine assignments for niri Overview";
           PartOf = [ "graphical-session.target" ];
         };
         Path.PathChanged = engineSettingsFile;
         Install.WantedBy = [ "graphical-session.target" ];
       };
 
-      paths.wallpaper-theme = lib.mkIf themeEnabled {
+      paths.wallpaper-theme = {
         Unit = {
           Description = "Watch Wallpaper Engine assignments for color theme changes";
           PartOf = [ "graphical-session.target" ];
         };
         Path.PathChanged = engineSettingsFile;
         Install.WantedBy = [ "graphical-session.target" ];
-      };
-
-      timers.wallpaper-time-of-day = lib.mkIf (!themeEnabled && cfg.scheduleEnabled) {
-        Unit.Description = "Switch the wallpaper preset by time of day";
-        Timer = {
-          OnCalendar = [
-            "*-*-* 02:00:00"
-            "*-*-* 05:00:00"
-            "*-*-* 11:00:00"
-            "*-*-* 16:00:00"
-            "*-*-* 19:00:00"
-          ];
-          Persistent = true;
-        };
-        Install.WantedBy = [ "timers.target" ];
       };
     };
 

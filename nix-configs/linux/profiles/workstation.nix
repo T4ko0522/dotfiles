@@ -1,3 +1,4 @@
+{ config, lib, ... }:
 {
   imports = [
     ./base.nix
@@ -14,8 +15,13 @@
     ../modules/desktop/input-method.nix
     ../modules/desktop/lockscreen.nix
     ../modules/desktop/niri.nix
-    ../modules/desktop/noctalia.nix
     ../modules/desktop/portal.nix
     ../modules/desktop/sddm.nix
   ];
+
+  hardware.i2c.enable = true;
+  services.upower.enable = lib.mkDefault true;
+  services.power-profiles-daemon.enable = lib.mkIf (!config.services.tuned.enable) (
+    lib.mkDefault true
+  );
 }

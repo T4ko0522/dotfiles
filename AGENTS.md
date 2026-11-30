@@ -59,7 +59,6 @@ Linux と Darwin の構成は、それぞれ `nix-configs/lib/mk-nixos.nix` と 
 - Nix から起動するリポジトリ内のシェルスクリプトは Zsh に統一し、コマンドの生成には既存の `nix-configs/lib/write-zsh-application.nix` を使います。Nix のビルド工程や Home Manager の適用処理には、既定のシェル上で必要な呼び出しや状態の受け渡しを置けます。
 - Nix から呼ぶリポジトリ内の Python スクリプトは、同じ挙動を保てる場合は Zsh に移します。外部アプリやビルドツールが使う Python は、利用元の依存関係として管理します。
 - KDL、YAML、udev ルール、XKB、正規表現などの設定本体は、担当モジュールやパッケージのファイルとして配置します。ホストごとに変わる値や実行パスは Nix から渡します。Nixvim の Lua は埋め込みを許可します。
-- Waybar と SwayNC の CSS 本体は外部ファイルに置きます。Nix で共通の配色を生成し、背景色もその配色を参照します。`t4ko.desktop.palette` で既定の配色を選び、`t4ko.desktop.paletteOverrides` に `base` や `fg` の `#RRGGBB` 値を渡して個別に上書きできます。
 
 ## エージェント用スキル
 

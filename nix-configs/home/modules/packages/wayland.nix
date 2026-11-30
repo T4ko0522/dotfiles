@@ -7,13 +7,10 @@
   home.packages = with pkgs; [
     blueman
     brightnessctl
-    cava
     ddcutil
     libnotify
     networkmanagerapplet
     pamixer
-    localPackages.serpantinum
-    localPackages.waycal
     wl-clipboard
     xclip
     wtype

@@ -46,8 +46,6 @@
 
     vicinae.url = "github:vicinaehq/vicinae";
 
-    noctalia.url = "github:noctalia-dev/noctalia/cachix";
-
     arto.url = "github:arto-app/Arto";
 
     inir.url = "github:snowarch/inir";
@@ -92,7 +90,6 @@
       handy,
       nixvim,
       vicinae,
-      noctalia,
       arto,
       inir,
       linux-wallpaperengine,
@@ -127,7 +124,6 @@
           linux-wallpaperengine
           llm-agents
           nani-translate-linux
-          noctalia
           nixpkgs
           nixvim
           personal-skills

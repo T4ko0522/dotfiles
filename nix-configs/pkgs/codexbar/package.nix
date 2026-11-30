@@ -43,7 +43,7 @@ stdenvNoCC.mkDerivation {
   '';
 
   meta = {
-    description = "Waybar widget for OpenAI Codex usage limits";
+    description = "OpenAI Codex usage limits for desktop widgets";
     homepage = "https://github.com/mryll/codexbar";
     license = lib.licenses.mit;
     mainProgram = "codexbar";
