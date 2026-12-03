@@ -31,5 +31,5 @@
       unzip
     ]
     ++ [ localPackages.cfCli ]
-    ++ lib.optionals stdenv.hostPlatform.isLinux [ spotify-cli ];
+    ++ lib.optionals stdenv.hostPlatform.isLinux [ localPackages.spotifyCli ];
 }

@@ -18,6 +18,7 @@
   serpantinum,
   spotify-cli,
   system,
+  unstablePkgs,
   vesktopPackage,
   vicinae,
   zen-browser,
@@ -61,7 +62,7 @@ nixpkgs.lib.nixosSystem {
         localPackages =
           (import ../pkgs { inherit pkgs playwright; })
           // import ../pkgs/linux.nix {
-            inherit pkgs;
+            inherit pkgs spotify-cli;
             codexDesktopBasePackage = codex-desktop-linux.packages.${system}.codex-desktop;
             inirPackage = inir.packages.${system}.default;
             duxCommon = dux-shell.inputs.dank-qml-common;
@@ -74,7 +75,7 @@ nixpkgs.lib.nixosSystem {
       in
       {
         _module.args.localPackages = localPackages;
-        nixpkgs.overlays = [ spotify-cli.overlays.default ];
+        nixpkgs.overlays = [ (_final: _prev: { inherit (unstablePkgs) wezterm zsh; }) ];
         home-manager = {
           useGlobalPkgs = true;
           useUserPackages = true;

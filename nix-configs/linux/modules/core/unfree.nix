@@ -23,6 +23,7 @@
       # LLM agents
       "claude-code"
       "codex-desktop"
+      "copilot-language-server"
       # NVIDIA proprietary drivers
       "nvidia-x11"
       "nvidia-settings"

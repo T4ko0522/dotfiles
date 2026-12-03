@@ -2,11 +2,11 @@
   description = "Dotfiles managed NixOS and macOS configuration";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
 
-    nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/2294a3b7da84c589792b586e66d9989400977977";
+    nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel";
 
     playwright = {
       url = "github:halfwhey/nix-playwright-nightly";
@@ -36,8 +36,13 @@
     };
 
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/master";
       inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    home-manager-darwin = {
+      url = "github:nix-community/home-manager/release-26.05";
+      inputs.nixpkgs.follows = "nixpkgs-darwin";
     };
 
     nixcord = {
@@ -49,7 +54,10 @@
       };
     };
 
-    nixvim.url = "github:nix-community/nixvim/nixos-26.05";
+    nixvim = {
+      url = "github:nix-community/nixvim/main";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
 
     handy.url = "github:cjpais/Handy";
 
@@ -104,6 +112,7 @@
       homebrew-core,
       homebrew-cask,
       home-manager,
+      home-manager-darwin,
       handy,
       nixcord,
       nixpkgs-unstable,
@@ -126,6 +135,7 @@
     }:
     let
       system = "x86_64-linux";
+      unstablePkgs = nixpkgs-unstable.legacyPackages.${system};
       keyboardLayout = {
         xkbLayout = "jp";
         xkbModel = "jp106";
@@ -153,18 +163,18 @@
           dux-shell
           spotify-cli
           system
+          unstablePkgs
           vicinae
           zen-browser
           ;
         lanzabooteModule = lanzaboote.nixosModules.lanzaboote;
         kernelPackages = nix-cachyos-kernel.legacyPackages.${system}.linuxPackages-cachyos-rc;
-        vesktopPackage = nixpkgs-unstable.legacyPackages.${system}.vesktop;
+        vesktopPackage = unstablePkgs.vesktop;
       };
 
       mkMacos = import ./nix-configs/lib/mk-macos.nix {
         inherit
           arto
-          home-manager
           homebrew-cask
           homebrew-core
           llm-agents
@@ -173,6 +183,7 @@
           personal-skills
           playwright
           ;
+        home-manager = home-manager-darwin;
         system = "aarch64-darwin";
       };
 

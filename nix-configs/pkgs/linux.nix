@@ -7,6 +7,7 @@
   inirPackage,
   linuxWallpaperenginePackage,
   pkgs,
+  spotify-cli,
   vicinaeExtensionLib,
 }:
 let
@@ -65,6 +66,10 @@ in
   };
   niriWithDiagnostics = pkgs.callPackage ./niri-with-diagnostics/package.nix { };
   pensoDock = pkgs.callPackage ./penso-dock/package.nix { };
+  spotifyCli = pkgs.callPackage "${spotify-cli}/package.nix" {
+    # Spotify CLI still requests the Go 1.25 builder, which nixpkgs 27.05 removed.
+    buildGo125Module = pkgs.buildGoModule;
+  };
   vicinaeExtensions = import ./vicinae-extensions {
     inherit pkgs;
     inherit (vicinaeExtensionLib) mkRayCastExtension mkVicinaeExtension;

@@ -47,7 +47,7 @@
         };
 
         envExtra =
-          lib.optionalString (!pkgs.stdenv.isDarwin) ''
+          lib.optionalString (!pkgs.stdenv.hostPlatform.isDarwin) ''
             setopt no_global_rcs
           ''
           + ''
