@@ -33,7 +33,7 @@ local appearance = {
   colors = {
     -- Catppuccin Mocha ベースの紫系配色
     foreground = "#cdd6f4", -- Text
-    background = "#1e1e2e", -- Base（深い紫みの黒）
+    background = "#313244", -- Surface 0
     -- タブバー背景を透過
     tab_bar = {
       background = "none",

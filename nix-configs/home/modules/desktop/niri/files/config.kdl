@@ -135,6 +135,11 @@ window-rule {
 }
 
 window-rule {
+    match app-id="^org\\.wezfurlong\\.wezterm$"
+    draw-border-with-background false
+}
+
+window-rule {
     match title="^Picture in picture$"
     match title="^Picture-in-Picture$"
     match title="^ピクチャー イン ピクチャー$"
