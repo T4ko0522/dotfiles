@@ -634,7 +634,7 @@
 -                window._silentFilterChange = false;
 -            } else if (window.currentFilter !== "All" && window.currentFilter !== "History" && window.currentFilter !== "Favorites") {
 -                let b = window.bucketMap[window.targetWallName] || window.bucketMap[window.getCleanName(window.targetWallName)] || window.bucketMap[window.getCleanBaseName(window.targetWallName)] || "";
--                if (b && b !== window.currentFilter) {
+-                if (b !== window.currentFilter) {
 -                    window._silentFilterChange = true;
 -                    window.currentFilter = "All";
 -                    window._silentFilterChange = false;
@@ -1143,10 +1143,11 @@
 @@ -1559,2 +966,0 @@
 -        let sourceModel = window.activeModel;
 -
-@@ -1564,39 +970,23 @@
+@@ -1564,40 +970,23 @@
 -        let focusName = (window.currentFilter === "Search" && window.hasSearched && !window.trackerResolved) ? window.lastSearchName : window.targetWallName;
 -        let cleanTarget = window.getCleanBaseName(focusName);
 -        let fullTarget = window.getCleanName(focusName);
+-        let keepIndex = window.initialFocusSet || cleanTarget === "" || window.currentFilter === "Search";
 -
 -        let localModes = ["All", "Red", "Orange", "Yellow", "Green", "Blue", "Purple", "Pink", "Monochrome"];
 -        let isLocalMode = localModes.indexOf(window.currentFilter) !== -1;
@@ -1206,8 +1207,8 @@
 +                for (let index = 0; index < localProxyModel.count; ++index) {
 +                    const item = localProxyModel.get(index);
 +                    if (filter === "All" || item.bucket === filter) items.push(window.thumbLookup[item.fileName]);
-@@ -1606,101 +996,10 @@
--            let indexToFocus = targetIndex !== -1 ? targetIndex : (anchorIndex !== -1 ? anchorIndex : (view.currentIndex >= 0 && view.currentIndex < displayModel.count ? view.currentIndex : 0));
+@@ -1607,101 +996,10 @@
+-            let indexToFocus = targetIndex !== -1 ? targetIndex : (anchorIndex !== -1 ? anchorIndex : (keepIndex && view.currentIndex >= 0 && view.currentIndex < displayModel.count ? view.currentIndex : 0));
 -            window.jumpToLastOnFilterChange = false;
 -
 -            if (indexToFocus !== -1 && displayModel.count > 0) {
@@ -1318,7 +1319,7 @@
 +                    posterUrl: "",
 +                    hex: "#808080",
 +                    bucket: filter
-@@ -1708,10 +1006,0 @@
+@@ -1709,10 +1006,0 @@
 -
 -                let currentIndex = newItems.length - 1;
 -                if (firstValidIndex === -1) firstValidIndex = currentIndex;
@@ -1329,7 +1330,7 @@
 -                        targetIndex = currentIndex;
 -                    }
 -                }
-@@ -1719,29 +1008,5 @@
+@@ -1720,29 +1008,5 @@
 -        } else if (window.currentFilter === "Search" || window.currentFilter === "Video") {
 -            if (sourceModel && sourceModel.count > 0) {
 -                for (let i = 0; i < sourceModel.count; i++) {
@@ -1364,11 +1365,11 @@
 +            if (changed) {
 +                displayModel.clear();
 +                if (items.length > 0) displayModel.append(items);
-@@ -1748,0 +1014,3 @@
+@@ -1749,0 +1014,3 @@
 +            window.updateVisibleCount();
 +            window._lastFilterApplied = filter;
 +            window._lastProxyVersion = window.cacheVersion;
-@@ -1751,22 +1019,6 @@
+@@ -1752,22 +1019,6 @@
 -        let isIdentical = (displayModel.count === newItems.length);
 -        if (isIdentical && newItems.length > 0) {
 -            let mid = Math.floor(newItems.length / 2);
@@ -1397,7 +1398,7 @@
 +                for (let index = 0; index < displayModel.count; ++index) {
 +                    if (window.getCleanBaseName(displayModel.get(index).fileName) === focusBase) {
 +                        targetIndex = index;
-@@ -1777,25 +1029,2 @@
+@@ -1778,25 +1029,2 @@
 -        }
 -
 -        if (!isIdentical) {
@@ -1413,7 +1414,7 @@
 -        window._lastProxyVersion = window.cacheVersion;
 -
 -        if (window.currentFilter === "History" && window.recentMode === "added") targetIndex = firstValidIndex;
--        let indexToFocus = targetIndex !== -1 ? targetIndex : (window.jumpToLastOnFilterChange && lastValidIndex !== -1 ? lastValidIndex : (displayModel.count > 0 ? (view.currentIndex >= 0 && view.currentIndex < displayModel.count ? view.currentIndex : 0) : -1));
+-        let indexToFocus = targetIndex !== -1 ? targetIndex : (window.jumpToLastOnFilterChange && lastValidIndex !== -1 ? lastValidIndex : (displayModel.count > 0 ? (keepIndex && view.currentIndex >= 0 && view.currentIndex < displayModel.count ? view.currentIndex : 0) : -1));
 -        window.jumpToLastOnFilterChange = false;
 -
 -        if (localModes.indexOf(window.currentFilter) !== -1 && anchorIndex !== -1 && targetIndex === -1 && forceSnap) {
@@ -1425,7 +1426,7 @@
 -            view.currentIndex = indexToFocus;
 +            window.pendingPickerItem = "";
 +            view.currentIndex = targetIndex;
-@@ -1803,9 +1032,3 @@
+@@ -1804,9 +1032,3 @@
 -                if (!isIdentical) {
 -                    view.forceLayout();
 -                }
@@ -1438,7 +1439,7 @@
 +                if (changed) view.forceLayout();
 +                view.positionViewAtIndex(targetIndex, ListView.Center);
 +                view.currentIndex = targetIndex;
-@@ -1813,12 +1036 @@
+@@ -1814,12 +1036 @@
 -
 -            if (indexToFocus >= 0 && indexToFocus < displayModel.count && localModes.indexOf(window.currentFilter) !== -1) {
 -                let bucket = displayModel.get(indexToFocus).bucket || "All";
@@ -1452,16 +1453,16 @@
 -
 -            if (window.currentFilter === "Search") window.searchIndexRestored = true;
 +            window.initialFocusSet = true;
-@@ -1826,5 +1037,0 @@
+@@ -1827,5 +1037,0 @@
 -        } else {
 -            view.setSettledIndex(-1, true);
 -            if (window.currentFilter === "Search") {
 -                window.searchIndexRestored = true;
 -            }
-@@ -1838,2 +1044,0 @@
+@@ -1839,2 +1044,0 @@
 -    Shortcut { sequence: "Up"; enabled: window.visible && window.pickerStyle === "grid" && !searchInput.hasFocus && !window.isScrollingBlocked && !window.isApplying; onActivated: window.stepVertical(-1) }
 -    Shortcut { sequence: "Down"; enabled: window.visible && window.pickerStyle === "grid" && !searchInput.hasFocus && !window.isScrollingBlocked && !window.isApplying; onActivated: window.stepVertical(1) }
-@@ -1869,78 +1073,0 @@
+@@ -1870,78 +1073,0 @@
 -    function queueSearchItem(record) {
 -        if (!record || !record.fileName || !record.fileUrl) return;
 -        window._pendingSearchItems.push(record);
@@ -1540,16 +1541,16 @@
 -        }
 -    }
 -
-@@ -1948 +1074,0 @@
+@@ -1949 +1074,0 @@
 -        if (searchProcess.running) return;
-@@ -1953 +1078,0 @@
+@@ -1954 +1078,0 @@
 -            view.setSettledIndex(-1, true);
-@@ -2007 +1131,0 @@
+@@ -2008 +1131,0 @@
 -                view.setSettledIndex(0, true);
-@@ -2010 +1134 @@
+@@ -2011 +1134 @@
 -                window.snapToIndex(0);
 +                view.positionViewAtIndex(0, ListView.Center);
-@@ -2026,14 +1149,0 @@
+@@ -2027,14 +1149,0 @@
 -    Loader {
 -        id: ambientSnowLoader
 -        anchors.fill: parent
@@ -1564,12 +1565,12 @@
 -        }
 -    }
 -
-@@ -2049,2 +1159,2 @@
+@@ -2050,2 +1159,2 @@
 -        interactive: window.isClassic && !window.isScrollingBlocked && !window.isApplying
 -        cacheBuffer: window.isClassic ? window.dynamicCacheBuffer : 0
 +        interactive: !window.isScrollingBlocked && !window.isApplying
 +        cacheBuffer: window.dynamicCacheBuffer
-@@ -2060,23 +1169,0 @@
+@@ -2061,23 +1169,0 @@
 -        property int settledIndex: 0
 -        property int decorSettledIndex: 0
 -        Timer {
@@ -1593,7 +1594,7 @@
 -            view.setSettledIndex(next, window.isModelChanging);
 -        }
 -
-@@ -2084,36 +1171,2 @@
+@@ -2085,36 +1171,2 @@
 -            if (!window.isModelChanging) {
 -                view.syncSettledIndex();
 -            }
@@ -1632,7 +1633,7 @@
 -            }
 +            window.isItemAnimating = true;
 +            itemAnimationTimer.restart();
-@@ -2157,9 +1210,9 @@
+@@ -2158,9 +1210,9 @@
 -            enabled: window.isClassic
 -            onWheel: (wheel) => window.handleWheel(wheel, 1)
 -        }
@@ -1651,7 +1652,7 @@
 +                    window.stepToNextValidIndex(scrollAccum > 0 ? -1 : 1); scrollAccum = 0; scrollThrottle.start();
 +                }
 +                wheel.accepted = true;
-@@ -2169,23 +1222,12 @@
+@@ -2170,23 +1222,12 @@
 -        delegate: window.isClassic ? classicDelegate : styleStubDelegate
 -
 -        Component {
@@ -1687,7 +1688,7 @@
 +                for (let i = displayModel.count - 1; i >= 0; i--) {
 +                    if (displayModel.get(i).fileName === fn) {
 +                        displayModel.remove(i);
-@@ -2193,0 +1236,22 @@
+@@ -2194,0 +1236,22 @@
 +                if (displayModel.count === 1 && displayModel.get(0).fileName === window.randomEntry)
 +                    displayModel.clear();
 +                window.updateVisibleCount();
@@ -1710,14 +1711,14 @@
 +                    }
 +                }
 +            }
-@@ -2195,2 +1259,4 @@
+@@ -2196,2 +1259,4 @@
 -                ListView.onReused: {
 -                    delegateRoot.isPooled = false;
 +            ListView.onPooled: {
 +                imageRetryTimer.stop();
 +                if (delegateRoot.isPlayingVideo || (window.globalPreviewPlayer && previewOutputLoader.item && window.globalPreviewPlayer.videoOutput === previewOutputLoader.item)) {
 +                    window.resetPreviewPlayer();
-@@ -2198,34 +1264,2 @@
+@@ -2199,34 +1264,2 @@
 -                    delegateRoot.isFailed = false;
 -                    paperImage.retryCount = 0;
 -                    Qt.callLater(() => {
@@ -1754,7 +1755,7 @@
 -                property bool isPlayingVideo: false
 +                }
 +            }
-@@ -2233,12 +1267,44 @@
+@@ -2234,12 +1267,44 @@
 -                function toggleVideoPlay() {
 -                    if (isPlayingVideo) {
 -                        window.resetPreviewPlayer();
@@ -1811,9 +1812,9 @@
 +                    player.videoOutput = previewOutputLoader.item;
 +                    player.source = delegateRoot.itemFileUrl !== "" ? delegateRoot.itemFileUrl : ("file://" + window.srcDir + "/" + window.getOriginalFileName(delegateRoot.safeFileName));
 +                    player.play();
-@@ -2245,0 +1312 @@
+@@ -2246,0 +1312 @@
 +            }
-@@ -2247,6 +1314,4 @@
+@@ -2248,6 +1314,4 @@
 -                onIsVisuallyEnlargedChanged: {
 -                    if (!isVisuallyEnlarged) {
 -                        if (window.globalPreviewPlayer && previewOutputLoader.item && window.globalPreviewPlayer.videoOutput === previewOutputLoader.item) {
@@ -1824,11 +1825,11 @@
 +                if (!isVisuallyEnlarged) {
 +                    if (window.globalPreviewPlayer && previewOutputLoader.item && window.globalPreviewPlayer.videoOutput === previewOutputLoader.item) {
 +                        window.resetPreviewPlayer();
-@@ -2253,0 +1319 @@
+@@ -2254,0 +1319 @@
 +                    isPlayingVideo = false;
-@@ -2254,0 +1321 @@
+@@ -2255,0 +1321 @@
 +            }
-@@ -2256,8 +1323,12 @@
+@@ -2257,8 +1323,12 @@
 -                readonly property bool isRemoving: window.removingFavoriteKey !== "" && window.getCleanBaseName(safeFileName) === window.removingFavoriteKey
 -                width: (isFailed || (isRemoving && window.collapsingFavorite)) ? 0 : cellWidth
 -                visible: (opacity > 0.01) && !isFailed
@@ -1849,24 +1850,24 @@
 +            Behavior on opacity { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
 +            Behavior on width { enabled: window.initialFocusSet && !window.isModelChanging && !window.isFilterAnimating; NumberAnimation { duration: isRemoving ? 280 : 400; easing.type: Easing.OutCubic } }
 +            Behavior on height { enabled: window.initialFocusSet && !window.isModelChanging && !window.isFilterAnimating; NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
-@@ -2265,3 +1336,3 @@
+@@ -2266,3 +1336,3 @@
 -                Behavior on opacity { enabled: !delegateRoot.isPooled && !delegateRoot.suppressResizeAnim; NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
 -                Behavior on width { enabled: !delegateRoot.isPooled && !delegateRoot.suppressResizeAnim && window.initialFocusSet && !window.isModelChanging && !window.isFilterAnimating; NumberAnimation { duration: isRemoving ? 280 : 400; easing.type: Easing.OutCubic } }
 -                Behavior on height { enabled: !delegateRoot.isPooled && !delegateRoot.suppressResizeAnim && window.initialFocusSet && !window.isModelChanging && !window.isFilterAnimating; NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
 +            Item {
 +                id: skewedWrapper
 +                anchors.centerIn: parent
-@@ -2269,3 +1340,2 @@
+@@ -2270,3 +1340,2 @@
 -                Item {
 -                    id: skewedWrapper
 -                    anchors.centerIn: parent
 +                readonly property real targetCenterIndex: window.isScrollingBlocked ? 0 : view.currentIndex
 +                anchors.horizontalCenterOffset: -(window.skewFactor * height) / 2
-@@ -2273 +1343,2 @@
+@@ -2274 +1343,2 @@
 -                    anchors.horizontalCenterOffset: -(window.skewFactor * height) / 2
 +                property real targetPadding: 0
 +                Behavior on targetPadding { NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
-@@ -2275,2 +1346,12 @@
+@@ -2276,2 +1346,12 @@
 -                    property real targetPadding: 0
 -                    Behavior on targetPadding { NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
 +                width: parent.width - targetPadding
@@ -1881,7 +1882,7 @@
 +                    anchors.fill: parent; enabled: !window.isScrollingBlocked && !window.isApplying && !delegateRoot.isFailed
 +                    onClicked: { window.initialFocusSet = true; view.currentIndex = index; window.applyWallpaper(delegateRoot.safeFileName, delegateRoot.isVideo); }
 +                }
-@@ -2278,12 +1359,4 @@
+@@ -2279,12 +1359,4 @@
 -                    width: parent.width - targetPadding
 -                    height: parent ? parent.height : 0
 -                    opacity: delegateRoot.isRemoving ? 0.0 : 1.0
@@ -1898,11 +1899,11 @@
 +                    id: paperContentFrame
 +                    anchors.fill: parent
 +                    anchors.margins: window.borderWidth
-@@ -2291,2 +1364 @@
+@@ -2292,2 +1364 @@
 -                    Item {
 -                        id: paperContentFrame
 +                    Rectangle {
-@@ -2294,23 +1366,3 @@
+@@ -2295,23 +1366,3 @@
 -                        anchors.margins: window.borderWidth
 -
 -                        Rectangle {
@@ -1929,7 +1930,7 @@
 +                        radius: delegateRoot.dynamicRadius
 +                        color: delegateRoot.isFailed ? "transparent" : ThemeBackend.surface0
 +                    }
-@@ -2318,41 +1370,7 @@
+@@ -2319,41 +1370,7 @@
 -                            Image {
 -                                id: paperImage
 -                                anchors.centerIn: parent ? parent : undefined
@@ -1978,7 +1979,7 @@
 +                        visible: false
 +                        layer.enabled: true
 +                    }
-@@ -2360,15 +1378,22 @@
+@@ -2361,15 +1378,22 @@
 -                            Loader {
 -                                id: previewOutputLoader
 -                                anchors.centerIn: parent ? parent : undefined
@@ -2016,7 +2017,7 @@
 +                            Behavior on opacity { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
 +                            sourceSize.width: Math.round((window.itemWidth * 1.5) + ((window.itemHeight + window.s(30)) * 0.35) + window.s(50))
 +                            sourceSize.height: Math.round(window.itemHeight + window.s(30))
-@@ -2376,22 +1401,8 @@
+@@ -2377,22 +1401,8 @@
 -                            Loader {
 -                                id: videoBtnGlowLoader
 -                                active: Festive.decorations && delegateRoot.isVideo
@@ -2047,10 +2048,10 @@
 +                                        imageRetryTimer.restart();
 +                                    } else {
 +                                        delegateRoot.handleFailedImage();
-@@ -2398,0 +1410,2 @@
+@@ -2399,0 +1410,2 @@
 +                                } else if (status === Image.Ready) {
 +                                    retryCount = 0;
-@@ -2401,34 +1414,8 @@
+@@ -2402,34 +1414,8 @@
 -
 -                            IconButton {
 -                                glassShadow: 0
@@ -2093,9 +2094,9 @@
 +                                        let currentSrc = paperImage.source;
 +                                        paperImage.source = "";
 +                                        paperImage.source = currentSrc;
-@@ -2437,0 +1425 @@
+@@ -2438,0 +1425 @@
 +                            transform: Matrix4x4 { property real s: -window.skewFactor; matrix: Qt.matrix4x4(1, s, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1) }
-@@ -2441,5 +1429,8 @@
+@@ -2442,5 +1429,8 @@
 -                            id: cardChristmasLoader
 -                            anchors.fill: parent
 -                            active: Festive.decorations && delegateRoot.isVisuallyEnlarged && index === view.decorSettledIndex
@@ -2109,7 +2110,7 @@
 +                            active: delegateRoot.isPlayingVideo
 +                            visible: delegateRoot.isPlayingVideo && window.previewPlaying
 +                            transform: Matrix4x4 { property real s: -window.skewFactor; matrix: Qt.matrix4x4(1, s, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1) }
-@@ -2447,7 +1438,2 @@
+@@ -2448,7 +1438,2 @@
 -                                WallpaperCardChristmasDecor {
 -                                    host: window
 -                                    cardRadius: delegateRoot.dynamicRadius
@@ -2119,7 +2120,7 @@
 -                                    running: window.christmasRunning && delegateRoot.isVisuallyEnlarged
 +                                VideoOutput {
 +                                    fillMode: VideoOutput.PreserveAspectCrop
-@@ -2458,12 +1444,15 @@
+@@ -2459,12 +1444,15 @@
 -                        Item {
 -                            id: favoriteButton
 -                            visible: window.currentFilter !== "Search" && delegateRoot.isCurrent
@@ -2147,10 +2148,10 @@
 +                            Behavior on opacity { NumberAnimation { duration: 250 } }
 +                            enabled: !window.isApplying
 +                            onClicked: delegateRoot.toggleVideoPlay()
-@@ -2470,0 +1460,2 @@
+@@ -2471,0 +1460,2 @@
 +                        }
 +                    }
-@@ -2472,30 +1463,10 @@
+@@ -2473,30 +1463,10 @@
 -                            Loader {
 -                                active: Festive.decorations && favoriteButton.isFavorite
 -                                anchors.centerIn: parent
@@ -2191,7 +2192,7 @@
 +                        radius: window.s(8)
 +                        visible: (delegateRoot.isRandom || delegateRoot.isCurrent) && titleText.text !== ""
 +                        color: Qt.alpha(ThemeBackend.base, 0.9)
-@@ -2503,8 +1474,12 @@
+@@ -2504,8 +1474,12 @@
 -                            MouseArea {
 -                                id: favoriteMouse
 -                                anchors.fill: parent
@@ -2212,9 +2213,9 @@
 +                            horizontalAlignment: Text.AlignHCenter
 +                            verticalAlignment: Text.AlignVCenter
 +                            elide: Text.ElideRight
-@@ -2511,0 +1487 @@
+@@ -2512,0 +1487 @@
 +                    }
-@@ -2513,9 +1489,22 @@
+@@ -2514,9 +1489,22 @@
 -                        Loader {
 -                            id: resolutionBadgeLoader
 -                            active: delegateRoot.isCurrent && index === view.decorSettledIndex && window.currentFilter === "Search" && window.hasSearched && model.bucket === "Search"
@@ -2246,25 +2247,25 @@
 +                            color: favoriteButton.isFavorite ? ThemeBackend.primary : ThemeBackend.text
 +                            style: Text.Outline
 +                            styleColor: Qt.rgba(0, 0, 0, 0.45)
-@@ -2524 +1513,2 @@
+@@ -2525 +1513,2 @@
 -                        Rectangle {
 +                        MouseArea {
 +                            id: favoriteMouse
-@@ -2526,2 +1516,4 @@
+@@ -2527,2 +1516,4 @@
 -                            radius: delegateRoot.dynamicRadius
 -                            color: "transparent"
 +                            hoverEnabled: true
 +                            enabled: !window.isApplying
 +                            cursorShape: Qt.PointingHandCursor
 +                            onClicked: window.toggleFavorite(delegateRoot.safeFileName)
-@@ -2529,0 +1522,6 @@
+@@ -2530,0 +1522,6 @@
 +
 +                    Rectangle {
 +                        anchors.fill: parent
 +                        radius: delegateRoot.dynamicRadius
 +                        color: "transparent"
 +                    }
-@@ -2535,21 +1532,0 @@
+@@ -2536,21 +1532,0 @@
 -    Loader {
 -        id: styleLoader
 -        anchors.fill: parent
@@ -2286,15 +2287,15 @@
 -        WallpaperGalleryStyle { host: window }
 -    }
 -
-@@ -2558 +1535 @@
+@@ -2559 +1535 @@
 -        anchors.topMargin: window.isReady ? window.toolbarTopMargin : window.s(-75)
 +        anchors.topMargin: window.isReady ? window.s(65) : window.s(-75)
-@@ -2563 +1540 @@
+@@ -2564 +1540 @@
 -        color: window.toolbarOnArc ? "transparent" : Qt.alpha(Festive.decorations ? Qt.tint(ThemeBackend.base, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.12)) : ThemeBackend.base, ThemeBackend.elementOpacity)
 +        color: Qt.alpha(ThemeBackend.base, ThemeBackend.elementOpacity)
-@@ -2566 +1542,0 @@
+@@ -2567 +1542,0 @@
 -            visible: !window.toolbarOnArc
-@@ -2572,13 +1547,0 @@
+@@ -2573,13 +1547,0 @@
 -        Loader {
 -            id: barChristmasUnderLoader
 -            anchors.fill: parent
@@ -2308,22 +2309,22 @@
 -            }
 -        }
 -
-@@ -2586 +1549 @@
+@@ -2587 +1549 @@
 -            id: filterRow; z: 1; anchors.centerIn: parent ? parent : undefined; spacing: window.s(8)
 +            id: filterRow; anchors.centerIn: parent ? parent : undefined; spacing: window.s(8)
-@@ -2590 +1552,0 @@
+@@ -2591 +1552,0 @@
 -                transform: Translate { x: window.arcShift(notifDrawer, 0); y: window.arcShift(notifDrawer, 1) }
-@@ -2594 +1556 @@
+@@ -2595 +1556 @@
 -                color: Qt.alpha(Festive.decorations ? Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.12)) : ThemeBackend.surface0, ThemeBackend.elementOpacity)
 +                color: Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity)
-@@ -2609 +1571 @@
+@@ -2610 +1571 @@
 -                        accentColor: Festive.decorations ? Festive.gold : ThemeBackend.text
 +                        accentColor: ThemeBackend.text
-@@ -2623,2 +1585 @@
+@@ -2624,2 +1585 @@
 -                id: monitorDrawer; visible: monitorSelector.monitors.length > 1; height: window.s(34)
 -                transform: Translate { x: window.arcShift(monitorDrawer, 0); y: window.arcShift(monitorDrawer, 1) }
 +                id: monitorDrawer; visible: !window.pickerOutput && monitorSelector.monitors.length > 1; height: window.s(34)
-@@ -2628,8 +1589 @@
+@@ -2629,8 +1589 @@
 -                color: Qt.alpha(
 -                    Festive.decorations
 -                        ? (window.isMonitorSelectorOpen
@@ -2333,17 +2334,17 @@
 -                    ThemeBackend.elementOpacity
 -                )
 +                color: Qt.alpha(window.isMonitorSelectorOpen ? ThemeBackend.surface2 : ThemeBackend.surface0, ThemeBackend.elementOpacity)
-@@ -2647 +1601 @@
+@@ -2648 +1601 @@
 -                    textColor: window.isMonitorSelectorOpen ? (Festive.decorations ? Festive.gold : ThemeBackend.text) : ThemeBackend.subtext0
 +                    textColor: window.isMonitorSelectorOpen ? ThemeBackend.text : ThemeBackend.subtext0
-@@ -2679,3 +1632,0 @@
+@@ -2680,3 +1632,0 @@
 -                    activeColor: Festive.decorations ? Festive.green : ThemeBackend.text
 -                    activeTextColor: Festive.decorations ? Festive.cream : ThemeBackend.base
 -                    inactiveColor: Festive.decorations ? Qt.tint(ThemeBackend.surface1, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.12)) : ThemeBackend.surface1
-@@ -2688,2 +1638,0 @@
+@@ -2689,2 +1638,0 @@
 -                    id: filterDelegate
 -                    transform: Translate { x: window.arcShift(filterDelegate, 0); y: window.arcShift(filterDelegate, 1) }
-@@ -2693,25 +1641,0 @@
+@@ -2694,25 +1641,0 @@
 -                    Loader {
 -                        id: filterBtnGlowLoader
 -                        active: Festive.decorations && window.currentFilter === modelData.name && modelData.hex === ""
@@ -2369,34 +2370,34 @@
 -                        }
 -                    }
 -
-@@ -2726,3 +1650 @@
+@@ -2727,3 +1650 @@
 -                        accentColor: Festive.decorations
 -                            ? (window.currentFilter === modelData.name ? Festive.green : Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.10)))
 -                            : (window.currentFilter === modelData.name ? ThemeBackend.surface2 : ThemeBackend.surface0)
 +                        accentColor: window.currentFilter === modelData.name ? ThemeBackend.surface2 : ThemeBackend.surface0
-@@ -2730 +1652 @@
+@@ -2731 +1652 @@
 -                        textColor: window.currentFilter === modelData.name ? (Festive.decorations && !ThemeBackend.liquidGlass ? Festive.cream : ThemeBackend.text) : ThemeBackend.subtext0
 +                        textColor: window.currentFilter === modelData.name ? ThemeBackend.text : ThemeBackend.subtext0
-@@ -2743,3 +1665 @@
+@@ -2744,3 +1665 @@
 -                        accentColor: Festive.decorations
 -                            ? (window.currentFilter === modelData.name ? Festive.green : Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.10)))
 -                            : (window.currentFilter === modelData.name ? ThemeBackend.surface2 : ThemeBackend.surface0)
 +                        accentColor: window.currentFilter === modelData.name ? ThemeBackend.surface2 : ThemeBackend.surface0
-@@ -2747 +1667 @@
+@@ -2748 +1667 @@
 -                        textColor: window.currentFilter === modelData.name ? (Festive.decorations && !ThemeBackend.liquidGlass ? Festive.cream : ThemeBackend.text) : ThemeBackend.subtext0
 +                        textColor: window.currentFilter === modelData.name ? ThemeBackend.text : ThemeBackend.subtext0
-@@ -2763,3 +1683 @@
+@@ -2764,3 +1683 @@
 -                        accentColor: Festive.decorations
 -                            ? (window.currentFilter === modelData.name ? Festive.green : Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.10)))
 -                            : (window.currentFilter === modelData.name ? ThemeBackend.surface2 : ThemeBackend.surface0)
 +                        accentColor: window.currentFilter === modelData.name ? ThemeBackend.surface2 : ThemeBackend.surface0
-@@ -2767 +1685 @@
+@@ -2768 +1685 @@
 -                        textColor: window.currentFilter === modelData.name ? (Festive.decorations && !ThemeBackend.liquidGlass ? Festive.cream : ThemeBackend.text) : ThemeBackend.subtext0
 +                        textColor: window.currentFilter === modelData.name ? ThemeBackend.text : ThemeBackend.subtext0
-@@ -2777 +1695 @@
+@@ -2778 +1695 @@
 -                        clip: !Festive.decorations || width < (window.s(8) + recentModeSwitch.width - 0.5)
 +                        clip: true
-@@ -2783,49 +1700,0 @@
+@@ -2784,49 +1700,0 @@
 -                        readonly property var activeSwitchSegment: {
 -                            let opts = recentModeSwitch.options;
 -                            let count = opts ? opts.length : 0;
@@ -2446,16 +2447,16 @@
 -                            }
 -                        }
 -
-@@ -2846 +1715 @@
+@@ -2847 +1715 @@
 -                            baseColor: Festive.decorations ? Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.red.r, Festive.red.g, Festive.red.b, 0.18)) : ThemeBackend.surface0
 +                            baseColor: ThemeBackend.surface0
-@@ -2848 +1717 @@
+@@ -2849 +1717 @@
 -                            accentColor: Festive.decorations ? Festive.green : ThemeBackend.mauve
 +                            accentColor: ThemeBackend.mauve
-@@ -2850 +1719 @@
+@@ -2851 +1719 @@
 -                            activeTextColor: Festive.decorations ? Festive.cream : ThemeBackend.crust
 +                            activeTextColor: ThemeBackend.crust
-@@ -2855,17 +1723,0 @@
+@@ -2856,17 +1723,0 @@
 -
 -                        Loader {
 -                            id: switchDecorLoader
@@ -2473,18 +2474,18 @@
 -                                }
 -                            }
 -                        }
-@@ -2882,3 +1734 @@
+@@ -2883,3 +1734 @@
 -                        accentColor: Festive.decorations
 -                            ? (window.currentFilter === modelData.name ? Festive.green : Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.10)))
 -                            : (window.currentFilter === modelData.name ? ThemeBackend.surface2 : ThemeBackend.surface0)
 +                        accentColor: window.currentFilter === modelData.name ? ThemeBackend.surface2 : ThemeBackend.surface0
-@@ -2886 +1736 @@
+@@ -2887 +1736 @@
 -                        textColor: window.currentFilter === modelData.name ? (Festive.decorations && !ThemeBackend.liquidGlass ? Festive.cream : ThemeBackend.text) : ThemeBackend.subtext0
 +                        textColor: window.currentFilter === modelData.name ? ThemeBackend.text : ThemeBackend.subtext0
-@@ -2928,0 +1779,2 @@
+@@ -2929,0 +1779,2 @@
 +                        Accessible.name: modelData.label
 +
-@@ -2942,6 +1794,3 @@
+@@ -2943,6 +1794,3 @@
 -                id: searchContainer
 -                transform: Translate { x: window.arcShift(searchContainer, 0); y: window.arcShift(searchContainer, 1) }
 -                property bool isSearchOpen: window.currentFilter === "Search"
@@ -2494,11 +2495,11 @@
 +                id: searchControlContainer
 +                property bool shouldShow: window.currentFilter === "Search" && window.hasSearched
 +                width: shouldShow ? window.s(34) : 0
-@@ -2949 +1798,2 @@
+@@ -2950 +1798,2 @@
 -                clip: !Festive.decorations || width < (openWidth - 0.5)
 +                clip: true
 +                visible: width > 0.1
-@@ -2953,19 +1803,29 @@
+@@ -2954,19 +1803,29 @@
 -                Loader {
 -                    id: searchToggleGlowLoader
 -                    active: Festive.decorations && searchContainer.isSearchOpen
@@ -2547,7 +2548,7 @@
 +                    onClicked: {
 +                        if (!window.isApplying) {
 +                            window.isSearchPaused = !window.isSearchPaused;
-@@ -2974,0 +1835,13 @@
+@@ -2975,0 +1835,13 @@
 +            }
 +
 +            Item {
@@ -2561,15 +2562,15 @@
 +                clip: true
 +                anchors.verticalCenter: parent ? parent.verticalCenter : undefined
 +                Behavior on width { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
-@@ -2982,3 +1855 @@
+@@ -2983,3 +1855 @@
 -                    accentColor: Festive.decorations
 -                        ? (searchContainer.isSearchOpen ? Festive.green : Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.10)))
 -                        : (searchContainer.isSearchOpen ? ThemeBackend.surface2 : ThemeBackend.surface0)
 +                    accentColor: searchContainer.isSearchOpen ? ThemeBackend.surface2 : ThemeBackend.surface0
-@@ -2986 +1857 @@
+@@ -2987 +1857 @@
 -                    textColor: searchContainer.isSearchOpen ? (Festive.decorations && !ThemeBackend.liquidGlass ? Festive.cream : ThemeBackend.text) : ThemeBackend.subtext0
 +                    textColor: searchContainer.isSearchOpen ? ThemeBackend.text : ThemeBackend.subtext0
-@@ -3010,27 +1880,0 @@
+@@ -3011,27 +1880,0 @@
 -                Loader {
 -                    id: searchGlowLoader
 -                    active: Festive.decorations
@@ -2597,17 +2598,17 @@
 -                    }
 -                }
 -
-@@ -3050,2 +1894,2 @@
+@@ -3051,2 +1894,2 @@
 -                    baseColor: Qt.alpha(Festive.decorations ? Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.16)) : ThemeBackend.surface0, ThemeBackend.elementOpacity)
 -                    borderColor: Festive.decorations ? (searchInput.hasFocus ? Festive.gold : Qt.alpha(Festive.red, 0.7)) : ThemeBackend.text
 +                    baseColor: Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity)
 +                    borderColor: ThemeBackend.text
-@@ -3054 +1898 @@
+@@ -3055 +1898 @@
 -                    accentColor: Festive.decorations ? Festive.gold : ThemeBackend.text
 +                    accentColor: ThemeBackend.text
-@@ -3062 +1905,0 @@
+@@ -3063 +1905,0 @@
 -                        window.searchStatus = "idle";
-@@ -3074,17 +1916,0 @@
+@@ -3075,17 +1916,0 @@
 -                Loader {
 -                    id: searchDecorLoader
 -                    active: Festive.decorations
@@ -2625,13 +2626,13 @@
 -                    }
 -                }
 -
-@@ -3103 +1929 @@
+@@ -3104 +1929 @@
 -                    accentColor: Festive.decorations ? Festive.red : ThemeBackend.surface1
 +                    accentColor: ThemeBackend.surface1
-@@ -3105 +1931 @@
+@@ -3106 +1931 @@
 -                    textColor: Festive.decorations ? Festive.cream : ThemeBackend.text
 +                    textColor: ThemeBackend.text
-@@ -3130,13 +1955,0 @@
+@@ -3131,13 +1955,0 @@
 -
 -        Loader {
 -            id: barChristmasOverLoader
@@ -2645,13 +2646,13 @@
 -                }
 -            }
 -        }
-@@ -3146,5 +1958,0 @@
+@@ -3147,5 +1958,0 @@
 -        Quickshell.execDetached(["bash", "-c", "mkdir -p '" + decodeURIComponent(window.searchDir.replace("file://", "")) + "'"]);
 -
 -        searchStateReader.path = Caching.getCacheDir("wallpaper") + "/search_state.json";
 -        searchMetaReader.path = Caching.getCacheDir("wallpaper") + "/search_meta.json";
 -        indexDiskReader.path = Caching.getCacheDir("wallpaper") + "/current_index.json";
-@@ -3152 +1959,0 @@
+@@ -3153 +1959,0 @@
 -        window.triggerIndexer();
 --- a/Main.qml
 +++ b/Main.qml
