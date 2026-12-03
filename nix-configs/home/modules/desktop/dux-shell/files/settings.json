@@ -76,7 +76,7 @@
       "enabled": true
     },
     {
-      "id": "equalizer",
+      "id": "plugin_equalizer",
       "enabled": true
     },
     {
@@ -227,6 +227,9 @@
     }
   ],
   "dashOptions": {
+    "plugin_equalizer": {
+      "panelRows": 4
+    },
     "weather": {
       "widgets": [
         {

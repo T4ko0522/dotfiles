@@ -194,7 +194,10 @@ in
       serpantinum
     ];
 
-    xdg.configFile."dms/plugins/codexUsage".source = ./dux-shell/files/codex-usage;
+    xdg.configFile = {
+      "dms/plugins/codexUsage".source = ./dux-shell/files/codex-usage;
+      "dms/plugins/equalizer".source = ./dux-shell/files/equalizer;
+    };
 
     xdg.desktopEntries.workshop-wallpaper = {
       name = "Wallpaper (Steam Workshop)";

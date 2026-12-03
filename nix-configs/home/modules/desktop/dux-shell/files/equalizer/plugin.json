@@ -1,0 +1,12 @@
+{
+  "id": "equalizer",
+  "name": "Equalizer",
+  "description": "Serpantinum audio equalizer",
+  "version": "1.0.0",
+  "author": "t4ko",
+  "type": "dash",
+  "capabilities": ["dash-tab"],
+  "component": "./EqualizerTab.qml",
+  "icon": "equalizer",
+  "requires_dms": ">=2.1.2"
+}

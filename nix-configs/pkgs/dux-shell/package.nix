@@ -17,8 +17,6 @@ runCommand "dux-shell-with-serpantinum-equalizer-${duxShellPackage.version}" {
     duxTools
     serpantinumPackage
   ];
-  equalizerTab = ./equalizer-tab.qml;
-  dashPatch = ./dash-registry.patch;
   mediaPatch = ./serpantinum-media.patch;
   wallpaperPatch = ./serpantinum-wallpaper.patch;
   workshopPicker = ./workshop-picker.qml;

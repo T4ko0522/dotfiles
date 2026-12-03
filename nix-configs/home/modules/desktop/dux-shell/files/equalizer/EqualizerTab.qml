@@ -1,13 +1,13 @@
 import QtQuick
 import qs.Common
-import "Serpantinum/media" as SerpMedia
+import qs.Modules.DDash
+import qs.Modules.DDash.Serpantinum.media as SerpMedia
+import qs.Modules.Plugins
 
-Item {
+DashTabComponent {
     id: root
 
-    property string entryId: "equalizer"
-    property bool live: Window.window?.visible ?? false
-    readonly property Item focusTarget: content.item
+    focusTarget: content.item
     implicitWidth: DashMetrics.contentWidthFor(SettingsData.showWeekNumber, DashMetrics.panelColumnsFor(entryId))
     implicitHeight: 315
 

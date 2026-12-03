@@ -13,15 +13,9 @@ for file in Main.qml media/MusicPopup.qml media/MusicBottomHeader.qml singletons
   cp "$TMPDIR/$(basename "$file")" "$serpDir/$file"
   chmod u+w "$serpDir/$file"
 done
-cp "$shellDir/Modules/DDash/DashRegistry.qml" "$TMPDIR/DashRegistry.qml"
-rm "$shellDir/Modules/DDash/DashRegistry.qml"
-cp "$TMPDIR/DashRegistry.qml" "$shellDir/Modules/DDash/DashRegistry.qml"
-chmod u+w "$shellDir/Modules/DDash/DashRegistry.qml"
-patch -d "$shellDir" -p1 < "$dashPatch"
 patch -d "$serpDir" -p1 < "$mediaPatch"
 patch -d "$serpDir" -p1 < "$wallpaperPatch"
 patch -d "$serpDir" -p1 < "$desktopWidgetsPatch"
-cp "$equalizerTab" "$shellDir/Modules/DDash/equalizer-tab.qml"
 cp "$workshopPicker" "$serpDir/workshop-picker.qml"
 cp "$desktopWidgets" "$serpDir/serpantinum-desktop-widgets.qml"
 

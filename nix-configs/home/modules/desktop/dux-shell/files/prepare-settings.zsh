@@ -49,7 +49,7 @@ if [[ ! -e "$plugins" ]]; then
   printf '%s\n' '{}' > "$temporary/empty"
   plugins="$temporary/empty"
 fi
-if ! jq -e 'type == "object" and has("codexUsage")' "$plugins" >/dev/null; then
-  jq -e '.codexUsage = {enabled: true}' "$plugins" > "$temporary/plugins"
+if ! jq -e 'type == "object" and has("codexUsage") and has("equalizer")' "$plugins" >/dev/null; then
+  jq -e '{codexUsage: {enabled: true}, equalizer: {enabled: true}} + .' "$plugins" > "$temporary/plugins"
   mv -fT -- "$temporary/plugins" "$settings_dir/plugin_settings.json"
 fi
