@@ -10,8 +10,8 @@
 @@ -365 +367 @@
 -            if (!active && loaderRoot.isRedacting) {
 +            if (!active && loaderRoot.isRedacting && saveTimer.running) {
---- a/widgets/faces/github/GithubFace.qml
-+++ b/widgets/faces/github/GithubFace.qml
-@@ -287 +287 @@
+--- a/widgets/faces/github/GithubData.qml
++++ b/widgets/faces/github/GithubData.qml
+@@ -239 +239 @@
 -            fetchGithubHtml(cleanUser, year);
-+            root.fetchGithubHtml(cleanUser, year);
++            dataRoot.fetchGithubHtml(cleanUser, year);

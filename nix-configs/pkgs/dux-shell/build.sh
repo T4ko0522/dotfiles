@@ -7,7 +7,7 @@ cp -rs "$serpantinumPackage/share/serpantinum/quickshell" "$serpDir"
 find "$serpDir" -type d -exec chmod u+w {} +
 
 # Work on copied files so patch never follows a symlink into an upstream store path.
-for file in Main.qml media/MusicPopup.qml media/MusicBottomHeader.qml singletons/system/Caching.qml singletons/audio/Spectrum.qml singletons/theme/ThemeBackend.qml singletons/theme/Wallpaper.qml wallpaper/WallpaperPicker.qml widgets/WidgetLoader.qml widgets/faces/github/GithubFace.qml; do
+for file in Main.qml media/MusicPopup.qml media/MusicBottomHeader.qml singletons/system/Caching.qml singletons/audio/Spectrum.qml singletons/theme/ThemeBackend.qml singletons/theme/Wallpaper.qml wallpaper/WallpaperPicker.qml widgets/WidgetLoader.qml widgets/faces/github/GithubData.qml; do
   cp --remove-destination "$serpDir/$file" "$TMPDIR/$(basename "$file")"
   rm "$serpDir/$file"
   cp "$TMPDIR/$(basename "$file")" "$serpDir/$file"
