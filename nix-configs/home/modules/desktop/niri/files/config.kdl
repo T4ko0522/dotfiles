@@ -170,6 +170,13 @@ layer-rule {
 }
 
 layer-rule {
+    match namespace="^dms:bar$"
+    background-effect {
+        xray false
+    }
+}
+
+layer-rule {
     match namespace="^dock$"
     background-effect {
         xray false

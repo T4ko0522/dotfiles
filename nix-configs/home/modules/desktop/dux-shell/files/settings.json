@@ -1,6 +1,7 @@
 {
   "configVersion": 42,
   "frameEnabled": false,
+  "blurEnabled": true,
   "dockConfigs": [
     {
       "id": "dock",
@@ -19,7 +20,11 @@
           "id": "powerMenuButton",
           "overflowMode": "bar"
         },
-        "music"
+        "music",
+        {
+          "id": "codexUsage",
+          "overflowMode": "bar"
+        }
       ],
       "centerWidgets": [
         {
@@ -30,10 +35,6 @@
         "memUsage"
       ],
       "rightWidgets": [
-        {
-          "id": "codexUsage",
-          "overflowMode": "bar"
-        },
         {
           "id": "runningApps",
           "runningAppsGroupByApp": true,
@@ -49,10 +50,6 @@
           "id": "notificationButton",
           "overflowMode": "bar"
         },
-        {
-          "id": "weather",
-          "overflowMode": "bar"
-        },
         "clock",
         {
           "id": "controlCenterButton",
@@ -61,7 +58,14 @@
       ],
       "spacing": 4,
       "innerPadding": 2,
+      "barLengthPadding": 8,
+      "followInterfaceStyle": false,
+      "transparency": 0.64,
+      "borderEnabled": true,
+      "borderOpacity": 0.22,
       "widgetStyle": "pills",
+      "widgetFollowInterfaceStyle": false,
+      "widgetTransparency": 0.5,
       "hoverPopouts": false,
       "openOnOverview": true
     }
