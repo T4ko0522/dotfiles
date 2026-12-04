@@ -19,6 +19,15 @@ jobs:
       - name: Setup Nix
         uses: ./.github/actions/setup-nix
 
+      - name: Add 4 GiB of swap for the comparison
+        run: |
+          swap_file="$RUNNER_TEMP/publish-diagnostic.swap"
+          sudo install -m 0600 /dev/null "$swap_file"
+          sudo dd if=/dev/zero of="$swap_file" bs=16M count=256 conv=fsync status=none
+          sudo mkswap "$swap_file"
+          sudo swapon "$swap_file"
+          free -m
+
       - name: Evaluate and build both hosts
         env:
           NIX_CONFIG: |
