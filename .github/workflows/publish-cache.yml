@@ -92,9 +92,7 @@ jobs:
       # laptop と desktop の共通 closure を同じ CACHE_DIR で再利用し、二重圧縮を避ける。
       - name: Build, sign & publish
         env:
-          NIX_CONFIG: |
-            keep-going = true
-            cores = 2
+          NIX_CONFIG: keep-going = true
           RUNNER_DIAGNOSTICS_TOKEN: ${{ github.token }}
           HOSTS: ${{ steps.hosts.outputs.list }}
           CACHE_DIR: ${{ runner.temp }}/cf-edgenix-cache
@@ -121,4 +119,4 @@ jobs:
           trap 'kill "$diagnostics_pid" 2>/dev/null || true; rm -rf -- "$CACHE_DIR"' EXIT
           mkdir -p "$CACHE_DIR"
           read -r -a hosts <<< "$HOSTS"
-          bash .github/scripts/build-and-publish-hosts.sh "${hosts[@]}"
+          bash .cf-edgenix/scripts/publish.sh "${hosts[@]}"
