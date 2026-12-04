@@ -25,6 +25,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     environment: production
+    permissions:
+      contents: read
+      statuses: write
 
     steps:
       - name: Checkout dotfiles (flake source)
@@ -90,6 +93,7 @@ jobs:
       - name: Build, sign & publish
         env:
           NIX_CONFIG: keep-going = true
+          RUNNER_DIAGNOSTICS_TOKEN: ${{ github.token }}
           HOSTS: ${{ steps.hosts.outputs.list }}
           CACHE_DIR: ${{ runner.temp }}/cf-edgenix-cache
           CACHE_PRIVATE_KEY: ${{ secrets.CACHE_PRIVATE_KEY }}
@@ -105,7 +109,14 @@ jobs:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
         run: |
-          trap 'rm -rf -- "$CACHE_DIR"' EXIT
+          env -i PATH="$PATH" RUNNER_DIAGNOSTICS_TOKEN="$RUNNER_DIAGNOSTICS_TOKEN" \
+            GITHUB_API_URL="$GITHUB_API_URL" GITHUB_REPOSITORY="$GITHUB_REPOSITORY" \
+            GITHUB_SHA="$GITHUB_SHA" GITHUB_RUN_ID="$GITHUB_RUN_ID" \
+            GITHUB_RUN_ATTEMPT="$GITHUB_RUN_ATTEMPT" RUNNER_TEMP="$RUNNER_TEMP" \
+            bash .github/scripts/log-publish-runner.sh &
+          diagnostics_pid=$!
+          unset RUNNER_DIAGNOSTICS_TOKEN
+          trap 'kill "$diagnostics_pid" 2>/dev/null || true; rm -rf -- "$CACHE_DIR"' EXIT
           mkdir -p "$CACHE_DIR"
           read -r -a hosts <<< "$HOSTS"
           bash .cf-edgenix/scripts/publish.sh "${hosts[@]}"
