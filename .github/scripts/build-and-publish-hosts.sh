@@ -11,6 +11,3 @@ done
 
 printf 'Building evaluated NixOS configurations\n'
 nix build --out-link "$RUNNER_TEMP/publish-system" "${outputs[@]}"
-
-# The publisher can reuse the outputs rooted above while it signs and uploads them.
-exec bash .cf-edgenix/scripts/publish.sh "$@"
