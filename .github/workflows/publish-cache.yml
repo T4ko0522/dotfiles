@@ -121,4 +121,4 @@ jobs:
           trap 'kill "$diagnostics_pid" 2>/dev/null || true; rm -rf -- "$CACHE_DIR"' EXIT
           mkdir -p "$CACHE_DIR"
           read -r -a hosts <<< "$HOSTS"
-          bash .cf-edgenix/scripts/publish.sh "${hosts[@]}"
+          bash .github/scripts/build-and-publish-hosts.sh "${hosts[@]}"
