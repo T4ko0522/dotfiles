@@ -9,9 +9,61 @@ permissions:
   contents: read
   statuses: write
 
+env:
+  DIAGNOSTIC_CACHE_KEY: nix-diagnostic-x86_64-linux-${{ github.sha }}
+
 jobs:
+  seed-cache:
+    name: Seed Actions cache
+    runs-on: ubuntu-26.04
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        id: cache
+        with:
+          path: ${{ runner.temp }}/diagnostic-nix-cache
+          key: ${{ env.DIAGNOSTIC_CACHE_KEY }}
+          lookup-only: true
+
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        if: steps.cache.outputs.cache-hit != 'true'
+
+      - name: Reclaim space from unused SDKs
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: sudo rm -rf -- /usr/local/lib/android/sdk /usr/share/dotnet
+
+      - name: Checkout cache staging tool
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: T4ko0522/cf-edgeNix
+          ref: 5b78627be49ba93a0b91c17fa10b3ea577c34281
+          path: .cf-edgenix
+          persist-credentials: false
+
+      - name: Setup Nix
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: ./.github/actions/setup-nix
+
+      - name: Build and stage selected paths
+        if: steps.cache.outputs.cache-hit != 'true'
+        env:
+          NIX_CONFIG: |
+            cores = 2
+            build-dir = /tmp
+        run: bash .github/scripts/seed-diagnostic-cache.sh "$RUNNER_TEMP/diagnostic-nix-cache"
+
+      - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          path: ${{ runner.temp }}/diagnostic-nix-cache
+          key: ${{ env.DIAGNOSTIC_CACHE_KEY }}
+
   build:
     name: ${{ matrix.host }}
+    needs: seed-cache
     runs-on: ubuntu-26.04
     timeout-minutes: 120
     strategy:
@@ -45,6 +97,13 @@ jobs:
           sudo mkswap "$swap_file"
           sudo swapon "$swap_file"
 
+      - name: Restore diagnostic Nix cache
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ${{ runner.temp }}/diagnostic-nix-cache
+          key: ${{ env.DIAGNOSTIC_CACHE_KEY }}
+          fail-on-cache-miss: true
+
       - name: Record runner and build inputs
         run: |
           cat /etc/os-release
@@ -65,6 +124,11 @@ jobs:
           RUNNER_DIAGNOSTICS_TOKEN: ${{ github.token }}
           RUNNER_DIAGNOSTICS_CONTEXT: diagnostics/publish-cache/${{ matrix.host }}
         run: |
+          cache_dir="$RUNNER_TEMP/diagnostic-nix-cache"
+          cache_public_key=$(cat "$cache_dir/public-key")
+          export NIX_CONFIG="$NIX_CONFIG
+          extra-substituters = file://$cache_dir
+          extra-trusted-public-keys = $cache_public_key"
           printf 'Nix build directory: %s\n' "$(nix config show build-dir)"
           bash .github/scripts/log-publish-runner.sh &
           diagnostics_pid=$!
