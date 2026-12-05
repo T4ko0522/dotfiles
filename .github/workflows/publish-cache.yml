@@ -21,6 +21,18 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
 
+      - name: Reclaim space from unused SDKs
+        run: |
+          before=$(df -Pm / | awk 'NR == 2 { print $4 }')
+          for sdk in /usr/local/lib/android/sdk /usr/share/dotnet; do
+            if [[ -d "$sdk" ]]; then
+              sudo du -sh -- "$sdk"
+              sudo rm -rf -- "$sdk"
+            fi
+          done
+          after=$(df -Pm / | awk 'NR == 2 { print $4 }')
+          printf 'Reclaimed disk space: %s MiB\n' "$((after - before))"
+
       - name: Setup Nix
         uses: ./.github/actions/setup-nix
 
@@ -41,7 +53,7 @@ jobs:
           nix --version
           sha256sum flake.lock
           free -m
-          df -Pm /nix/store "$RUNNER_TEMP"
+          df -Pm /nix/store "$RUNNER_TEMP" /tmp
 
       - name: Evaluate and build host
         env:
@@ -49,11 +61,17 @@ jobs:
           NIX_CONFIG: |
             keep-going = true
             cores = 2
+            build-dir = /tmp
           RUNNER_DIAGNOSTICS_TOKEN: ${{ github.token }}
           RUNNER_DIAGNOSTICS_CONTEXT: diagnostics/publish-cache/${{ matrix.host }}
         run: |
+          printf 'Nix build directory: %s\n' "$(nix config show build-dir)"
           bash .github/scripts/log-publish-runner.sh &
           diagnostics_pid=$!
           unset RUNNER_DIAGNOSTICS_TOKEN
           trap 'kill "$diagnostics_pid" 2>/dev/null || true' EXIT
           bash .github/scripts/build-and-publish-hosts.sh "$HOST"
+
+      - name: Record remaining disk space
+        if: always()
+        run: df -Pm /nix/store "$RUNNER_TEMP" /tmp
