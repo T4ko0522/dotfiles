@@ -59,11 +59,7 @@ in
   codexbar = pkgs.callPackage ./codexbar/package.nix { };
   inir = pkgs.callPackage ./inir/package.nix { inherit inirPackage; };
   librepods = pkgs.callPackage ./librepods/package.nix { };
-  linuxWallpaperengine = linuxWallpaperenginePackage.overrideAttrs {
-    # The control tests persist settings under short deadlines.
-    RUST_TEST_THREADS = "1";
-    dontUseCargoParallelTests = true;
-  };
+  linuxWallpaperengine = linuxWallpaperenginePackage;
   niriWithDiagnostics = pkgs.callPackage ./niri-with-diagnostics/package.nix { };
   pensoDock = pkgs.callPackage ./penso-dock/package.nix { };
   spotifyCli = pkgs.callPackage "${spotify-cli}/package.nix" {
