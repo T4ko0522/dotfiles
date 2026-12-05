@@ -21,49 +21,139 @@ permissions:
   contents: read
 
 jobs:
-  publish:
+  targets:
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
-    timeout-minutes: 120
-    environment: production
-    permissions:
-      contents: read
-      statuses: write
+    outputs:
+      hosts: ${{ steps.hosts.outputs.list }}
 
     steps:
-      - name: Checkout dotfiles (flake source)
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-
-      - name: Checkout cf-edgeNix (publish tooling)
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-        with:
-          repository: T4ko0522/cf-edgeNix
-          ref: main
-          path: .cf-edgenix
-
-      # default は laptop の alias なので publish 対象外。
-      # workflow_dispatch.inputs.host が空なら両方、指定があれば allowlist 内のもののみ。
       - name: Resolve target hosts
         id: hosts
         env:
           REQUESTED: ${{ inputs.host }}
         run: |
-          if [ -z "$REQUESTED" ]; then
-            echo "list=laptop desktop" >> "$GITHUB_OUTPUT"
-          else
-            case "$REQUESTED" in
-              laptop|desktop)
-                echo "list=$REQUESTED" >> "$GITHUB_OUTPUT"
-                ;;
-              *)
-                echo "unknown host: $REQUESTED" >&2
-                exit 1
-                ;;
-            esac
-          fi
+          case "$REQUESTED" in
+            '') echo 'list=["laptop","desktop"]' >> "$GITHUB_OUTPUT" ;;
+            laptop|desktop) printf 'list=["%s"]\n' "$REQUESTED" >> "$GITHUB_OUTPUT" ;;
+            *)
+              printf 'unknown host: %s\n' "$REQUESTED" >&2
+              exit 1
+              ;;
+          esac
+
+  seed-cache:
+    name: Seed Nix build cache
+    needs: targets
+    runs-on: ubuntu-26.04
+    timeout-minutes: 120
+    continue-on-error: true
+    outputs:
+      key: ${{ steps.targets.outputs.key }}
+    env:
+      NIX_CONFIG: |
+        cores = 2
+        build-dir = /tmp
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Setup Nix
+        uses: ./.github/actions/setup-nix
+
+      - name: Resolve selected build targets
+        id: targets
+        env:
+          REQUESTED: ${{ inputs.host }}
+        run: bash .github/scripts/seed-nix-build-cache.sh resolve
+
+      - name: Restore Nix build cache
+        id: cache
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ${{ runner.temp }}/nix-build-cache
+          key: ${{ steps.targets.outputs.key }}
+          restore-keys: nix-build-x86_64-linux-v1-
+
+      - name: Reclaim space from unused SDKs
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: sudo rm -rf -- /usr/local/lib/android/sdk /usr/share/dotnet
+
+      - name: Checkout cache staging tool
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: T4ko0522/cf-edgeNix
+          ref: 5b78627be49ba93a0b91c17fa10b3ea577c34281
+          path: .cf-edgenix
+          persist-credentials: false
+
+      - name: Build and stage selected outputs
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: bash .github/scripts/seed-nix-build-cache.sh stage
+
+      - name: Save Nix build cache
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ${{ runner.temp }}/nix-build-cache
+          key: ${{ steps.targets.outputs.key }}
+
+  publish:
+    name: Publish ${{ matrix.host }}
+    needs: [targets, seed-cache]
+    if: ${{ !cancelled() && needs.targets.result == 'success' }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 120
+    environment: production
+    permissions:
+      contents: read
+      statuses: write
+    strategy:
+      fail-fast: false
+      # 次のホストは直前に公開された共通のストアパスを再利用できる。
+      max-parallel: 1
+      matrix:
+        host: ${{ fromJSON(needs.targets.outputs.hosts) }}
+
+    steps:
+      - name: Checkout dotfiles (flake source)
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Checkout cf-edgeNix (publish tooling)
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: T4ko0522/cf-edgeNix
+          ref: 5b78627be49ba93a0b91c17fa10b3ea577c34281
+          path: .cf-edgenix
+          persist-credentials: false
+
+      - name: Reclaim space from unused SDKs
+        run: sudo rm -rf -- /usr/local/lib/android/sdk /usr/share/dotnet
 
       # 自前 cache を優先し、前回 publish 済みの store path を再利用する。
       - name: Setup Nix
         uses: ./.github/actions/setup-nix
+
+      - name: Restore Nix build cache
+        id: build-cache
+        if: needs.seed-cache.outputs.key != ''
+        continue-on-error: true
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ${{ runner.temp }}/nix-build-cache
+          key: ${{ needs.seed-cache.outputs.key }}
+
+      - name: Add swap for Nix evaluation
+        run: |
+          swap_file="$RUNNER_TEMP/publish.swap"
+          sudo install -m 0600 /dev/null "$swap_file"
+          sudo dd if=/dev/zero of="$swap_file" bs=16M count=256 conv=fsync status=none
+          sudo mkswap "$swap_file"
+          sudo swapon "$swap_file"
 
       - name: Show disk usage
         run: |
@@ -88,13 +178,40 @@ jobs:
         working-directory: .cf-edgenix
         run: bun install --frozen-lockfile
 
-      # 全 host を 1 回の build / copy / upstream prune で publishする。
-      # laptop と desktop の共通 closure を同じ CACHE_DIR で再利用し、二重圧縮を避ける。
-      - name: Build, sign & publish
+      - name: Evaluate and build host
         env:
-          NIX_CONFIG: keep-going = true
+          NIX_CONFIG: |
+            keep-going = true
+            cores = 2
+            build-dir = /tmp
           RUNNER_DIAGNOSTICS_TOKEN: ${{ github.token }}
-          HOSTS: ${{ steps.hosts.outputs.list }}
+          RUNNER_DIAGNOSTICS_CONTEXT: diagnostics/publish-cache/${{ matrix.host }}
+          BUILD_CACHE_HIT: ${{ steps.build-cache.outputs.cache-hit }}
+          HOST: ${{ matrix.host }}
+        run: |
+          cache_dir="$RUNNER_TEMP/nix-build-cache"
+          if [[ "$BUILD_CACHE_HIT" == 'true' && -f "$cache_dir/public-key" ]]; then
+            cache_public_key=$(< "$cache_dir/public-key")
+            export NIX_CONFIG="$NIX_CONFIG
+            extra-substituters = file://$cache_dir
+            extra-trusted-public-keys = $cache_public_key"
+          fi
+          env -i PATH="$PATH" RUNNER_DIAGNOSTICS_TOKEN="$RUNNER_DIAGNOSTICS_TOKEN" \
+            RUNNER_DIAGNOSTICS_CONTEXT="$RUNNER_DIAGNOSTICS_CONTEXT" \
+            GITHUB_API_URL="$GITHUB_API_URL" GITHUB_REPOSITORY="$GITHUB_REPOSITORY" \
+            GITHUB_SHA="$GITHUB_SHA" GITHUB_RUN_ID="$GITHUB_RUN_ID" \
+            GITHUB_RUN_ATTEMPT="$GITHUB_RUN_ATTEMPT" RUNNER_TEMP="$RUNNER_TEMP" \
+            bash .github/scripts/log-publish-runner.sh &
+          diagnostics_pid=$!
+          unset RUNNER_DIAGNOSTICS_TOKEN
+          trap 'kill "$diagnostics_pid" 2>/dev/null || true' EXIT
+          derivation=$(nix eval --raw ".#nixosConfigurations.$HOST.config.system.build.toplevel.drvPath")
+          nix build --out-link "$RUNNER_TEMP/publish-system" "$derivation^out"
+
+      # The publisher classifies public substituters for clients. The Actions cache is runner-local.
+      - name: Sign and publish host
+        env:
+          HOST: ${{ matrix.host }}
           CACHE_DIR: ${{ runner.temp }}/cf-edgenix-cache
           CACHE_PRIVATE_KEY: ${{ secrets.CACHE_PRIVATE_KEY }}
           API_BASE_URL: ${{ vars.API_BASE_URL }}
@@ -109,14 +226,6 @@ jobs:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
         run: |
-          env -i PATH="$PATH" RUNNER_DIAGNOSTICS_TOKEN="$RUNNER_DIAGNOSTICS_TOKEN" \
-            GITHUB_API_URL="$GITHUB_API_URL" GITHUB_REPOSITORY="$GITHUB_REPOSITORY" \
-            GITHUB_SHA="$GITHUB_SHA" GITHUB_RUN_ID="$GITHUB_RUN_ID" \
-            GITHUB_RUN_ATTEMPT="$GITHUB_RUN_ATTEMPT" RUNNER_TEMP="$RUNNER_TEMP" \
-            bash .github/scripts/log-publish-runner.sh &
-          diagnostics_pid=$!
-          unset RUNNER_DIAGNOSTICS_TOKEN
-          trap 'kill "$diagnostics_pid" 2>/dev/null || true; rm -rf -- "$CACHE_DIR"' EXIT
+          trap 'rm -rf -- "$CACHE_DIR"' EXIT
           mkdir -p "$CACHE_DIR"
-          read -r -a hosts <<< "$HOSTS"
-          bash .cf-edgenix/scripts/publish.sh "${hosts[@]}"
+          bash .cf-edgenix/scripts/publish.sh "$HOST"
