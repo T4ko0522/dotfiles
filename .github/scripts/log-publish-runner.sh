@@ -5,8 +5,14 @@ set -euo pipefail
 status_url="$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA"
 status_context="${RUNNER_DIAGNOSTICS_CONTEXT:-diagnostics/publish-cache}"
 run_url="https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT"
+phase_file="$RUNNER_TEMP/publish-diagnostic-phase"
 
 while true; do
+  phase=setup
+  if [[ -s $phase_file ]]; then
+    read -r phase < "$phase_file" || phase=setup
+  fi
+
   read -r memory swap < <(awk '
     /^MemAvailable:/ { memory = int($2 / 1024) }
     /^SwapFree:/ { swap = int($2 / 1024) }
@@ -24,7 +30,7 @@ while true; do
 
   broker_response=$(curl --silent --output /dev/null --write-out '%{http_code}' \
     --connect-timeout 3 --max-time 5 https://broker.actions.githubusercontent.com/ || true)
-  sample="free MiB: RAM=$memory swap=$swap store=$store_free temp=$temp_free; OOM=$oom_kills load=$load broker=$broker_response RSS=$largest_process"
+  sample="$phase free MiB: RAM=$memory swap=$swap store=$store_free temp=$temp_free; OOM=$oom_kills load=$load broker=$broker_response RSS=$largest_process"
   printf '[publish runner] %s\n' "$sample"
 
   body=$(jq -n --arg context "$status_context" --arg description "${sample:0:140}" --arg url "$run_url" \
@@ -36,7 +42,7 @@ while true; do
   fi
 
   interval=30
-  if (( memory < 2048 || swap < 512 )); then
+  if (( memory < 2048 || swap < 512 || store_free < 2048 )); then
     interval=10
   fi
   sleep "$interval"

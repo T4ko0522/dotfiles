@@ -1,4 +1,4 @@
-name: compare-publish-runner-images
+name: diagnose-publish-hosts
 
 on:
   push:
@@ -11,13 +11,13 @@ permissions:
 
 jobs:
   build:
-    name: ${{ matrix.image }}
-    runs-on: ${{ matrix.image }}
+    name: ${{ matrix.host }}
+    runs-on: ubuntu-26.04
     timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
-        image: [ubuntu-24.04, ubuntu-26.04]
+        host: [laptop, desktop]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
 
@@ -43,16 +43,17 @@ jobs:
           free -m
           df -Pm /nix/store "$RUNNER_TEMP"
 
-      - name: Evaluate and build both hosts
+      - name: Evaluate and build host
         env:
+          HOST: ${{ matrix.host }}
           NIX_CONFIG: |
             keep-going = true
             cores = 2
           RUNNER_DIAGNOSTICS_TOKEN: ${{ github.token }}
-          RUNNER_DIAGNOSTICS_CONTEXT: diagnostics/publish-cache/${{ matrix.image }}
+          RUNNER_DIAGNOSTICS_CONTEXT: diagnostics/publish-cache/${{ matrix.host }}
         run: |
           bash .github/scripts/log-publish-runner.sh &
           diagnostics_pid=$!
           unset RUNNER_DIAGNOSTICS_TOKEN
           trap 'kill "$diagnostics_pid" 2>/dev/null || true' EXIT
-          bash .github/scripts/build-and-publish-hosts.sh laptop desktop
+          bash .github/scripts/build-and-publish-hosts.sh "$HOST"
