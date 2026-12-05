@@ -3,7 +3,7 @@ set -euo pipefail
 
 # Commit statuses persist even if the runner cannot upload its job logs.
 status_url="$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA"
-status_context="diagnostics/publish-cache"
+status_context="${RUNNER_DIAGNOSTICS_CONTEXT:-diagnostics/publish-cache}"
 run_url="https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT"
 
 while true; do
