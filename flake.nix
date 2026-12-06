@@ -73,11 +73,11 @@
 
     arto.url = "github:arto-app/Arto";
 
-    inir.url = "github:snowarch/inir";
+    inir.url = "github:snowarch/inir/496f1a22343da9b2b9927a65b1b850eb8eacb74d";
 
     linux-wallpaperengine.url = "git+https://github.com/T4ko0522/linux-wallpaperengine.git?ref=main&submodules=1";
 
-    serpantinum.url = "github:ilyamiro/serpantinum";
+    serpantinum.url = "github:ilyamiro/serpantinum/cdcef2ff28e587abc2a79efdc56fd386471b4068";
 
     dux-shell.url = "github:duxlabs-dev/dux-shell/stable";
 

@@ -1,21 +1,34 @@
 --- a/modules/shared/background/Background.qml
 +++ b/modules/shared/background/Background.qml
-@@ -28,0 +29 @@
+@@ -27,2 +27,3 @@
+     property string family: ""
 +    readonly property bool companionMode: Quickshell.env("INIR_COMPANION") === "1"
-@@ -625 +626 @@
+     property var organicEdgeHosts: ({})
+@@ -595,3 +596,3 @@
+         readonly property var effectsOptions: bgRoot.deskOptions.effects ?? backgroundOptions.effects ?? {}
 -        readonly property bool webWallpaperActive: WebWallpaper.active
 +        readonly property bool webWallpaperActive: !backgroundScope.companionMode && WebWallpaper.active
-@@ -815,0 +817 @@
+         readonly property var workSafetyOptions: Config.options?.workSafety ?? {}
+@@ -785,2 +786,3 @@
+         readonly property string wallpaperPathRaw: {
 +            if (backgroundScope.companionMode) return ""
-@@ -831,0 +834 @@
+             const configuredPath = (_multiMonEnabled && wallpaperData.path)
+@@ -802,2 +804,3 @@
+         property bool wallpaperSafetyTriggered: {
 +            if (backgroundScope.companionMode) return false
-@@ -930 +933 @@
--        readonly property bool backdropActive: (bgRoot.backgroundOptions.backdrop?.enable ?? false) && (bgRoot.backgroundOptions.backdrop?.hideWallpaper ?? false)
-+        readonly property bool backdropActive: !backgroundScope.companionMode && (bgRoot.backgroundOptions.backdrop?.enable ?? false) && (bgRoot.backgroundOptions.backdrop?.hideWallpaper ?? false)
-@@ -1146 +1149 @@
+             const enabled = bgRoot.workSafetyEnableOptions.wallpaper ?? false;
+@@ -901,3 +904,3 @@
+         // Backdrop mode
+-        readonly property bool backdropActive: (bgRoot.deskOptions.backdrop?.enable ?? false) && (bgRoot.deskOptions.backdrop?.hideWallpaper ?? false)
++        readonly property bool backdropActive: !backgroundScope.companionMode && (bgRoot.deskOptions.backdrop?.enable ?? false) && (bgRoot.deskOptions.backdrop?.hideWallpaper ?? false)
+
+@@ -1112,3 +1115,3 @@
+
 -        readonly property bool focusBlurOn: (bgRoot.effectsOptions?.enableBlur ?? true) && (bgRoot.effectsOptions?.blurRadius ?? 0) > 0
 +        readonly property bool focusBlurOn: !backgroundScope.companionMode && (bgRoot.effectsOptions?.enableBlur ?? true) && (bgRoot.effectsOptions?.blurRadius ?? 0) > 0
-@@ -1164 +1167,25 @@
+         property real blurProgress: {
+@@ -1130,3 +1133,27 @@
+         WlrLayershell.layer: WlrLayer.Bottom
 -        WlrLayershell.namespace: "quickshell:background"
 +        WlrLayershell.namespace: backgroundScope.companionMode ? "inir:desktop-widgets" : "quickshell:background"
 +
@@ -42,8 +55,13 @@
 +            onObjectAdded: (index, region) => widgets = widgets.concat(region)
 +            onObjectRemoved: (index, region) => widgets = widgets.filter(widget => widget !== region)
 +        }
-@@ -1886 +1913 @@
+         // On Rin, render the desktop wallpaper (static, shader transitions, GIF, or live video) in a
+@@ -2096,3 +2123,3 @@
+                 anchors.fill: parent
 -                visible: !bgRoot.backdropActive
 +                visible: !backgroundScope.companionMode && !bgRoot.backdropActive
-@@ -1910,0 +1938 @@
+                 z: 10
+@@ -2121,2 +2148,3 @@
+                 anchors.fill: parent
 +                opacity: backgroundScope.companionMode ? 0 : 1
+                 z: 11

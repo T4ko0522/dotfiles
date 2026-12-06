@@ -605,6 +605,7 @@
       "original": {
         "owner": "snowarch",
         "repo": "inir",
+        "rev": "496f1a22343da9b2b9927a65b1b850eb8eacb74d",
         "type": "github"
       }
     },
@@ -1339,16 +1340,17 @@
         "ski": "ski"
       },
       "locked": {
-        "lastModified": 1796511451,
-        "narHash": "sha256-8qBQHObRRC2PGOrqjq+3O9Nm4CouOEyRyNIa+apAK2s=",
+        "lastModified": 1796513886,
+        "narHash": "sha256-QTyAYEiq0Zg0YwW5RWfAvxkEbbzDPACWmsegNs4cb4Q=",
         "owner": "ilyamiro",
         "repo": "serpantinum",
-        "rev": "fcd54f78ebe3ed645e9596bf49495b8446791b36",
+        "rev": "cdcef2ff28e587abc2a79efdc56fd386471b4068",
         "type": "github"
       },
       "original": {
         "owner": "ilyamiro",
         "repo": "serpantinum",
+        "rev": "cdcef2ff28e587abc2a79efdc56fd386471b4068",
         "type": "github"
       }
     },
