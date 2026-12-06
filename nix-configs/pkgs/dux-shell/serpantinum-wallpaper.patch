@@ -122,10 +122,24 @@
 -    readonly property bool isSearchAlive: searchProcess.running && (window.searchStatus === "searching" || window.searchStatus === "waiting")
 -    readonly property bool isSearchRunning: searchProcess.running && window.searchStatus === "searching"
 -
-@@ -65,2 +142,0 @@
+@@ -64,13 +141,0 @@
+-    property bool _destroyed: false
+-
+-    readonly property var localModeMap: ({
+-        "All": true,
+-        "Red": true,
+-        "Orange": true,
+-        "Yellow": true,
+-        "Green": true,
+-        "Blue": true,
+-        "Purple": true,
+-        "Pink": true,
+-        "Monochrome": true
+-    })
+@@ -78,2 +142,0 @@
 -    property bool isAnchorScrolling: false
 -    property bool _silentFilterChange: false
-@@ -71,120 +147 @@
+@@ -84,120 +147 @@
 -    readonly property string srcDir: Wallpaper.wallpaperDir
 -    property string pickerStyle: Wallpaper.pickerStyle
 -    readonly property string configuredStyle: Wallpaper.pickerStyle
@@ -247,28 +261,30 @@
 -        }
 -    }
 +    readonly property string srcDir: window.workshopPath
-@@ -195 +151,0 @@
+@@ -208 +151,0 @@
 -        window.triggerIndexer();
-@@ -212,6 +167,0 @@
+@@ -225,7 +168 @@
 -    Timer {
 -        id: anchorScrollTimer
 -        interval: 450
 -        onTriggered: window.isAnchorScrolling = false
 -    }
 -
-@@ -229 +178,0 @@
+-    readonly property real dynamicCacheBuffer: window.itemWidth * 1.25
++    readonly property real dynamicCacheBuffer: window.itemWidth * 3
+@@ -242 +178,0 @@
 -    readonly property bool christmasRunning: Festive.decorations && window.visible && !window.isExiting
-@@ -232,0 +182 @@
+@@ -245,0 +182 @@
 +        window.savePickerPosition();
-@@ -246,2 +195,0 @@
+@@ -259,2 +195,0 @@
 -            NumberAnimation { target: styleLoader; property: "opacity"; to: 0.0; duration: 250; easing.type: Easing.InQuad }
 -            NumberAnimation { target: styleLoader; property: "scale"; to: 0.96; duration: 250; easing.type: Easing.InCubic }
-@@ -268,3 +216 @@
+@@ -281,3 +216 @@
 -    property bool isScrollingBlocked: window.currentFilter === "Search" && window.hasSearched && window.isSearchRunning && window.visibleItemCount === 0 && !window.isSearchPaused
--    onIsScrollingBlockedChanged: Qt.callLater(view.syncSettledIndex)
+-    onIsScrollingBlockedChanged: Qt.callLater(function() { if (!window._destroyed) view.syncSettledIndex(); })
 -    property bool jumpToLastOnFilterChange: false
 +    property bool isScrollingBlocked: window.currentFilter === "Search" && window.hasSearched && window.isSearchActive && !window.isSearchPaused
-@@ -276,0 +223,12 @@
+@@ -289,0 +223,12 @@
 +    readonly property var groupFilters: [
 +        { name: "red", hex: "#FF4500", label: window.japanese ? "赤" : "Red" },
 +        { name: "orange", hex: "#FFA500", label: window.japanese ? "橙" : "Orange" },
@@ -281,29 +297,35 @@
 +        { name: "neutral", hex: "#A9A9A9", label: window.japanese ? "無彩色" : "Neutral" }
 +    ].filter(group => window.catalogue.groups.includes(group.name))
 +
-@@ -280,11 +238,2 @@
--        { name: "History", hex: "", label: I18n.t("wallpaper.filters.history") },
--        { name: "Video", hex: "", label: I18n.t("wallpaper.filters.vid") },
--        { name: "Red", hex: "#FF4500", label: "" },
--        { name: "Orange", hex: "#FFA500", label: "" },
--        { name: "Yellow", hex: "#FFD700", label: "" },
--        { name: "Green", hex: "#32CD32", label: "" },
--        { name: "Blue", hex: "#1E90FF", label: "" },
--        { name: "Purple", hex: "#8A2BE2", label: "" },
--        { name: "Pink", hex: "#FF69B4", label: "" },
--        { name: "Monochrome", hex: "#A9A9A9", label: "" }
+@@ -291,13 +236,4 @@
+-        { name: "All", hex: "", label: I18n.t("wallpaper.filters.all"), icon: "󰕰", iconSize: 15 },
+-        { name: "Favorites", hex: "", label: "", icon: "󰓎", iconSize: 16 },
+-        { name: "History", hex: "", label: I18n.t("wallpaper.filters.history"), icon: "󰦛", iconSize: 16 },
+-        { name: "Video", hex: "", label: I18n.t("wallpaper.filters.vid"), icon: "󰐊", iconSize: 14 },
+-        { name: "Red", hex: "#FF4500", label: "", icon: "", iconSize: 0 },
+-        { name: "Orange", hex: "#FFA500", label: "", icon: "", iconSize: 0 },
+-        { name: "Yellow", hex: "#FFD700", label: "", icon: "", iconSize: 0 },
+-        { name: "Green", hex: "#32CD32", label: "", icon: "", iconSize: 0 },
+-        { name: "Blue", hex: "#1E90FF", label: "", icon: "", iconSize: 0 },
+-        { name: "Purple", hex: "#8A2BE2", label: "", icon: "", iconSize: 0 },
+-        { name: "Pink", hex: "#FF69B4", label: "", icon: "", iconSize: 0 },
+-        { name: "Monochrome", hex: "#A9A9A9", label: "", icon: "", iconSize: 0 }
 -    ]
++        { name: "All", hex: "", label: I18n.t("wallpaper.filters.all") },
++        { name: "Favorites", hex: "", label: "" },
 +        { name: "History", hex: "", label: I18n.t("wallpaper.filters.history") }
 +    ].concat(groupFilters)
-@@ -294 +243 @@
+@@ -307,2 +243 @@
 -        path: Caching.getCacheDir("wallpaper") + "/history.txt"
+-        printErrors: false
 +        path: Caching.getCacheDir("wallpaper-workshop") + "/history.txt"
-@@ -312 +261 @@
+@@ -326,2 +261 @@
 -        path: Caching.getCacheDir("wallpaper") + "/favorites.txt"
+-        printErrors: false
 +        path: Caching.getCacheDir("wallpaper-workshop") + "/favorites.txt"
-@@ -358,0 +308 @@
+@@ -373,0 +308 @@
 +        if (fileName === window.randomEntry) return;
-@@ -372,121 +321,0 @@
+@@ -387,121 +321,0 @@
 -    Timer {
 -        id: downloadErrorTimer
 -        interval: 3500
@@ -367,7 +389,7 @@
 -                    }
 -                    window.searchStatus = nextState;
 -                    if (nextState === "waiting") {
--                        Qt.callLater(window.maybeRequestMoreSearch);
+-                        Qt.callLater(function() { if (!window._destroyed) window.maybeRequestMoreSearch(); });
 -                    }
 -                } else if (msg.type === "item" && msg.item) {
 -                    window.queueSearchItem(msg.item);
@@ -425,16 +447,16 @@
 -        }
 -    }
 -
-@@ -524 +353 @@
+@@ -539 +353 @@
 -            "cat '" + Caching.getCacheDir("wallpaper") + "/current_" + (masterWindow.screen ? masterWindow.screen.name : "") + "_name' 2>/dev/null || cat '" + Caching.getCacheDir("wallpaper") + "/current_default_name' 2>/dev/null || echo ''"
 +            "cat '" + Caching.getCacheDir("wallpaper-workshop") + "/current_" + (window.Screen.name) + "_name' 2>/dev/null || cat '" + Caching.getCacheDir("wallpaper-workshop") + "/current_default_name' 2>/dev/null || echo ''"
-@@ -530 +359 @@
+@@ -545 +359 @@
 -                    let scName = masterWindow.screen ? masterWindow.screen.name : "";
 +                    let scName = window.Screen.name;
-@@ -539 +368 @@
+@@ -554 +368 @@
 -                if (targetChanged || !window.initialFocusSet) {
 +                if ((targetChanged && !window.restoredPickerPosition) || !window.initialFocusSet) {
-@@ -608,14 +436,0 @@
+@@ -623,14 +436,0 @@
 -    function setWallpaperOnMonitors(targetFile, transition) {
 -        let outputs = window.getMonitorOutputs();
 -        if (outputs === "none") return;
@@ -449,7 +471,7 @@
 -        }
 -    }
 -
-@@ -669,4 +484,6 @@
+@@ -684,4 +484,6 @@
 -        if (!safeFileName || window.isApplying) return;
 -
 -        let outputs = window.getMonitorOutputs();
@@ -460,9 +482,9 @@
 +        const outputs = random ? "all" : (window.pickerOutput || window.getMonitorOutputs());
 +        const command = random ? "random" : (window.pickerOutput ? "apply-output" : "apply");
 +        if (!id || !outputs || outputs === "none") return;
-@@ -673,0 +491 @@
+@@ -688,0 +491 @@
 +        applyMessageTimer.stop();
-@@ -675,13 +493,5 @@
+@@ -690,13 +493,5 @@
 -        applyUnlockTimer.restart();
 -
 -        window.targetWallName = safeFileName;
@@ -481,7 +503,7 @@
 +        workshopApply.command = [window.workshopCommand, command, id, outputs];
 +        workshopApply.running = true;
 +    }
-@@ -689,11 +499,18 @@
+@@ -704,11 +499,18 @@
 -        if (window.currentFilter === "Search" && window.hasSearched) {
 -            let alreadyExists = window.isDownloaded(safeFileName);
 -            let existingFile = window.srcDir + "/" + window.getOriginalFileName(safeFileName);
@@ -511,9 +533,9 @@
 +                    window.historyList = [applied].concat(window.historyList.filter(name => name !== applied)).slice(0, 100);
 +                    wallpaperHistoryReader.setText(window.historyList.join("\n") + "\n");
 +                    if (window.currentFilter === "History") window.applyFilters(true);
-@@ -700,0 +518 @@
+@@ -715,0 +518 @@
 +                window.applyMessage = window.japanese ? "適用しました" : "Wallpaper applied";
-@@ -702,22 +520 @@
+@@ -717,22 +520 @@
 -                let meta = window.searchMetaLookup[safeFileName] || {};
 -                window.downloadToken++;
 -                let token = window.downloadToken;
@@ -537,12 +559,12 @@
 -                ];
 -                wallpaperDownloader.running = true;
 +                window.applyMessage = window.japanese ? "壁紙を適用できませんでした" : "Could not apply wallpaper";
-@@ -725 +522 @@
+@@ -740 +522 @@
 -            return;
 +            applyMessageTimer.restart();
-@@ -726,0 +524 @@
+@@ -741,0 +524 @@
 +    }
-@@ -728,29 +526,4 @@
+@@ -743,29 +526,4 @@
 -        let lookup = window.thumbLookup[safeFileName] || window.thumbLookup[window.getCleanBaseName(safeFileName)] || {};
 -        let finalPath = lookup.filePath || (window.srcDir + "/" + realFileName);
 -        let posterPath = lookup.posterPath || "";
@@ -576,10 +598,14 @@
 +        id: applyMessageTimer
 +        interval: 2600
 +        onTriggered: window.applyMessage = ""
-@@ -766 +539 @@
+@@ -781 +539 @@
 -        readonly property string filePath: Caching.getCacheDir("wallpaper") + "/search_state.json"
 +        readonly property string filePath: Caching.getCacheDir("wallpaper-workshop") + "/search_state.json"
-@@ -784,24 +556,0 @@
+@@ -797,26 +554,0 @@
+-        preload: false
+-        printErrors: false
+-    }
+-
 -    readonly property int maxSearchWallpapers: 200
 -
 -    function sendSearchCommand(cmd) {
@@ -602,19 +628,17 @@
 -            window.searchStatus = "searching";
 -            window.sendSearchCommand("more " + batchCount);
 -        }
--    }
--
-@@ -809,2 +557,0 @@
+@@ -826,2 +557,0 @@
 -        if (!searchProcess.running) return;
 -        window.sendSearchCommand(isSearchPaused ? "pause" : "run");
-@@ -814 +561 @@
+@@ -831 +561 @@
 -            Caching.getRunDir("wallpaper")
 +            Caching.getRunDir("wallpaper-workshop")
-@@ -816,3 +562,0 @@
+@@ -833,3 +562,0 @@
 -        if (!isSearchPaused) {
--            Qt.callLater(window.maybeRequestMoreSearch);
+-            Qt.callLater(function() { if (!window._destroyed) window.maybeRequestMoreSearch(); });
 -        }
-@@ -822,26 +565,0 @@
+@@ -839,26 +565,0 @@
 -        if (!window.targetWallName) {
 -            window.applyFilters(true);
 -            return;
@@ -641,13 +665,13 @@
 -                }
 -            }
 -        }
-@@ -854 +572 @@
+@@ -871 +572 @@
 -            let scName = masterWindow.screen ? masterWindow.screen.name : "";
 +            let scName = window.Screen.name;
-@@ -873 +591 @@
+@@ -890 +591 @@
 -            window.isSearchPaused = false;
 +            window.isSearchPaused = true;
-@@ -890,22 +607,0 @@
+@@ -907,25 +607,0 @@
 -            if (window.hasSearched) {
 -                window.isSearchPaused = true;
 -                searchState.query = searchInput.text;
@@ -670,29 +694,32 @@
 -                    Caching.getRunDir("wallpaper")
 -                ]);
 -            }
-@@ -913 +608,0 @@
+-            Qt.callLater(function() {
+-                if (!window._destroyed && !window.visible) gc();
+-            });
+@@ -933 +608,0 @@
 -            window.pickerStyle = window.configuredStyle;
-@@ -917 +611,0 @@
+@@ -937 +611,0 @@
 -            if (window.hasSearched) window.isSearchPaused = false;
-@@ -923 +617 @@
+@@ -943 +617 @@
 -                window.snapToIndex(view.currentIndex);
 +                view.positionViewAtIndex(view.currentIndex, ListView.Center);
-@@ -929 +623,2 @@
+@@ -949 +623,2 @@
 -    property bool isLoading: srcModel.status === FolderListModel.Loading
 +    property bool isLoading: srcModel.status === FolderListModel.Loading ||
 +                             (window.currentFilter === "Search" && searchFolderModel.status === FolderListModel.Loading)
-@@ -931,2 +626 @@
+@@ -951,2 +626 @@
 -    property bool showSpinner: window.isDownloadingWallpaper ||
 -                               (window.currentFilter === "Search" && window.isSearchRunning && !window.isSearchPaused) ||
 +    property bool showSpinner: (window.currentFilter === "Search" && window.hasSearched && !window.isSearchPaused) ||
-@@ -936,2 +630,4 @@
+@@ -956,2 +630,4 @@
 -        if (window.isDownloadingWallpaper) return I18n.t("wallpaper.notifications.downloading");
 -        if (window.downloadErrorMessage !== "") return window.downloadErrorMessage;
 +        if (window.catalogueError !== "") return window.catalogueError;
 +        if (!window.workshopPath)
 +            return window.japanese ? "Workshop の壁紙を読み込み中…" : "Loading Workshop wallpapers…";
 +        if (window.applyMessage !== "") return window.applyMessage;
-@@ -940,8 +636,3 @@
+@@ -960,8 +636,3 @@
 -            if (window.isSearchRunning) {
 -                if (window.visibleItemCount === 0) return I18n.t("wallpaper.notifications.searching_ddg");
 -                return I18n.t("wallpaper.notifications.generating_thumbnails");
@@ -704,16 +731,16 @@
 +            if (window.isSearchPaused) return I18n.t("wallpaper.notifications.search_paused");
 +            if (window.visibleItemCount === 0) return I18n.t("wallpaper.notifications.searching_ddg");
 +            return I18n.t("wallpaper.notifications.generating_thumbnails");
-@@ -954 +645 @@
+@@ -974 +645 @@
 -        return window.currentFilter;
 +        return window.groupFilters.find(group => group.name === window.currentFilter)?.label || "";
-@@ -957 +648,2 @@
+@@ -977 +648,2 @@
 -    property bool showNotification: !window.isStartup && currentNotification !== ""
 +    property bool showNotification: currentNotification !== "" && (
 +        !window.isStartup || window.catalogueError !== "" || !window.workshopPath)
-@@ -994 +685,0 @@
+@@ -1014 +685,0 @@
 -        view.setSettledIndex(-1, true);
-@@ -997,7 +687,0 @@
+@@ -1017,7 +687,0 @@
 -        searchBatchTimer.stop();
 -        window._pendingSearchItems = [];
 -        window.searchSeenKeys = ({});
@@ -721,9 +748,9 @@
 -        window.searchMetaVersion++;
 -        window.downloadErrorMessage = "";
 -        downloadErrorTimer.stop();
-@@ -1013 +696,0 @@
+@@ -1033 +696,0 @@
 -        window.searchStatus = "searching";
-@@ -1025,28 +708,11 @@
+@@ -1045,28 +708,11 @@
 -        let provider = Config.getSetting("wallpaperSearchProvider", "ddg") === "wallhaven" ? "wallhaven" : "ddg";
 -        let dpr = (typeof Screen !== "undefined" && Screen.devicePixelRatio > 0) ? Screen.devicePixelRatio : 1;
 -        let screenW = Math.max(1, Math.round(((typeof Screen !== "undefined" && Screen.width > 0) ? Screen.width : 1920) * dpr));
@@ -763,13 +790,18 @@
 +            Caching.logDir,
 +            Caching.serpantinumDir + "/scripts/wallpaper/ddg_search.sh"
 +        ]);
-@@ -1057 +723 @@
+@@ -1077 +723 @@
 -    readonly property string searchDir: "file://" + Caching.getCacheDir("wallpaper") + "/search_thumbs"
 +    readonly property string searchDir: "file://" + Caching.getCacheDir("wallpaper-workshop") + "/search_thumbs"
-@@ -1170 +836 @@
+@@ -1085,4 +730,0 @@
+-    readonly property real classicImageWidth: (window.itemWidth * 1.5) + ((window.itemHeight + window.s(30)) * Math.abs(window.skewFactor)) + window.s(50)
+-    readonly property real classicImageHeight: window.itemHeight + window.s(30)
+-    readonly property int classicDecodeWidth: Math.round((window.itemWidth * 1.5) + ((window.itemHeight + window.s(30)) * 0.35) + window.s(50))
+-    readonly property int classicDecodeHeight: Math.round(window.itemHeight + window.s(30))
+@@ -1194 +836 @@
 -        if (srcModel.status !== FolderListModel.Ready || srcModel.count === 0) return;
 +        if (!window.srcDir || srcModel.status !== FolderListModel.Ready) return;
-@@ -1172,36 +838,21 @@
+@@ -1196,36 +838,21 @@
 -        if ((localProxyModel.count > 0 || videoProxyModel.count > 0) &&
 -            srcModel.count === (localProxyModel.count + videoProxyModel.count)) {
 -            return;
@@ -827,7 +859,7 @@
 +                posterUrl: "",
 +                hex: "#808080",
 +                bucket: project.group
-@@ -1210,13 +861,5 @@
+@@ -1234,13 +861,5 @@
 -            newSrcLookup[sFn] = sFn;
 -            newSrcLookup[clean] = sFn;
 -            newSrcLookup[base] = sFn;
@@ -846,7 +878,7 @@
 +            thumbnails[fileName] = item;
 +            thumbnails[baseName] = item;
 +            items.push(item);
-@@ -1225,5 +868,3 @@
+@@ -1249,5 +868,3 @@
 -        window.srcNameLookup = newSrcLookup;
 -        window.thumbLookup = newThumbLookup;
 -        window.colorMap = newColorMap;
@@ -855,7 +887,7 @@
 +        items.sort((left, right) => groupOrder.indexOf(left.bucket) - groupOrder.indexOf(right.bucket)
 +            || left.fileName.localeCompare(right.fileName));
 +        if (window.itemsEqualToModel(localProxyModel, items)) return;
-@@ -1231,15 +872,6 @@
+@@ -1255,15 +872,6 @@
 -        if (localProxyModel.count === 0 && videoProxyModel.count === 0) {
 -            const order = { "Red": 1, "Orange": 2, "Yellow": 3, "Green": 4, "Blue": 5, "Purple": 6, "Pink": 7, "Monochrome": 8 };
 -            localItems.sort((a, b) => {
@@ -877,13 +909,13 @@
 +        localProxyModel.clear();
 +        if (items.length > 0) localProxyModel.append(items);
 +        window.selectCurrentWallpaperTabAndFocus();
-@@ -1250,3 +882,2 @@
+@@ -1274,3 +882,2 @@
 -        folder: "file://" + window.srcDir
 -        nameFilters: ["*.jpg", "*.jpeg", "*.png", "*.webp", "*.gif", "*.bmp", "*.mp4", "*.mkv", "*.mov", "*.webm", "*.JPG", "*.JPEG", "*.PNG", "*.WEBP", "*.GIF", "*.BMP", "*.MP4", "*.MKV", "*.MOV", "*.WEBM"]
 -        caseSensitive: true
 +        folder: window.srcDir ? "file://" + window.srcDir : ""
 +        nameFilters: ["*.jpg", "*.jpeg", "*.png", "*.webp", "*.gif", "*.bmp"]
-@@ -1254,20 +885,2 @@
+@@ -1278,20 +885,2 @@
 -        onCountChanged: {
 -            window.syncFromSrcModel();
 -            if (window.isDownloadingWallpaper && window.isDownloaded(window.currentDownloadName)) {
@@ -906,16 +938,11 @@
 -        onTriggered: window.triggerIndexer()
 +        onCountChanged: window.syncFromSrcModel()
 +        onStatusChanged: if (status === FolderListModel.Ready) window.syncFromSrcModel()
-@@ -1296 +908,0 @@
+@@ -1320 +908,0 @@
 -                        window.searchStatus = "done";
-@@ -1298,34 +909,0 @@
+@@ -1322 +909,0 @@
 -                        searchMetaReader.reload();
--                    }
--                }
--            } catch(e) {}
--        }
--    }
--
+@@ -1329,79 +915,0 @@
 -    FileView {
 -        id: searchMetaReader
 -        printErrors: false
@@ -943,7 +970,12 @@
 -                if (!searchProcess.running && window.hasSearched && searchProxyModel.count === 0) {
 -                    if (data.sessionId === undefined || Number(data.sessionId) === window.searchSessionId || window.searchSessionId === 0) {
 -                        window.appendSearchBatch(data.items);
-@@ -1338,46 +915,0 @@
+-                    }
+-                }
+-            } catch(e) {}
+-        }
+-    }
+-
 -    FileView {
 -        id: indexDiskReader
 -        printErrors: false
@@ -990,7 +1022,7 @@
 -        indexProcess.running = true;
 -    }
 -
-@@ -1399,85 +930,0 @@
+@@ -1423,85 +930,0 @@
 -    function loadIndexData(data) {
 -        if (!data || !data.items) return;
 -
@@ -1076,12 +1108,12 @@
 -        window.isModelChanging = false;
 -    }
 -
-@@ -1489 +935,0 @@
+@@ -1513 +935,0 @@
 -        if (Math.abs(direction) > 1) nextIdx = Math.max(0, Math.min(displayModel.count - 1, nextIdx));
-@@ -1497 +943 @@
+@@ -1521 +943 @@
 -        let allFilterNames = window.filterData.map(f => f.name).concat(["Search"]);
 +        let allFilterNames = window.filterData.map(f => f.name);
-@@ -1507,20 +953,4 @@
+@@ -1531,19 +953,4 @@
 -    function scrollToAnchor(filter) {
 -        if (filter === "All") {
 -            if (displayModel.count > 0) view.currentIndex = 0;
@@ -1099,17 +1131,16 @@
 -        if (window.isApplying || (window.currentFilter === newFilter && !window._silentFilterChange)) return;
 -        if (window._silentFilterChange) return;
 -
--        let localModes = ["All", "Red", "Orange", "Yellow", "Green", "Blue", "Purple", "Pink", "Monochrome"];
--        let isAnchorSwitch = localModes.indexOf(window.currentFilter) !== -1 && localModes.indexOf(newFilter) !== -1;
+-        let isAnchorSwitch = !!window.localModeMap[window.currentFilter] && !!window.localModeMap[newFilter];
 -
 +    function setFilter(filter) {
 +        if (window.isApplying || window.currentFilter === filter) return;
 +        window.currentFilter = filter;
 +        window.pendingPickerItem = "";
-@@ -1527,0 +958,2 @@
+@@ -1550,0 +958,2 @@
 +        window.isFilterAnimating = true;
 +        filterAnimationTimer.restart();
-@@ -1529,27 +961,3 @@
+@@ -1552,28 +961,3 @@
 -        let returningFromSearch = (window.currentFilter === "Search" && newFilter !== "Search");
 -        window._lastFilter = window.currentFilter;
 -        window.currentFilter = newFilter;
@@ -1119,6 +1150,7 @@
 -        }
 -
 -        Qt.callLater(() => {
+-            if (window._destroyed) return;
 -            if (newFilter === "Search" && !window.hasSearched) {
 -                if (typeof searchInput.forceInputFocus === "function") searchInput.forceInputFocus();
 -                else searchInput.forceActiveFocus();
@@ -1140,18 +1172,17 @@
 +        if (filter === "History") wallpaperHistoryReader.reload();
 +        view.forceActiveFocus();
 +        window.applyFilters(true);
-@@ -1559,2 +966,0 @@
+@@ -1583,2 +966,0 @@
 -        let sourceModel = window.activeModel;
 -
-@@ -1564,40 +970,23 @@
+@@ -1588,65 +970,23 @@
 -        let focusName = (window.currentFilter === "Search" && window.hasSearched && !window.trackerResolved) ? window.lastSearchName : window.targetWallName;
 -        let cleanTarget = window.getCleanBaseName(focusName);
 -        let fullTarget = window.getCleanName(focusName);
 -        let keepIndex = window.initialFocusSet || cleanTarget === "" || window.currentFilter === "Search";
 -
--        let localModes = ["All", "Red", "Orange", "Yellow", "Green", "Blue", "Purple", "Pink", "Monochrome"];
--        let isLocalMode = localModes.indexOf(window.currentFilter) !== -1;
--        let wasLocalMode = localModes.indexOf(window._lastFilterApplied) !== -1;
+-        let isLocalMode = !!window.localModeMap[window.currentFilter];
+-        let wasLocalMode = !!window.localModeMap[window._lastFilterApplied];
 -
 -        let canReuseDisplay = false;
 -        if (displayModel.count > 0 && window._lastProxyVersion === window.cacheVersion) {
@@ -1184,6 +1215,32 @@
 -                        anchorIndex = i;
 -                        break;
 -                    }
+-                }
+-            }
+-
+-            let indexToFocus = targetIndex !== -1 ? targetIndex : (anchorIndex !== -1 ? anchorIndex : (keepIndex && view.currentIndex >= 0 && view.currentIndex < displayModel.count ? view.currentIndex : 0));
+-            window.jumpToLastOnFilterChange = false;
+-
+-            if (indexToFocus !== -1 && displayModel.count > 0) {
+-                view.setSettledIndex(window.isScrollingBlocked ? 0 : indexToFocus, true);
+-                view.currentIndex = indexToFocus;
+-                if (forceSnap) {
+-                    window.snapToIndex(indexToFocus);
+-                    view.currentIndex = indexToFocus;
+-                }
+-
+-                if (targetIndex !== -1 || cleanTarget === "") {
+-                    window.initialFocusSet = true;
+-                }
+-
+-                if (indexToFocus >= 0 && indexToFocus < displayModel.count && isLocalMode) {
+-                    let bucket = displayModel.get(indexToFocus).bucket || "All";
+-                    if (indexToFocus === 0) bucket = "All";
+-                    if (window.currentFilter !== bucket && !!window.localModeMap[bucket]) {
+-                        window._silentFilterChange = true;
+-                        window.currentFilter = bucket;
+-                        window._silentFilterChange = false;
+-                    }
 +        const filter = window.currentFilter;
 +        const isColorGroup = window.groupFilters.some(group => group.name === filter);
 +        const enteringColorGroup = isColorGroup && filter !== window._lastFilterApplied;
@@ -1207,36 +1264,11 @@
 +                for (let index = 0; index < localProxyModel.count; ++index) {
 +                    const item = localProxyModel.get(index);
 +                    if (filter === "All" || item.bucket === filter) items.push(window.thumbLookup[item.fileName]);
-@@ -1607,101 +996,10 @@
--            let indexToFocus = targetIndex !== -1 ? targetIndex : (anchorIndex !== -1 ? anchorIndex : (keepIndex && view.currentIndex >= 0 && view.currentIndex < displayModel.count ? view.currentIndex : 0));
--            window.jumpToLastOnFilterChange = false;
--
--            if (indexToFocus !== -1 && displayModel.count > 0) {
--                view.setSettledIndex(window.isScrollingBlocked ? 0 : indexToFocus, true);
--                view.currentIndex = indexToFocus;
--                if (forceSnap) {
--                    window.snapToIndex(indexToFocus);
--                    view.currentIndex = indexToFocus;
--                }
--
--                if (targetIndex !== -1 || cleanTarget === "") {
--                    window.initialFocusSet = true;
--                }
--
--                if (indexToFocus >= 0 && indexToFocus < displayModel.count && isLocalMode) {
--                    let bucket = displayModel.get(indexToFocus).bucket || "All";
--                    if (indexToFocus === 0) bucket = "All";
--                    if (window.currentFilter !== bucket && localModes.indexOf(bucket) !== -1) {
--                        window._silentFilterChange = true;
--                        window.currentFilter = bucket;
--                        window._silentFilterChange = false;
--                    }
--                }
+@@ -1654,3 +993,0 @@
 -
 -                if (window.currentFilter === "Search") window.searchIndexRestored = true;
 -                allowAddAnimationTimer.restart();
--            }
--
+@@ -1659,72 +996,10 @@
 -            window._lastFilterApplied = window.currentFilter;
 -            window.isModelChanging = false;
 -            return;
@@ -1319,7 +1351,7 @@
 +                    posterUrl: "",
 +                    hex: "#808080",
 +                    bucket: filter
-@@ -1709,10 +1006,0 @@
+@@ -1732,10 +1006,0 @@
 -
 -                let currentIndex = newItems.length - 1;
 -                if (firstValidIndex === -1) firstValidIndex = currentIndex;
@@ -1330,7 +1362,7 @@
 -                        targetIndex = currentIndex;
 -                    }
 -                }
-@@ -1720,29 +1008,5 @@
+@@ -1743,29 +1008,5 @@
 -        } else if (window.currentFilter === "Search" || window.currentFilter === "Video") {
 -            if (sourceModel && sourceModel.count > 0) {
 -                for (let i = 0; i < sourceModel.count; i++) {
@@ -1365,11 +1397,11 @@
 +            if (changed) {
 +                displayModel.clear();
 +                if (items.length > 0) displayModel.append(items);
-@@ -1749,0 +1014,3 @@
+@@ -1772,0 +1014,3 @@
 +            window.updateVisibleCount();
 +            window._lastFilterApplied = filter;
 +            window._lastProxyVersion = window.cacheVersion;
-@@ -1752,22 +1019,6 @@
+@@ -1775,22 +1019,6 @@
 -        let isIdentical = (displayModel.count === newItems.length);
 -        if (isIdentical && newItems.length > 0) {
 -            let mid = Math.floor(newItems.length / 2);
@@ -1398,7 +1430,7 @@
 +                for (let index = 0; index < displayModel.count; ++index) {
 +                    if (window.getCleanBaseName(displayModel.get(index).fileName) === focusBase) {
 +                        targetIndex = index;
-@@ -1778,25 +1029,2 @@
+@@ -1801,25 +1029,2 @@
 -        }
 -
 -        if (!isIdentical) {
@@ -1417,7 +1449,7 @@
 -        let indexToFocus = targetIndex !== -1 ? targetIndex : (window.jumpToLastOnFilterChange && lastValidIndex !== -1 ? lastValidIndex : (displayModel.count > 0 ? (keepIndex && view.currentIndex >= 0 && view.currentIndex < displayModel.count ? view.currentIndex : 0) : -1));
 -        window.jumpToLastOnFilterChange = false;
 -
--        if (localModes.indexOf(window.currentFilter) !== -1 && anchorIndex !== -1 && targetIndex === -1 && forceSnap) {
+-        if (isLocalMode && anchorIndex !== -1 && targetIndex === -1 && forceSnap) {
 -             indexToFocus = anchorIndex;
 -        }
 -
@@ -1426,7 +1458,7 @@
 -            view.currentIndex = indexToFocus;
 +            window.pendingPickerItem = "";
 +            view.currentIndex = targetIndex;
-@@ -1804,9 +1032,3 @@
+@@ -1827,19 +1032,3 @@
 -                if (!isIdentical) {
 -                    view.forceLayout();
 -                }
@@ -1436,33 +1468,33 @@
 -
 -            if (targetIndex !== -1 || cleanTarget === "") {
 -                window.initialFocusSet = true;
-+                if (changed) view.forceLayout();
-+                view.positionViewAtIndex(targetIndex, ListView.Center);
-+                view.currentIndex = targetIndex;
-@@ -1814,12 +1036 @@
+-            }
 -
--            if (indexToFocus >= 0 && indexToFocus < displayModel.count && localModes.indexOf(window.currentFilter) !== -1) {
+-            if (indexToFocus >= 0 && indexToFocus < displayModel.count && isLocalMode) {
 -                let bucket = displayModel.get(indexToFocus).bucket || "All";
 -                if (indexToFocus === 0) bucket = "All";
--                if (window.currentFilter !== bucket && localModes.indexOf(bucket) !== -1) {
+-                if (window.currentFilter !== bucket && !!window.localModeMap[bucket]) {
 -                    window._silentFilterChange = true;
 -                    window.currentFilter = bucket;
 -                    window._silentFilterChange = false;
 -                }
--            }
++                if (changed) view.forceLayout();
++                view.positionViewAtIndex(targetIndex, ListView.Center);
++                view.currentIndex = targetIndex;
+@@ -1847,2 +1036 @@
 -
 -            if (window.currentFilter === "Search") window.searchIndexRestored = true;
 +            window.initialFocusSet = true;
-@@ -1827,5 +1037,0 @@
+@@ -1850,5 +1037,0 @@
 -        } else {
 -            view.setSettledIndex(-1, true);
 -            if (window.currentFilter === "Search") {
 -                window.searchIndexRestored = true;
 -            }
-@@ -1839,2 +1044,0 @@
+@@ -1862,2 +1044,0 @@
 -    Shortcut { sequence: "Up"; enabled: window.visible && window.pickerStyle === "grid" && !searchInput.hasFocus && !window.isScrollingBlocked && !window.isApplying; onActivated: window.stepVertical(-1) }
 -    Shortcut { sequence: "Down"; enabled: window.visible && window.pickerStyle === "grid" && !searchInput.hasFocus && !window.isScrollingBlocked && !window.isApplying; onActivated: window.stepVertical(1) }
-@@ -1870,78 +1073,0 @@
+@@ -1893,78 +1073,0 @@
 -    function queueSearchItem(record) {
 -        if (!record || !record.fileName || !record.fileUrl) return;
 -        window._pendingSearchItems.push(record);
@@ -1541,21 +1573,21 @@
 -        }
 -    }
 -
-@@ -1949 +1074,0 @@
+@@ -1972 +1074,0 @@
 -        if (searchProcess.running) return;
-@@ -1954 +1078,0 @@
+@@ -1977 +1078,0 @@
 -            view.setSettledIndex(-1, true);
-@@ -2008 +1131,0 @@
+@@ -2031 +1131,0 @@
 -                view.setSettledIndex(0, true);
-@@ -2011 +1134 @@
+@@ -2034 +1134 @@
 -                window.snapToIndex(0);
 +                view.positionViewAtIndex(0, ListView.Center);
-@@ -2027,14 +1149,0 @@
+@@ -2050,49 +1149,0 @@
 -    Loader {
 -        id: ambientSnowLoader
 -        anchors.fill: parent
 -        z: -1
--        active: Festive.decorations
+-        active: Festive.decorations && (window.visible || window.isExiting)
 -        opacity: window.isReady ? 1.0 : 0.0
 -        Behavior on opacity { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
 -        sourceComponent: Component {
@@ -1565,12 +1597,47 @@
 -        }
 -    }
 -
-@@ -2050,2 +1159,2 @@
+-    Loader {
+-        id: classicMaskPoolLoader
+-        active: window.isClassic && (window.visible || window.isExiting)
+-        visible: false
+-        sourceComponent: Component {
+-            Item {
+-                id: maskPool
+-                function maskForDist(d) {
+-                    let idx = Math.max(0, Math.min(6, d));
+-                    return maskRep.itemAt(idx);
+-                }
+-                Repeater {
+-                    id: maskRep
+-                    model: 7
+-                    delegate: Rectangle {
+-                        required property int index
+-                        readonly property bool enlarged: index === 0
+-                        readonly property real sideScale: Math.max(0.58, Math.pow(0.88, Math.max(0, index - 1)))
+-                        width: Math.max(0, (enlarged ? (window.itemWidth * 1.5 + window.s(4)) : (window.itemWidth * 0.48 * sideScale)) - 2 * window.borderWidth)
+-                        height: Math.max(0, (enlarged ? (window.itemHeight + window.s(30)) : (window.itemHeight * Math.max(0.62, Math.pow(0.90, Math.max(0, index - 1))))) - 2 * window.borderWidth)
+-                        radius: {
+-                            let baseR = ThemeBackend.borderRadius;
+-                            if (baseR <= 0) return 0;
+-                            let k = Math.min(1.0, Math.pow(baseR / 48, 2));
+-                            let decay = Math.max(0.45, Math.pow(0.85, index));
+-                            return baseR * (1.0 - k * (1.0 - decay));
+-                        }
+-                        visible: false
+-                        layer.enabled: width > 0 && height > 0
+-                    }
+-                }
+-            }
+-        }
+-    }
+-
+@@ -2108,2 +1159,2 @@
 -        interactive: window.isClassic && !window.isScrollingBlocked && !window.isApplying
--        cacheBuffer: window.isClassic ? window.dynamicCacheBuffer : 0
+-        cacheBuffer: (window.isClassic && (window.visible || window.isExiting)) ? window.dynamicCacheBuffer : 0
 +        interactive: !window.isScrollingBlocked && !window.isApplying
 +        cacheBuffer: window.dynamicCacheBuffer
-@@ -2061,23 +1169,0 @@
+@@ -2119,23 +1169,0 @@
 -        property int settledIndex: 0
 -        property int decorSettledIndex: 0
 -        Timer {
@@ -1594,7 +1661,7 @@
 -            view.setSettledIndex(next, window.isModelChanging);
 -        }
 -
-@@ -2085,36 +1171,2 @@
+@@ -2143,35 +1171,2 @@
 -            if (!window.isModelChanging) {
 -                view.syncSettledIndex();
 -            }
@@ -1618,12 +1685,11 @@
 -                    window.maybeRequestMoreSearch();
 -                }
 -            } else {
--                let localModes = ["All", "Red", "Orange", "Yellow", "Green", "Blue", "Purple", "Pink", "Monochrome"];
--                if (!window.isModelChanging && !window.isFilterAnimating && !window.isAnchorScrolling && localModes.indexOf(window.currentFilter) !== -1) {
+-                if (!window.isModelChanging && !window.isFilterAnimating && !window.isAnchorScrolling && !!window.localModeMap[window.currentFilter]) {
 -                    if (currentIndex >= 0 && currentIndex < displayModel.count) {
 -                        let bucket = displayModel.get(currentIndex).bucket || "All";
 -                        if (currentIndex === 0) bucket = "All";
--                        if (window.currentFilter !== bucket && localModes.indexOf(bucket) !== -1) {
+-                        if (window.currentFilter !== bucket && !!window.localModeMap[bucket]) {
 -                            window._silentFilterChange = true;
 -                            window.currentFilter = bucket;
 -                            window._silentFilterChange = false;
@@ -1633,16 +1699,9 @@
 -            }
 +            window.isItemAnimating = true;
 +            itemAnimationTimer.restart();
-@@ -2158,9 +1210,9 @@
+@@ -2215,2 +1210,10 @@
 -            enabled: window.isClassic
 -            onWheel: (wheel) => window.handleWheel(wheel, 1)
--        }
--
--        Component {
--            id: styleStubDelegate
--            Item {
--                width: view.width
--                height: 1
 +            onWheel: (wheel) => {
 +                if (window.isScrollingBlocked || window.isApplying || scrollThrottle.running) { wheel.accepted = true; return; }
 +                let dx = wheel.angleDelta.x; let dy = wheel.angleDelta.y;
@@ -1652,8 +1711,9 @@
 +                    window.stepToNextValidIndex(scrollAccum > 0 ? -1 : 1); scrollAccum = 0; scrollThrottle.start();
 +                }
 +                wheel.accepted = true;
-@@ -2170,23 +1222,12 @@
--        delegate: window.isClassic ? classicDelegate : styleStubDelegate
++            }
+@@ -2219,16 +1222,12 @@
+-        delegate: classicDelegate
 -
 -        Component {
 -            id: classicDelegate
@@ -1662,20 +1722,13 @@
 -                property bool isFailed: false
 -                property bool isPooled: false
 -                property bool suppressResizeAnim: false
+-                property bool isDestroyed: false
+-                readonly property bool showCardBody: window.isClassic && (window.visible || window.isExiting) && !delegateRoot.isPooled
 -
--                function handleFailedImage() {
--                    if (delegateRoot.isFailed) return;
--                    delegateRoot.isFailed = true;
--                    window.removeFailedWallpaper(delegateRoot.safeFileName);
--                }
--
--                ListView.onPooled: {
--                    delegateRoot.isPooled = true;
--                    delegateRoot.suppressResizeAnim = true;
--                    imageRetryTimer.stop();
--                    if (delegateRoot.isPlayingVideo || (window.globalPreviewPlayer && previewOutputLoader.item && window.globalPreviewPlayer.videoOutput === previewOutputLoader.item)) {
+-                Component.onDestruction: {
+-                    delegateRoot.isDestroyed = true;
+-                    if (delegateRoot.isPlayingVideo || (window.globalPreviewPlayer && cardBodyLoader.item && cardBodyLoader.item.previewOutput && window.globalPreviewPlayer.videoOutput === cardBodyLoader.item.previewOutput)) {
 -                        window.resetPreviewPlayer();
--                        delegateRoot.isPlayingVideo = false;
 +        delegate: Item {
 +            id: delegateRoot
 +            property bool isFailed: false
@@ -1688,18 +1741,29 @@
 +                for (let i = displayModel.count - 1; i >= 0; i--) {
 +                    if (displayModel.get(i).fileName === fn) {
 +                        displayModel.remove(i);
-@@ -2194,0 +1236,22 @@
+@@ -2237,5 +1236,5 @@
+-
+-                function handleFailedImage() {
+-                    if (delegateRoot.isFailed) return;
+-                    delegateRoot.isFailed = true;
+-                    window.removeFailedWallpaper(delegateRoot.safeFileName);
 +                if (displayModel.count === 1 && displayModel.get(0).fileName === window.randomEntry)
 +                    displayModel.clear();
 +                window.updateVisibleCount();
 +                if (view.currentIndex >= displayModel.count) {
 +                    view.currentIndex = Math.max(0, displayModel.count - 1);
-+                }
+@@ -2243,7 +1242,3 @@
+-
+-                ListView.onPooled: {
+-                    delegateRoot.isPooled = true;
+-                    delegateRoot.suppressResizeAnim = true;
+-                    if (delegateRoot.isPlayingVideo || (window.globalPreviewPlayer && cardBodyLoader.item && cardBodyLoader.item.previewOutput && window.globalPreviewPlayer.videoOutput === cardBodyLoader.item.previewOutput)) {
+-                        window.resetPreviewPlayer();
+-                        delegateRoot.isPlayingVideo = false;
 +                for (let i = searchProxyModel.count - 1; i >= 0; i--) {
 +                    if (searchProxyModel.get(i).fileName === fn) {
 +                        searchProxyModel.remove(i);
-+                    }
-+                }
+@@ -2251,0 +1247,11 @@
 +                for (let i = localProxyModel.count - 1; i >= 0; i--) {
 +                    if (localProxyModel.get(i).fileName === fn) {
 +                        localProxyModel.remove(i);
@@ -1711,18 +1775,17 @@
 +                    }
 +                }
 +            }
-@@ -2196,2 +1259,4 @@
+@@ -2253,2 +1259,4 @@
 -                ListView.onReused: {
 -                    delegateRoot.isPooled = false;
 +            ListView.onPooled: {
 +                imageRetryTimer.stop();
 +                if (delegateRoot.isPlayingVideo || (window.globalPreviewPlayer && previewOutputLoader.item && window.globalPreviewPlayer.videoOutput === previewOutputLoader.item)) {
 +                    window.resetPreviewPlayer();
-@@ -2199,34 +1264,2 @@
+@@ -2256,33 +1264,2 @@
 -                    delegateRoot.isFailed = false;
--                    paperImage.retryCount = 0;
 -                    Qt.callLater(() => {
--                        if (!delegateRoot.isPooled) delegateRoot.suppressResizeAnim = false;
+-                        if (!delegateRoot.isDestroyed && !delegateRoot.isPooled) delegateRoot.suppressResizeAnim = false;
 -                    });
 -                }
 -
@@ -1755,7 +1818,7 @@
 -                property bool isPlayingVideo: false
 +                }
 +            }
-@@ -2234,12 +1267,44 @@
+@@ -2290,12 +1267,44 @@
 -                function toggleVideoPlay() {
 -                    if (isPlayingVideo) {
 -                        window.resetPreviewPlayer();
@@ -1764,7 +1827,7 @@
 -                        window.resetPreviewPlayer();
 -                        let player = window.ensurePreviewPlayer();
 -                        isPlayingVideo = true;
--                        player.videoOutput = previewOutputLoader.item;
+-                        player.videoOutput = cardBodyLoader.item ? cardBodyLoader.item.previewOutput : null;
 -                        player.source = delegateRoot.itemFileUrl !== "" ? delegateRoot.itemFileUrl : ("file://" + window.srcDir + "/" + window.getOriginalFileName(delegateRoot.safeFileName));
 -                        player.play();
 -                    }
@@ -1812,12 +1875,12 @@
 +                    player.videoOutput = previewOutputLoader.item;
 +                    player.source = delegateRoot.itemFileUrl !== "" ? delegateRoot.itemFileUrl : ("file://" + window.srcDir + "/" + window.getOriginalFileName(delegateRoot.safeFileName));
 +                    player.play();
-@@ -2246,0 +1312 @@
+@@ -2302,0 +1312 @@
 +            }
-@@ -2248,6 +1314,4 @@
+@@ -2304,6 +1314,4 @@
 -                onIsVisuallyEnlargedChanged: {
 -                    if (!isVisuallyEnlarged) {
--                        if (window.globalPreviewPlayer && previewOutputLoader.item && window.globalPreviewPlayer.videoOutput === previewOutputLoader.item) {
+-                        if (window.globalPreviewPlayer && cardBodyLoader.item && cardBodyLoader.item.previewOutput && window.globalPreviewPlayer.videoOutput === cardBodyLoader.item.previewOutput) {
 -                            window.resetPreviewPlayer();
 -                        }
 -                        isPlayingVideo = false;
@@ -1825,19 +1888,23 @@
 +                if (!isVisuallyEnlarged) {
 +                    if (window.globalPreviewPlayer && previewOutputLoader.item && window.globalPreviewPlayer.videoOutput === previewOutputLoader.item) {
 +                        window.resetPreviewPlayer();
-@@ -2254,0 +1319 @@
+@@ -2310,0 +1319 @@
 +                    isPlayingVideo = false;
-@@ -2255,0 +1321 @@
+@@ -2311,0 +1321 @@
 +            }
-@@ -2257,8 +1323,12 @@
+@@ -2313,12 +1323,12 @@
 -                readonly property bool isRemoving: window.removingFavoriteKey !== "" && window.getCleanBaseName(safeFileName) === window.removingFavoriteKey
--                width: (isFailed || (isRemoving && window.collapsingFavorite)) ? 0 : cellWidth
--                visible: (opacity > 0.01) && !isFailed
+-                width: !window.isClassic ? view.width : ((isFailed || (isRemoving && window.collapsingFavorite)) ? 0 : cellWidth)
+-                visible: window.isClassic && (opacity > 0.01) && !isFailed
 -                opacity: isFailed ? 0.0 : sideOpacity
--                height: isFailed ? 0 : targetHeight
+-                height: !window.isClassic ? 1 : (isFailed ? 0 : targetHeight)
 -                anchors.verticalCenter: parent ? parent.verticalCenter : undefined
 -                anchors.verticalCenterOffset: window.s(25)
 -                z: isVisuallyEnlarged ? 100 : Math.max(1, 50 - rawDist)
+-
+-                Behavior on opacity { enabled: window.isClassic && !delegateRoot.isPooled && !delegateRoot.suppressResizeAnim; NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
+-                Behavior on width { enabled: window.isClassic && !delegateRoot.isPooled && !delegateRoot.suppressResizeAnim && window.initialFocusSet && !window.isModelChanging && !window.isFilterAnimating; NumberAnimation { duration: isRemoving ? 280 : 400; easing.type: Easing.OutCubic } }
+-                Behavior on height { enabled: window.isClassic && !delegateRoot.isPooled && !delegateRoot.suppressResizeAnim && window.initialFocusSet && !window.isModelChanging && !window.isFilterAnimating; NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
 +            readonly property bool isRemoving: window.removingFavoriteKey !== "" && window.getCleanBaseName(safeFileName) === window.removingFavoriteKey
 +            width: (isFailed || (isRemoving && window.collapsingFavorite)) ? 0 : cellWidth
 +            visible: (opacity > 0.01) && !isFailed
@@ -1850,26 +1917,67 @@
 +            Behavior on opacity { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
 +            Behavior on width { enabled: window.initialFocusSet && !window.isModelChanging && !window.isFilterAnimating; NumberAnimation { duration: isRemoving ? 280 : 400; easing.type: Easing.OutCubic } }
 +            Behavior on height { enabled: window.initialFocusSet && !window.isModelChanging && !window.isFilterAnimating; NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
-@@ -2266,3 +1336,3 @@
--                Behavior on opacity { enabled: !delegateRoot.isPooled && !delegateRoot.suppressResizeAnim; NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
--                Behavior on width { enabled: !delegateRoot.isPooled && !delegateRoot.suppressResizeAnim && window.initialFocusSet && !window.isModelChanging && !window.isFilterAnimating; NumberAnimation { duration: isRemoving ? 280 : 400; easing.type: Easing.OutCubic } }
--                Behavior on height { enabled: !delegateRoot.isPooled && !delegateRoot.suppressResizeAnim && window.initialFocusSet && !window.isModelChanging && !window.isFilterAnimating; NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
+@@ -2326,9 +1336,3 @@
+-                Loader {
+-                    id: cardBodyLoader
+-                    anchors.fill: parent
+-                    active: delegateRoot.showCardBody
+-                    sourceComponent: Component {
+-                        Item {
+-                            id: skewedWrapper
+-                            anchors.centerIn: parent
+-                            readonly property var previewOutput: previewOutputLoader.item
 +            Item {
 +                id: skewedWrapper
 +                anchors.centerIn: parent
-@@ -2270,3 +1340,2 @@
--                Item {
--                    id: skewedWrapper
--                    anchors.centerIn: parent
+@@ -2336 +1340,2 @@
+-                            anchors.horizontalCenterOffset: -(window.skewFactor * height) / 2
 +                readonly property real targetCenterIndex: window.isScrollingBlocked ? 0 : view.currentIndex
 +                anchors.horizontalCenterOffset: -(window.skewFactor * height) / 2
-@@ -2274 +1343,2 @@
--                    anchors.horizontalCenterOffset: -(window.skewFactor * height) / 2
+@@ -2338,12 +1343,2 @@
+-                            width: parent.width
+-                            height: parent ? parent.height : 0
+-                            opacity: delegateRoot.isRemoving ? 0.0 : 1.0
+-                            scale: delegateRoot.isRemoving ? 0.85 : 1.0
+-                            Behavior on opacity { NumberAnimation { duration: 220; easing.type: Easing.InOutQuad } }
+-                            Behavior on scale { NumberAnimation { duration: 220; easing.type: Easing.InOutQuad } }
+-                            transform: Matrix4x4 { property real s: window.skewFactor; matrix: Qt.matrix4x4(1, s, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1) }
+-
+-                            MouseArea {
+-                                anchors.fill: parent; enabled: !window.isScrollingBlocked && !window.isApplying && !delegateRoot.isFailed
+-                                onClicked: { window.initialFocusSet = true; view.currentIndex = index; window.applyWallpaper(delegateRoot.safeFileName, delegateRoot.isVideo); }
+-                            }
 +                property real targetPadding: 0
 +                Behavior on targetPadding { NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
-@@ -2276,2 +1346,12 @@
--                    property real targetPadding: 0
--                    Behavior on targetPadding { NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
+@@ -2351,28 +1346,12 @@
+-                            Item {
+-                                id: paperContentFrame
+-                                anchors.fill: parent
+-                                anchors.margins: window.borderWidth
+-
+-                                readonly property bool maskActive: delegateRoot.showCardBody && delegateRoot.visible && width > 0 && height > 0 && (paperImage.opacity > 0.001 || delegateRoot.isPlayingVideo || delegateRoot.isVideo)
+-                                readonly property bool useSharedMask: classicMaskPoolLoader.item !== null && Math.abs(delegateRoot.width - delegateRoot.cellWidth) < 0.5 && Math.abs(delegateRoot.height - delegateRoot.targetHeight) < 0.5
+-                                readonly property Item activeMask: useSharedMask ? classicMaskPoolLoader.item.maskForDist(delegateRoot.dist) : localPaperMaskLoader.item
+-
+-                                Rectangle {
+-                                    anchors.fill: parent
+-                                    radius: delegateRoot.dynamicRadius
+-                                    color: delegateRoot.isFailed ? "transparent" : ThemeBackend.surface0
+-                                }
+-
+-                                Loader {
+-                                    id: localPaperMaskLoader
+-                                    anchors.fill: parent
+-                                    active: paperContentFrame.maskActive && !paperContentFrame.useSharedMask
+-                                    sourceComponent: Component {
+-                                        Rectangle {
+-                                            anchors.fill: parent
+-                                            radius: delegateRoot.dynamicRadius
+-                                            visible: false
+-                                            layer.enabled: true
+-                                        }
+-                                    }
+-                                }
 +                width: parent.width - targetPadding
 +                height: parent ? parent.height : 0
 +                opacity: delegateRoot.isRemoving ? 0.0 : 1.0
@@ -1882,96 +1990,81 @@
 +                    anchors.fill: parent; enabled: !window.isScrollingBlocked && !window.isApplying && !delegateRoot.isFailed
 +                    onClicked: { window.initialFocusSet = true; view.currentIndex = index; window.applyWallpaper(delegateRoot.safeFileName, delegateRoot.isVideo); }
 +                }
-@@ -2279,12 +1359,4 @@
--                    width: parent.width - targetPadding
--                    height: parent ? parent.height : 0
--                    opacity: delegateRoot.isRemoving ? 0.0 : 1.0
--                    scale: delegateRoot.isRemoving ? 0.85 : 1.0
--                    Behavior on opacity { NumberAnimation { duration: 220; easing.type: Easing.InOutQuad } }
--                    Behavior on scale { NumberAnimation { duration: 220; easing.type: Easing.InOutQuad } }
--                    transform: Matrix4x4 { property real s: window.skewFactor; matrix: Qt.matrix4x4(1, s, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1) }
--
--                    MouseArea {
--                        anchors.fill: parent; enabled: !window.isScrollingBlocked && !window.isApplying && !delegateRoot.isFailed
--                        onClicked: { window.initialFocusSet = true; view.currentIndex = index; window.applyWallpaper(delegateRoot.safeFileName, delegateRoot.isVideo); }
--                    }
+@@ -2380,7 +1359,4 @@
+-                                Item {
+-                                    anchors.fill: parent
+-                                    layer.enabled: paperContentFrame.maskActive && paperContentFrame.activeMask !== null
+-                                    layer.effect: MultiEffect {
+-                                        maskEnabled: true
+-                                        maskSource: paperContentFrame.activeMask
+-                                    }
 +                Item {
 +                    id: paperContentFrame
 +                    anchors.fill: parent
 +                    anchors.margins: window.borderWidth
-@@ -2292,2 +1364 @@
--                    Item {
--                        id: paperContentFrame
+@@ -2388,41 +1364,5 @@
+-                                    Image {
+-                                        id: paperImage
+-                                        anchors.centerIn: parent ? parent : undefined
+-                                        anchors.horizontalCenterOffset: window.s(-50)
+-                                        width: window.classicImageWidth
+-                                        height: window.classicImageHeight
+-                                        fillMode: Image.PreserveAspectCrop
+-                                        source: delegateRoot.isVideo ? (delegateRoot.itemPosterUrl !== "" ? delegateRoot.itemPosterUrl : "") : delegateRoot.itemFileUrl
+-                                        asynchronous: true
+-                                        cache: false
+-                                        opacity: (status === Image.Ready && source.toString() !== "") ? 1.0 : 0.0
+-                                        Behavior on opacity { enabled: !delegateRoot.isPooled; NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
+-                                        sourceSize.width: window.classicDecodeWidth
+-                                        sourceSize.height: window.classicDecodeHeight
+-
+-                                        property int retryCount: 0
+-                                        onStatusChanged: {
+-                                            if (status === Image.Error) {
+-                                                if (retryCount < 2) {
+-                                                    retryCount++;
+-                                                    imageRetryTimer.restart();
+-                                                } else {
+-                                                    delegateRoot.handleFailedImage();
+-                                                }
+-                                            } else if (status === Image.Ready) {
+-                                                retryCount = 0;
+-                                            }
+-                                        }
+-                                        Timer {
+-                                            id: imageRetryTimer
+-                                            interval: 300
+-                                            onTriggered: {
+-                                                if (paperImage.status === Image.Error) {
+-                                                    let currentSrc = paperImage.source;
+-                                                    paperImage.source = "";
+-                                                    paperImage.source = currentSrc;
+-                                                }
+-                                            }
+-                                        }
+-                                        transform: Matrix4x4 { property real s: -window.skewFactor; matrix: Qt.matrix4x4(1, s, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1) }
+-                                    }
 +                    Rectangle {
-@@ -2295,23 +1366,3 @@
--                        anchors.margins: window.borderWidth
--
--                        Rectangle {
--                            anchors.fill: parent
--                            radius: delegateRoot.dynamicRadius
--                            color: delegateRoot.isFailed ? "transparent" : ThemeBackend.surface0
--                        }
--
--                        Rectangle {
--                            id: paperMask
--                            anchors.fill: parent
--                            radius: delegateRoot.dynamicRadius
--                            visible: false
--                            layer.enabled: true
--                        }
--
--                        Item {
--                            anchors.fill: parent
--                            layer.enabled: true
--                            layer.effect: MultiEffect {
--                                maskEnabled: true
--                                maskSource: paperMask
--                            }
++                        anchors.fill: parent
 +                        radius: delegateRoot.dynamicRadius
 +                        color: delegateRoot.isFailed ? "transparent" : ThemeBackend.surface0
 +                    }
-@@ -2319,41 +1370,7 @@
--                            Image {
--                                id: paperImage
--                                anchors.centerIn: parent ? parent : undefined
--                                anchors.horizontalCenterOffset: window.s(-50)
--                                width: (window.itemWidth * 1.5) + ((window.itemHeight + window.s(30)) * Math.abs(window.skewFactor)) + window.s(50)
--                                height: window.itemHeight + window.s(30)
--                                fillMode: Image.PreserveAspectCrop
--                                source: delegateRoot.isVideo ? (delegateRoot.itemPosterUrl !== "" ? delegateRoot.itemPosterUrl : "") : delegateRoot.itemFileUrl
--                                asynchronous: true
--                                cache: true
--                                opacity: (status === Image.Ready && source.toString() !== "") ? 1.0 : 0.0
--                                Behavior on opacity { enabled: !delegateRoot.isPooled; NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
--                                sourceSize.width: Math.round((window.itemWidth * 1.5) + ((window.itemHeight + window.s(30)) * 0.35) + window.s(50))
--                                sourceSize.height: Math.round(window.itemHeight + window.s(30))
--
--                                property int retryCount: 0
--                                onStatusChanged: {
--                                    if (status === Image.Error) {
--                                        if (retryCount < 2) {
--                                            retryCount++;
--                                            imageRetryTimer.restart();
--                                        } else {
--                                            delegateRoot.handleFailedImage();
--                                        }
--                                    } else if (status === Image.Ready) {
--                                        retryCount = 0;
--                                    }
--                                }
--                                Timer {
--                                    id: imageRetryTimer
--                                    interval: 300
--                                    onTriggered: {
--                                        if (paperImage.status === Image.Error) {
--                                            let currentSrc = paperImage.source;
--                                            paperImage.source = "";
--                                            paperImage.source = currentSrc;
+@@ -2430,15 +1370,7 @@
+-                                    Loader {
+-                                        id: previewOutputLoader
+-                                        anchors.centerIn: parent ? parent : undefined
+-                                        anchors.horizontalCenterOffset: window.s(-50)
+-                                        width: window.classicImageWidth
+-                                        height: window.classicImageHeight
+-                                        active: delegateRoot.isPlayingVideo
+-                                        visible: delegateRoot.isPlayingVideo && window.previewPlaying
+-                                        sourceComponent: Component {
+-                                            VideoOutput {
+-                                                fillMode: VideoOutput.PreserveAspectCrop
+-                                                transform: Matrix4x4 { property real s: -window.skewFactor; matrix: Qt.matrix4x4(1, s, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1) }
+-                                            }
 -                                        }
 -                                    }
--                                }
--                                transform: Matrix4x4 { property real s: -window.skewFactor; matrix: Qt.matrix4x4(1, s, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1) }
--                            }
 +                    Rectangle {
 +                        id: paperMask
 +                        anchors.fill: parent
@@ -1979,22 +2072,80 @@
 +                        visible: false
 +                        layer.enabled: true
 +                    }
-@@ -2361,15 +1378,22 @@
--                            Loader {
--                                id: previewOutputLoader
--                                anchors.centerIn: parent ? parent : undefined
--                                anchors.horizontalCenterOffset: window.s(-50)
--                                width: (window.itemWidth * 1.5) + ((window.itemHeight + window.s(30)) * Math.abs(window.skewFactor)) + window.s(50)
--                                height: window.itemHeight + window.s(30)
--                                active: delegateRoot.isPlayingVideo
--                                visible: delegateRoot.isPlayingVideo && window.previewPlaying
--                                transform: Matrix4x4 { property real s: -window.skewFactor; matrix: Qt.matrix4x4(1, s, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1) }
--                                sourceComponent: Component {
--                                    VideoOutput {
--                                        fillMode: VideoOutput.PreserveAspectCrop
+@@ -2446,73 +1378,7 @@
+-                                    Loader {
+-                                        id: videoControlsLoader
+-                                        anchors.fill: parent
+-                                        active: delegateRoot.isVideo
+-                                        sourceComponent: Component {
+-                                            Item {
+-                                                anchors.fill: parent
+-
+-                                                Loader {
+-                                                    id: videoBtnGlowLoader
+-                                                    active: Festive.decorations
+-                                                    visible: videoActionButton.visible
+-                                                    opacity: videoActionButton.opacity
+-                                                    readonly property real cu: Math.max(0.5, videoActionButton.height / 44)
+-                                                    anchors.centerIn: videoActionButton
+-                                                    width: videoActionButton.width + 42 * cu
+-                                                    height: videoActionButton.height + 42 * cu
+-                                                    transform: Matrix4x4 { property real s: -window.skewFactor; matrix: Qt.matrix4x4(1, s, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1) }
+-                                                    sourceComponent: Component {
+-                                                        WallpaperControlGlow {
+-                                                            anchors.fill: parent
+-                                                            targetWidth: videoActionButton.width
+-                                                            targetHeight: videoActionButton.height
+-                                                            padX: 42 * videoBtnGlowLoader.cu
+-                                                            padY: 42 * videoBtnGlowLoader.cu
+-                                                            tintColor: (delegateRoot.isPlayingVideo && window.previewPlaying) ? Festive.gold : Festive.red
+-                                                            active: delegateRoot.isPlayingVideo && window.previewPlaying
+-                                                            running: window.christmasRunning && delegateRoot.isVisuallyEnlarged
+-                                                            peakAlpha: 0.42
+-                                                            midAlpha: 0.18
+-                                                        }
+-                                                    }
+-                                                }
+-
+-                                                IconButton {
+-                                                    glassShadow: 0
+-                                                    id: videoActionButton
+-                                                    anchors.centerIn: parent
+-                                                    size: window.s(50)
+-                                                    cornerRadius: window.s(16)
+-                                                    iconFontSize: window.s(20)
+-                                                    buttonIcon: delegateRoot.isPlayingVideo && window.previewPlaying ? "󰏤" : "󰐊"
+-                                                    accentColor: Festive.decorations
+-                                                        ? (delegateRoot.isPlayingVideo && window.previewPlaying
+-                                                            ? Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.72)
+-                                                            : Qt.rgba(Qt.darker(Festive.red, 1.45).r, Qt.darker(Festive.red, 1.45).g, Qt.darker(Festive.red, 1.45).b, 0.76))
+-                                                        : Qt.rgba(ThemeBackend.surface0.r, ThemeBackend.surface0.g, ThemeBackend.surface0.b, 0.65)
+-                                                    textColor: Festive.decorations ? Festive.cream : ThemeBackend.text
+-                                                    opacity: (delegateRoot.isPlayingVideo && window.previewPlaying) ? (isHoveredOrHighlighted ? 0.9 : 0.18) : 0.88
+-                                                    Behavior on opacity { NumberAnimation { duration: 250 } }
+-                                                    enabled: !window.isApplying
+-                                                    onClicked: delegateRoot.toggleVideoPlay()
+-                                                    transform: Matrix4x4 { property real s: -window.skewFactor; matrix: Qt.matrix4x4(1, s, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1) }
+-                                                }
+-
+-                                                Loader {
+-                                                    id: videoBtnDecorLoader
+-                                                    active: Festive.decorations
+-                                                    visible: videoActionButton.visible
+-                                                    opacity: videoActionButton.opacity
+-                                                    anchors.fill: videoActionButton
+-                                                    transform: Matrix4x4 { property real s: -window.skewFactor; matrix: Qt.matrix4x4(1, s, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1) }
+-                                                    sourceComponent: Component {
+-                                                        WallpaperButtonChristmasDecor {
+-                                                            anchors.fill: parent
+-                                                            cornerRadius: videoActionButton.cornerRadius
+-                                                        }
+-                                                    }
+-                                                }
+-                                            }
+-                                        }
 -                                    }
 -                                }
--                            }
 +                    Item {
 +                        anchors.fill: parent
 +                        layer.enabled: true
@@ -2002,7 +2153,22 @@
 +                            maskEnabled: true
 +                            maskSource: paperMask
 +                        }
-+
+@@ -2520,15 +1386,23 @@
+-                                Loader {
+-                                    id: cardChristmasLoader
+-                                    anchors.fill: parent
+-                                    active: Festive.decorations && delegateRoot.isVisuallyEnlarged && index === view.decorSettledIndex
+-                                    opacity: status === Loader.Ready ? 1.0 : 0.0
+-                                    Behavior on opacity { enabled: !delegateRoot.isPooled; NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+-                                    sourceComponent: Component {
+-                                        WallpaperCardChristmasDecor {
+-                                            host: window
+-                                            cardRadius: delegateRoot.dynamicRadius
+-                                            skewFactor: window.skewFactor
+-                                            restWidth: window.itemWidth * 1.5 + window.s(4) - 2 * window.borderWidth
+-                                            restHeight: window.itemHeight + window.s(30) - 2 * window.borderWidth
+-                                            running: window.christmasRunning && delegateRoot.isVisuallyEnlarged
+-                                        }
 +                        Image {
 +                            id: paperImage
 +                            anchors.centerIn: parent ? parent : undefined
@@ -2017,29 +2183,7 @@
 +                            Behavior on opacity { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
 +                            sourceSize.width: Math.round((window.itemWidth * 1.5) + ((window.itemHeight + window.s(30)) * 0.35) + window.s(50))
 +                            sourceSize.height: Math.round(window.itemHeight + window.s(30))
-@@ -2377,22 +1401,8 @@
--                            Loader {
--                                id: videoBtnGlowLoader
--                                active: Festive.decorations && delegateRoot.isVideo
--                                visible: videoActionButton.visible
--                                opacity: videoActionButton.opacity
--                                readonly property real cu: Math.max(0.5, videoActionButton.height / 44)
--                                anchors.centerIn: videoActionButton
--                                width: videoActionButton.width + 42 * cu
--                                height: videoActionButton.height + 42 * cu
--                                transform: Matrix4x4 { property real s: -window.skewFactor; matrix: Qt.matrix4x4(1, s, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1) }
--                                sourceComponent: Component {
--                                    WallpaperControlGlow {
--                                        anchors.fill: parent
--                                        targetWidth: videoActionButton.width
--                                        targetHeight: videoActionButton.height
--                                        padX: 42 * videoBtnGlowLoader.cu
--                                        padY: 42 * videoBtnGlowLoader.cu
--                                        tintColor: (delegateRoot.isPlayingVideo && window.previewPlaying) ? Festive.gold : Festive.red
--                                        active: delegateRoot.isPlayingVideo && window.previewPlaying
--                                        running: window.christmasRunning && delegateRoot.isVisuallyEnlarged
--                                        peakAlpha: 0.42
--                                        midAlpha: 0.18
++
 +                            property int retryCount: 0
 +                            onStatusChanged: {
 +                                if (status === Image.Error) {
@@ -2048,44 +2192,70 @@
 +                                        imageRetryTimer.restart();
 +                                    } else {
 +                                        delegateRoot.handleFailedImage();
-@@ -2399,0 +1410,2 @@
+@@ -2535,0 +1410,2 @@
 +                                } else if (status === Image.Ready) {
 +                                    retryCount = 0;
-@@ -2402,34 +1414,8 @@
+@@ -2537,59 +1413,9 @@
 -
--                            IconButton {
--                                glassShadow: 0
--                                id: videoActionButton
--                                visible: delegateRoot.isVideo
--                                anchors.centerIn: parent ? parent : undefined
--                                size: window.s(50)
--                                cornerRadius: window.s(16)
--                                iconFontSize: window.s(20)
--                                buttonIcon: delegateRoot.isPlayingVideo && window.previewPlaying ? "󰏤" : "󰐊"
--                                accentColor: Festive.decorations
--                                    ? (delegateRoot.isPlayingVideo && window.previewPlaying
--                                        ? Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.72)
--                                        : Qt.rgba(Qt.darker(Festive.red, 1.45).r, Qt.darker(Festive.red, 1.45).g, Qt.darker(Festive.red, 1.45).b, 0.76))
--                                    : Qt.rgba(ThemeBackend.surface0.r, ThemeBackend.surface0.g, ThemeBackend.surface0.b, 0.65)
--                                textColor: Festive.decorations ? Festive.cream : ThemeBackend.text
--                                opacity: (delegateRoot.isPlayingVideo && window.previewPlaying) ? (isHoveredOrHighlighted ? 0.9 : 0.18) : 0.88
--                                Behavior on opacity { NumberAnimation { duration: 250 } }
--                                enabled: !window.isApplying
--                                onClicked: delegateRoot.toggleVideoPlay()
--                                transform: Matrix4x4 { property real s: -window.skewFactor; matrix: Qt.matrix4x4(1, s, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1) }
--                            }
+-                                Loader {
+-                                    id: favoriteButtonLoader
+-                                    active: window.currentFilter !== "Search" && delegateRoot.isCurrent
+-                                    anchors.left: parent ? parent.left : undefined
+-                                    anchors.top: parent ? parent.top : undefined
+-                                    anchors.leftMargin: window.s(4)
+-                                    anchors.topMargin: window.s(8)
+-                                    width: window.s(30)
+-                                    height: window.s(30)
+-                                    sourceComponent: Component {
+-                                        Item {
+-                                            id: favoriteButton
+-                                            readonly property bool isFavorite: window.favoriteKeys[window.getCleanBaseName(delegateRoot.safeFileName)] === true
+-                                            anchors.fill: parent
+-                                            scale: favoriteMouse.pressed ? 0.9 : (favoriteMouse.containsMouse ? 1.15 : 1.0)
+-                                            Behavior on scale { NumberAnimation { duration: 200; easing.type: Easing.OutQuint } }
+-                                            transform: Matrix4x4 { property real s: -window.skewFactor; matrix: Qt.matrix4x4(1, s, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1) }
 -
--                            Loader {
--                                id: videoBtnDecorLoader
--                                active: Festive.decorations && delegateRoot.isVideo
--                                visible: videoActionButton.visible
--                                opacity: videoActionButton.opacity
--                                anchors.fill: videoActionButton
--                                transform: Matrix4x4 { property real s: -window.skewFactor; matrix: Qt.matrix4x4(1, s, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1) }
--                                sourceComponent: Component {
--                                    WallpaperButtonChristmasDecor {
--                                        anchors.fill: parent
--                                        cornerRadius: videoActionButton.cornerRadius
+-                                            Loader {
+-                                                active: Festive.decorations && favoriteButton.isFavorite
+-                                                anchors.centerIn: parent
+-                                                width: favoriteButton.width + 18 * Math.max(0.5, favoriteButton.height / 30)
+-                                                height: width
+-                                                sourceComponent: Component {
+-                                                    WallpaperControlGlow {
+-                                                        anchors.fill: parent
+-                                                        targetWidth: favoriteButton.width
+-                                                        targetHeight: favoriteButton.height
+-                                                        padX: 18 * Math.max(0.5, favoriteButton.height / 30)
+-                                                        padY: 18 * Math.max(0.5, favoriteButton.height / 30)
+-                                                        tintColor: Festive.gold
+-                                                        active: true
+-                                                        running: window.christmasRunning && favoriteButton.visible
+-                                                        peakAlpha: 0.45
+-                                                        midAlpha: 0.18
+-                                                    }
+-                                                }
+-                                            }
+-
+-                                            Text {
+-                                                anchors.centerIn: parent
+-                                                text: favoriteButton.isFavorite ? "󰓎" : "󰓒"
+-                                                font.family: ThemeBackend.iconFont
+-                                                font.pixelSize: window.s(20)
+-                                                color: favoriteButton.isFavorite ? (Festive.decorations ? Festive.gold : ThemeBackend.primary) : ThemeBackend.text
+-                                                style: Text.Outline
+-                                                styleColor: Qt.rgba(0, 0, 0, 0.45)
+-                                            }
+-
+-                                            MouseArea {
+-                                                id: favoriteMouse
+-                                                anchors.fill: parent
+-                                                hoverEnabled: true
+-                                                enabled: !window.isApplying
+-                                                cursorShape: Qt.PointingHandCursor
+-                                                onClicked: window.toggleFavorite(delegateRoot.safeFileName)
+-                                            }
+-                                        }
++                            }
 +                            Timer {
 +                                id: imageRetryTimer
 +                                interval: 300
@@ -2094,14 +2264,21 @@
 +                                        let currentSrc = paperImage.source;
 +                                        paperImage.source = "";
 +                                        paperImage.source = currentSrc;
-@@ -2438,0 +1425 @@
+@@ -2597,0 +1424,3 @@
++                            }
 +                            transform: Matrix4x4 { property real s: -window.skewFactor; matrix: Qt.matrix4x4(1, s, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1) }
-@@ -2442,5 +1429,8 @@
--                            id: cardChristmasLoader
--                            anchors.fill: parent
--                            active: Festive.decorations && delegateRoot.isVisuallyEnlarged && index === view.decorSettledIndex
--                            opacity: status === Loader.Ready ? 1.0 : 0.0
--                            Behavior on opacity { enabled: !delegateRoot.isPooled; NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
++                        }
+@@ -2599,9 +1428,12 @@
+-                                Loader {
+-                                    id: resolutionBadgeLoader
+-                                    active: delegateRoot.isCurrent && index === view.decorSettledIndex && window.currentFilter === "Search" && window.hasSearched && model.bucket === "Search"
+-                                    anchors.left: parent ? parent.left : undefined
+-                                    anchors.top: parent ? parent.top : undefined
+-                                    anchors.leftMargin: window.s(4)
+-                                    anchors.topMargin: window.s(10)
+-                                    sourceComponent: resolutionBadgeComponent
+-                                    property string fileNameKey: delegateRoot.safeFileName
++                        Loader {
 +                            id: previewOutputLoader
 +                            anchors.centerIn: parent ? parent : undefined
 +                            anchors.horizontalCenterOffset: window.s(-50)
@@ -2110,29 +2287,11 @@
 +                            active: delegateRoot.isPlayingVideo
 +                            visible: delegateRoot.isPlayingVideo && window.previewPlaying
 +                            transform: Matrix4x4 { property real s: -window.skewFactor; matrix: Qt.matrix4x4(1, s, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1) }
-@@ -2448,7 +1438,2 @@
--                                WallpaperCardChristmasDecor {
--                                    host: window
--                                    cardRadius: delegateRoot.dynamicRadius
--                                    skewFactor: window.skewFactor
--                                    restWidth: window.itemWidth * 1.5 + window.s(4) - 2 * window.borderWidth
--                                    restHeight: window.itemHeight + window.s(30) - 2 * window.borderWidth
--                                    running: window.christmasRunning && delegateRoot.isVisuallyEnlarged
++                            sourceComponent: Component {
 +                                VideoOutput {
 +                                    fillMode: VideoOutput.PreserveAspectCrop
-@@ -2459,12 +1444,15 @@
--                        Item {
--                            id: favoriteButton
--                            visible: window.currentFilter !== "Search" && delegateRoot.isCurrent
--                            readonly property bool isFavorite: visible && window.favoriteKeys[window.getCleanBaseName(delegateRoot.safeFileName)] === true
--                            anchors.left: parent ? parent.left : undefined
--                            anchors.top: parent ? parent.top : undefined
--                            anchors.leftMargin: window.s(4)
--                            anchors.topMargin: window.s(8)
--                            width: window.s(30)
--                            height: window.s(30)
--                            scale: favoriteMouse.pressed ? 0.9 : (favoriteMouse.containsMouse ? 1.15 : 1.0)
--                            Behavior on scale { NumberAnimation { duration: 200; easing.type: Easing.OutQuint } }
+@@ -2610,0 +1443,18 @@
++
 +                        IconButton {
 +                            glassShadow: 0
 +                            id: videoActionButton
@@ -2148,40 +2307,24 @@
 +                            Behavior on opacity { NumberAnimation { duration: 250 } }
 +                            enabled: !window.isApplying
 +                            onClicked: delegateRoot.toggleVideoPlay()
-@@ -2471,0 +1460,2 @@
++                            transform: Matrix4x4 { property real s: -window.skewFactor; matrix: Qt.matrix4x4(1, s, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1) }
 +                        }
-+                    }
-@@ -2473,30 +1463,10 @@
--                            Loader {
--                                active: Festive.decorations && favoriteButton.isFavorite
--                                anchors.centerIn: parent
--                                width: favoriteButton.width + 18 * Math.max(0.5, favoriteButton.height / 30)
--                                height: width
--                                sourceComponent: Component {
--                                    WallpaperControlGlow {
--                                        anchors.fill: parent
--                                        targetWidth: favoriteButton.width
--                                        targetHeight: favoriteButton.height
--                                        padX: 18 * Math.max(0.5, favoriteButton.height / 30)
--                                        padY: 18 * Math.max(0.5, favoriteButton.height / 30)
--                                        tintColor: Festive.gold
--                                        active: true
--                                        running: window.christmasRunning && favoriteButton.visible
--                                        peakAlpha: 0.45
--                                        midAlpha: 0.18
--                                    }
--                                }
--                            }
--
--                            Text {
--                                anchors.centerIn: parent
--                                text: favoriteButton.isFavorite ? "󰓎" : "󰓒"
--                                font.family: ThemeBackend.iconFont
--                                font.pixelSize: window.s(20)
--                                color: favoriteButton.isFavorite ? (Festive.decorations ? Festive.gold : ThemeBackend.primary) : ThemeBackend.text
--                                style: Text.Outline
--                                styleColor: Qt.rgba(0, 0, 0, 0.45)
--                            }
+@@ -2612,4 +1461,0 @@
+-                }
+-            }
+-        }
+-    }
+@@ -2617,10 +1463,10 @@
+-    Loader {
+-        id: styleLoader
+-        anchors.fill: parent
+-        active: !window.isClassic && (window.visible || window.isExiting)
+-        opacity: window.isReady ? 1.0 : 0.0
+-        scale: window.isReady ? 1.0 : 0.97
+-        Behavior on opacity { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
+-        Behavior on scale { NumberAnimation { duration: 650; easing.type: Easing.OutQuint } }
+-        sourceComponent: window.pickerStyle === "grid" ? gridStyleComponent : galleryStyleComponent
+-    }
 +                    Rectangle {
 +                        anchors.bottom: delegateRoot.isRandom ? undefined : parent.bottom
 +                        anchors.verticalCenter: delegateRoot.isRandom ? parent.verticalCenter : undefined
@@ -2192,15 +2335,11 @@
 +                        radius: window.s(8)
 +                        visible: (delegateRoot.isRandom || delegateRoot.isCurrent) && titleText.text !== ""
 +                        color: Qt.alpha(ThemeBackend.base, 0.9)
-@@ -2504,8 +1474,12 @@
--                            MouseArea {
--                                id: favoriteMouse
--                                anchors.fill: parent
--                                hoverEnabled: true
--                                enabled: !window.isApplying
--                                cursorShape: Qt.PointingHandCursor
--                                onClicked: window.toggleFavorite(delegateRoot.safeFileName)
--                            }
+@@ -2628,4 +1474,14 @@
+-    Component {
+-        id: gridStyleComponent
+-        WallpaperGridStyle { host: window }
+-    }
 +                        Text {
 +                            id: titleText
 +                            anchors.fill: parent
@@ -2213,18 +2352,12 @@
 +                            horizontalAlignment: Text.AlignHCenter
 +                            verticalAlignment: Text.AlignVCenter
 +                            elide: Text.ElideRight
-@@ -2512,0 +1487 @@
++                        }
 +                    }
-@@ -2514,9 +1489,22 @@
--                        Loader {
--                            id: resolutionBadgeLoader
--                            active: delegateRoot.isCurrent && index === view.decorSettledIndex && window.currentFilter === "Search" && window.hasSearched && model.bucket === "Search"
--                            anchors.left: parent ? parent.left : undefined
--                            anchors.top: parent ? parent.top : undefined
--                            anchors.leftMargin: window.s(4)
--                            anchors.topMargin: window.s(10)
--                            sourceComponent: resolutionBadgeComponent
--                            property string fileNameKey: delegateRoot.safeFileName
+@@ -2633,3 +1489,42 @@
+-    Component {
+-        id: galleryStyleComponent
+-        WallpaperGalleryStyle { host: window }
 +                    Item {
 +                        id: favoriteButton
 +                        readonly property bool isFavorite: window.favoriteKeys[window.getCleanBaseName(delegateRoot.safeFileName)] === true
@@ -2247,55 +2380,38 @@
 +                            color: favoriteButton.isFavorite ? ThemeBackend.primary : ThemeBackend.text
 +                            style: Text.Outline
 +                            styleColor: Qt.rgba(0, 0, 0, 0.45)
-@@ -2525 +1513,2 @@
--                        Rectangle {
++                        }
++
 +                        MouseArea {
 +                            id: favoriteMouse
-@@ -2527,2 +1516,4 @@
--                            radius: delegateRoot.dynamicRadius
--                            color: "transparent"
++                            anchors.fill: parent
 +                            hoverEnabled: true
 +                            enabled: !window.isApplying
 +                            cursorShape: Qt.PointingHandCursor
 +                            onClicked: window.toggleFavorite(delegateRoot.safeFileName)
-@@ -2530,0 +1522,6 @@
++                        }
++                    }
 +
 +                    Rectangle {
 +                        anchors.fill: parent
 +                        radius: delegateRoot.dynamicRadius
 +                        color: "transparent"
 +                    }
-@@ -2536,21 +1532,0 @@
--    Loader {
--        id: styleLoader
--        anchors.fill: parent
--        active: !window.isClassic
--        opacity: window.isReady ? 1.0 : 0.0
--        scale: window.isReady ? 1.0 : 0.97
--        Behavior on opacity { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
--        Behavior on scale { NumberAnimation { duration: 650; easing.type: Easing.OutQuint } }
--        sourceComponent: window.pickerStyle === "grid" ? gridStyleComponent : galleryStyleComponent
--    }
--
--    Component {
--        id: gridStyleComponent
--        WallpaperGridStyle { host: window }
--    }
--
--    Component {
--        id: galleryStyleComponent
--        WallpaperGalleryStyle { host: window }
--    }
--
-@@ -2559 +1535 @@
++                }
++            }
++        }
+@@ -2640 +1535 @@
 -        anchors.topMargin: window.isReady ? window.toolbarTopMargin : window.s(-75)
 +        anchors.topMargin: window.isReady ? window.s(65) : window.s(-75)
-@@ -2564 +1540 @@
+@@ -2645,3 +1540 @@
 -        color: window.toolbarOnArc ? "transparent" : Qt.alpha(Festive.decorations ? Qt.tint(ThemeBackend.base, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.12)) : ThemeBackend.base, ThemeBackend.elementOpacity)
+-        readonly property Item glassBackdropItem: filterBarBlur
+-        onYChanged: filterBarBlur.pokeTrack()
 +        color: Qt.alpha(ThemeBackend.base, ThemeBackend.elementOpacity)
-@@ -2567 +1542,0 @@
--            visible: !window.toolbarOnArc
-@@ -2573,13 +1547,0 @@
+@@ -2650,2 +1542,0 @@
+-            id: filterBarBlur
+-            surfaceEnabled: window.visible && !window.toolbarOnArc
+@@ -2657,13 +1547,0 @@
 -        Loader {
 -            id: barChristmasUnderLoader
 -            anchors.fill: parent
@@ -2309,22 +2425,35 @@
 -            }
 -        }
 -
-@@ -2587 +1549 @@
+@@ -2671 +1549 @@
 -            id: filterRow; z: 1; anchors.centerIn: parent ? parent : undefined; spacing: window.s(8)
 +            id: filterRow; anchors.centerIn: parent ? parent : undefined; spacing: window.s(8)
-@@ -2591 +1552,0 @@
+@@ -2675 +1552,0 @@
 -                transform: Translate { x: window.arcShift(notifDrawer, 0); y: window.arcShift(notifDrawer, 1) }
-@@ -2595 +1556 @@
+@@ -2679 +1556 @@
 -                color: Qt.alpha(Festive.decorations ? Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.12)) : ThemeBackend.surface0, ThemeBackend.elementOpacity)
 +                color: Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity)
-@@ -2610 +1571 @@
--                        accentColor: Festive.decorations ? Festive.gold : ThemeBackend.text
+@@ -2690 +1567 @@
+-                    Loader {
++                    LoaderIcon {
+@@ -2694,9 +1571,3 @@
+-                        active: window.visible && window.showSpinner && window.showNotification
+-                        sourceComponent: Component {
+-                            LoaderIcon {
+-                                anchors.fill: parent
+-                                accentColor: Festive.decorations ? Festive.gold : ThemeBackend.text
+-                                running: window.showSpinner && window.showNotification
+-                                morphSpeed: 1.2
+-                            }
+-                        }
 +                        accentColor: ThemeBackend.text
-@@ -2624,2 +1585 @@
++                        running: window.showSpinner && window.showNotification
++                        morphSpeed: 1.2
+@@ -2714,2 +1585 @@
 -                id: monitorDrawer; visible: monitorSelector.monitors.length > 1; height: window.s(34)
 -                transform: Translate { x: window.arcShift(monitorDrawer, 0); y: window.arcShift(monitorDrawer, 1) }
 +                id: monitorDrawer; visible: !window.pickerOutput && monitorSelector.monitors.length > 1; height: window.s(34)
-@@ -2629,8 +1589 @@
+@@ -2719,8 +1589 @@
 -                color: Qt.alpha(
 -                    Festive.decorations
 -                        ? (window.isMonitorSelectorOpen
@@ -2334,26 +2463,66 @@
 -                    ThemeBackend.elementOpacity
 -                )
 +                color: Qt.alpha(window.isMonitorSelectorOpen ? ThemeBackend.surface2 : ThemeBackend.surface0, ThemeBackend.elementOpacity)
-@@ -2648 +1601 @@
+@@ -2738 +1601 @@
 -                    textColor: window.isMonitorSelectorOpen ? (Festive.decorations ? Festive.gold : ThemeBackend.text) : ThemeBackend.subtext0
 +                    textColor: window.isMonitorSelectorOpen ? ThemeBackend.text : ThemeBackend.subtext0
-@@ -2680,3 +1632,0 @@
+@@ -2770,3 +1632,0 @@
 -                    activeColor: Festive.decorations ? Festive.green : ThemeBackend.text
 -                    activeTextColor: Festive.decorations ? Festive.cream : ThemeBackend.base
 -                    inactiveColor: Festive.decorations ? Qt.tint(ThemeBackend.surface1, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.12)) : ThemeBackend.surface1
-@@ -2689,2 +1638,0 @@
+@@ -2779,7 +1639 @@
 -                    id: filterDelegate
+-                    readonly property bool isHistory: modelData.name === "History"
+-                    readonly property bool isIconFilter: modelData.icon !== ""
+-                    readonly property bool isColorFilter: modelData.hex !== ""
+-                    readonly property real recentExtraWidth: recentModeHostLoader.item ? recentModeHostLoader.item.width : 0
 -                    transform: Translate { x: window.arcShift(filterDelegate, 0); y: window.arcShift(filterDelegate, 1) }
-@@ -2694,25 +1641,0 @@
+-                    width: isHistory ? (window.s(34) + recentExtraWidth) : ((isIconFilter || isColorFilter) ? window.s(34) : (filterItemLoader.item ? filterItemLoader.item.implicitWidth : window.s(34)))
++                    width: (modelData.name === "Video" || modelData.name === "All" || modelData.name === "Favorites") ? window.s(34) : (modelData.name === "History" ? window.s(34) + recentModeContainer.width : (modelData.hex === "" ? filterText.contentWidth + window.s(16) : window.s(34)))
+@@ -2788,8 +1642,34 @@
 -                    Loader {
 -                        id: filterBtnGlowLoader
--                        active: Festive.decorations && window.currentFilter === modelData.name && modelData.hex === ""
+-                        active: Festive.decorations && window.currentFilter === modelData.name && !filterDelegate.isColorFilter
 -                        readonly property real cu: Math.max(0.5, filterDelegate.height / 34)
--                        readonly property real btnW: (modelData.name === "Video" || modelData.name === "All" || modelData.name === "Favorites" || modelData.name === "History") ? window.s(34) : filterDelegate.width
+-                        readonly property real btnW: filterDelegate.isIconFilter ? window.s(34) : filterDelegate.width
 -                        width: btnW + 26 * cu
 -                        height: filterDelegate.height + 22 * cu
 -                        x: (btnW - width) / 2
--                        anchors.verticalCenter: parent.verticalCenter
++                    IconButton {
++                        glassShadow: 0
++                        visible: modelData.name === "All"
++                        anchors.fill: parent
++                        size: window.s(34)
++                        cornerRadius: window.s(10)
++                        buttonIcon: "󰕰"
++                        iconFontSize: window.s(15)
++                        accentColor: window.currentFilter === modelData.name ? ThemeBackend.surface2 : ThemeBackend.surface0
++                        bgOpacity: ThemeBackend.elementOpacity
++                        textColor: window.currentFilter === modelData.name ? ThemeBackend.text : ThemeBackend.subtext0
++                        action_highlight: window.currentFilter === modelData.name
++                        onClicked: window.setFilter(modelData.name)
++                    }
++
++                    IconButton {
++                        glassShadow: 0
++                        visible: modelData.name === "Favorites"
++                        anchors.fill: parent
++                        size: window.s(34)
++                        cornerRadius: window.s(10)
++                        buttonIcon: "󰓎"
++                        iconFontSize: window.s(16)
++                        accentColor: window.currentFilter === modelData.name ? ThemeBackend.surface2 : ThemeBackend.surface0
++                        bgOpacity: ThemeBackend.elementOpacity
++                        textColor: window.currentFilter === modelData.name ? ThemeBackend.text : ThemeBackend.subtext0
++                        action_highlight: window.currentFilter === modelData.name
++                        onClicked: window.setFilter(modelData.name)
++                    }
++
++                    IconButton {
++                        glassShadow: 0
++                        visible: modelData.name === "History"
++                        anchors.left: parent.left
+@@ -2797,14 +1677,11 @@
 -                        sourceComponent: Component {
 -                            WallpaperControlGlow {
 -                                anchors.fill: parent
@@ -2368,157 +2537,314 @@
 -                                midAlpha: 0.16
 -                            }
 -                        }
--                    }
--
-@@ -2727,3 +1650 @@
--                        accentColor: Festive.decorations
--                            ? (window.currentFilter === modelData.name ? Festive.green : Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.10)))
--                            : (window.currentFilter === modelData.name ? ThemeBackend.surface2 : ThemeBackend.surface0)
++                        width: window.s(34)
++                        height: window.s(34)
++                        size: window.s(34)
++                        cornerRadius: window.s(10)
++                        buttonIcon: "󰦛"
++                        iconFontSize: window.s(16)
 +                        accentColor: window.currentFilter === modelData.name ? ThemeBackend.surface2 : ThemeBackend.surface0
-@@ -2731 +1652 @@
--                        textColor: window.currentFilter === modelData.name ? (Festive.decorations && !ThemeBackend.liquidGlass ? Festive.cream : ThemeBackend.text) : ThemeBackend.subtext0
++                        bgOpacity: ThemeBackend.elementOpacity
 +                        textColor: window.currentFilter === modelData.name ? ThemeBackend.text : ThemeBackend.subtext0
-@@ -2744,3 +1665 @@
--                        accentColor: Festive.decorations
--                            ? (window.currentFilter === modelData.name ? Festive.green : Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.10)))
--                            : (window.currentFilter === modelData.name ? ThemeBackend.surface2 : ThemeBackend.surface0)
-+                        accentColor: window.currentFilter === modelData.name ? ThemeBackend.surface2 : ThemeBackend.surface0
-@@ -2748 +1667 @@
--                        textColor: window.currentFilter === modelData.name ? (Festive.decorations && !ThemeBackend.liquidGlass ? Festive.cream : ThemeBackend.text) : ThemeBackend.subtext0
-+                        textColor: window.currentFilter === modelData.name ? ThemeBackend.text : ThemeBackend.subtext0
-@@ -2764,3 +1683 @@
--                        accentColor: Festive.decorations
--                            ? (window.currentFilter === modelData.name ? Festive.green : Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.10)))
--                            : (window.currentFilter === modelData.name ? ThemeBackend.surface2 : ThemeBackend.surface0)
-+                        accentColor: window.currentFilter === modelData.name ? ThemeBackend.surface2 : ThemeBackend.surface0
-@@ -2768 +1685 @@
--                        textColor: window.currentFilter === modelData.name ? (Festive.decorations && !ThemeBackend.liquidGlass ? Festive.cream : ThemeBackend.text) : ThemeBackend.subtext0
-+                        textColor: window.currentFilter === modelData.name ? ThemeBackend.text : ThemeBackend.subtext0
-@@ -2778 +1695 @@
--                        clip: !Festive.decorations || width < (window.s(8) + recentModeSwitch.width - 0.5)
++                        action_highlight: window.currentFilter === modelData.name
++                        onClicked: window.setFilter(modelData.name)
+@@ -2813,3 +1690,8 @@
+-                    Loader {
+-                        id: filterItemLoader
+-                        anchors.left: parent.left
++                    Item {
++                        id: recentModeContainer
++                        property bool shouldShow: modelData.name === "History" && window.currentFilter === "History"
++                        width: shouldShow ? window.s(8) + recentModeSwitch.width : 0
++                        height: window.s(34)
 +                        clip: true
-@@ -2784,49 +1700,0 @@
--                        readonly property var activeSwitchSegment: {
--                            let opts = recentModeSwitch.options;
--                            let count = opts ? opts.length : 0;
--                            let idx = recentModeSwitch.currentIndex;
--                            let totalW = recentModeSwitch.width;
--                            if (count <= 0 || idx < 0 || idx >= count || totalW <= 0) {
--                                return { x: 0, w: 0 };
--                            }
--                            let alloc = recentModeSwitch.allocatedWidths;
--                            let hasAlloc = alloc && alloc.length === count;
--                            let segW = hasAlloc ? alloc[idx] : (totalW / count);
--                            let before = 0;
--                            for (let i = 0; i < idx; i++) {
--                                before += hasAlloc ? alloc[i] : (totalW / count);
--                            }
--                            let segX = I18n.rtl ? Math.max(0, totalW - before - segW) : before;
--                            return { x: segX, w: segW };
--                        }
--
--                        Loader {
--                            id: switchGlowLoader
--                            active: Festive.decorations
--                            visible: recentModeContainer.visible && recentModeSwitch.opacity > 0.01
--                            opacity: recentModeSwitch.opacity
--                            readonly property real cu: Math.max(0.5, recentModeSwitch.height / 34)
--                            property real glideX: recentModeContainer.activeSwitchSegment.x
--                            property real glideW: recentModeContainer.activeSwitchSegment.w
--                            Behavior on glideX { NumberAnimation { duration: 250; easing.type: Easing.OutExpo } }
--                            Behavior on glideW { NumberAnimation { duration: 250; easing.type: Easing.OutExpo } }
--                            width: glideW + 38 * cu
--                            height: recentModeSwitch.height + 24 * cu
--                            x: recentModeSwitch.x + glideX - 19 * cu
--                            anchors.verticalCenter: recentModeSwitch.verticalCenter
--                            sourceComponent: Component {
--                                WallpaperControlGlow {
--                                    anchors.fill: parent
--                                    targetWidth: switchGlowLoader.glideW
--                                    targetHeight: recentModeSwitch.height
--                                    padX: 38 * switchGlowLoader.cu
--                                    padY: 24 * switchGlowLoader.cu
--                                    tintColor: Qt.tint(Festive.green, Qt.rgba(Festive.gold.r, Festive.gold.g, Festive.gold.b, 0.28))
--                                    active: true
--                                    running: window.christmasRunning && recentModeContainer.shouldShow
--                                    peakAlpha: 0.38
--                                    midAlpha: 0.17
--                                }
--                            }
--                        }
--
-@@ -2847 +1715 @@
--                            baseColor: Festive.decorations ? Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.red.r, Festive.red.g, Festive.red.b, 0.18)) : ThemeBackend.surface0
++                        visible: width > 0.1
++                        anchors.right: parent.right
+@@ -2817,4 +1699 @@
+-                        width: filterDelegate.isHistory ? window.s(34) : parent.width
+-                        height: parent.height
+-                        sourceComponent: filterDelegate.isIconFilter ? iconFilterComp : (filterDelegate.isColorFilter ? colorFilterComp : textFilterComp)
+-                    }
++                        Behavior on width { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
+@@ -2822,12 +1701,15 @@
+-                    Component {
+-                        id: iconFilterComp
+-                        IconButton {
+-                            glassShadow: 0
+-                            anchors.fill: parent
+-                            size: window.s(34)
+-                            cornerRadius: window.s(10)
+-                            buttonIcon: modelData.icon
+-                            iconFontSize: window.s(modelData.iconSize)
+-                            accentColor: Festive.decorations
+-                                ? (window.currentFilter === modelData.name ? Festive.green : Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.10)))
+-                                : (window.currentFilter === modelData.name ? ThemeBackend.surface2 : ThemeBackend.surface0)
++                        Switch {
++                            id: recentModeSwitch
++                            anchors.right: parent.right
++                            anchors.verticalCenter: parent.verticalCenter
++                            width: implicitWidth
++                            height: window.s(34)
++                            horizontalPadding: window.s(12)
++                            opacity: recentModeContainer.shouldShow ? 1.0 : 0.0
++                            Behavior on opacity { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
++                            options: [I18n.t("wallpaper.notifications.history"), I18n.t("wallpaper.notifications.recently_added", "Recently added")]
++                            currentIndex: window.recentMode === "added" ? 1 : 0
++                            enabled: !window.isApplying
++                            cornerRadius: ThemeBackend.borderRadius
++                            fontPixelSize: window.s(12)
 +                            baseColor: ThemeBackend.surface0
-@@ -2849 +1717 @@
--                            accentColor: Festive.decorations ? Festive.green : ThemeBackend.mauve
+@@ -2835,3 +1717,6 @@
+-                            textColor: window.currentFilter === modelData.name ? (Festive.decorations && !ThemeBackend.liquidGlass ? Festive.cream : ThemeBackend.text) : ThemeBackend.subtext0
+-                            action_highlight: window.currentFilter === modelData.name
+-                            onClicked: window.setFilter(modelData.name)
 +                            accentColor: ThemeBackend.mauve
-@@ -2851 +1719 @@
--                            activeTextColor: Festive.decorations ? Festive.cream : ThemeBackend.crust
++                            textColor: ThemeBackend.subtext0
 +                            activeTextColor: ThemeBackend.crust
-@@ -2856,17 +1723,0 @@
++                            onValueChanged: function(index, value) {
++                                window.recentMode = index === 1 ? "added" : "applied";
++                            }
+@@ -2841,3 +1726,37 @@
+-                    Component {
+-                        id: colorFilterComp
+-                        Rectangle {
++                    IconButton {
++                        glassShadow: 0
++                        visible: modelData.name === "Video"
++                        anchors.fill: parent
++                        size: window.s(34)
++                        cornerRadius: window.s(10)
++                        buttonIcon: "󰐊"
++                        iconFontSize: window.s(14)
++                        accentColor: window.currentFilter === modelData.name ? ThemeBackend.surface2 : ThemeBackend.surface0
++                        bgOpacity: ThemeBackend.elementOpacity
++                        textColor: window.currentFilter === modelData.name ? ThemeBackend.text : ThemeBackend.subtext0
++                        action_highlight: window.currentFilter === modelData.name
++                        onClicked: window.setFilter(modelData.name)
++                    }
++
++                    Rectangle {
++                        visible: modelData.hex === "" && modelData.name !== "Video" && modelData.name !== "All" && modelData.name !== "Favorites" && modelData.name !== "History"
++                        anchors.fill: parent
++                        radius: ThemeBackend.borderRadius
++                        color: Qt.alpha(window.currentFilter === modelData.name ? ThemeBackend.surface2 : (filterMouse.containsMouse ? ThemeBackend.surface1 : ThemeBackend.surface0), ThemeBackend.elementOpacity)
++                        scale: window.currentFilter === modelData.name ? 1.05 : (filterMouse.containsMouse ? 1.03 : 1.0)
++                        Behavior on scale { NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
++                        Behavior on color { ColorAnimation { duration: 250 } }
++
++                        Text {
++                            id: filterText
++                            text: modelData.label
++                            anchors.centerIn: parent
++                            color: window.currentFilter === modelData.name ? ThemeBackend.text : ThemeBackend.subtext0
++                            font.family: ThemeBackend.fontFamily
++                            font.pixelSize: window.s(12)
++                            font.bold: window.currentFilter === modelData.name
++                            Behavior on color { ColorAnimation { duration: 250 } }
++                        }
++
++                        MouseArea {
++                            id: filterMouse
+@@ -2845,13 +1764,4 @@
+-                            radius: ThemeBackend.borderRadius
+-                            color: modelData.hex
+-                            scale: window.currentFilter === modelData.name ? 1.05 : (colorMouse.containsMouse ? 1.03 : 1.0)
+-                            Behavior on scale { NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
 -
--                        Loader {
--                            id: switchDecorLoader
--                            active: Festive.decorations
--                            visible: recentModeContainer.visible && recentModeSwitch.opacity > 0.01
--                            opacity: recentModeSwitch.opacity
--                            anchors.fill: recentModeSwitch
--                            sourceComponent: Component {
--                                WallpaperSwitchChristmasDecor {
--                                    anchors.fill: parent
--                                    segX: recentModeContainer.activeSwitchSegment.x
--                                    segW: recentModeContainer.activeSwitchSegment.w
--                                    running: window.christmasRunning && recentModeContainer.shouldShow
--                                    cornerRadius: recentModeSwitch.cornerRadius
+-                            MouseArea {
+-                                id: colorMouse
+-                                anchors.fill: parent
+-                                hoverEnabled: true
+-                                enabled: !window.isApplying
+-                                cursorShape: Qt.PointingHandCursor
+-                                onClicked: window.setFilter(modelData.name)
+-                            }
++                            hoverEnabled: true
++                            enabled: !window.isApplying
++                            cursorShape: Qt.PointingHandCursor
++                            onClicked: window.setFilter(modelData.name)
+@@ -2861,10 +1771,7 @@
+-                    Component {
+-                        id: textFilterComp
+-                        Rectangle {
+-                            anchors.fill: parent
+-                            implicitWidth: filterText.contentWidth + window.s(16)
+-                            radius: ThemeBackend.borderRadius
+-                            color: Qt.alpha(window.currentFilter === modelData.name ? ThemeBackend.surface2 : (filterMouse.containsMouse ? ThemeBackend.surface1 : ThemeBackend.surface0), ThemeBackend.elementOpacity)
+-                            scale: window.currentFilter === modelData.name ? 1.05 : (filterMouse.containsMouse ? 1.03 : 1.0)
+-                            Behavior on scale { NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
+-                            Behavior on color { ColorAnimation { duration: 250 } }
++                    Rectangle {
++                        visible: modelData.hex !== ""
++                        anchors.fill: parent
++                        radius: ThemeBackend.borderRadius
++                        color: modelData.hex
++                        scale: window.currentFilter === modelData.name ? 1.05 : (colorMouse.containsMouse ? 1.03 : 1.0)
++                        Behavior on scale { NumberAnimation { duration: 250; easing.type: Easing.OutQuint } }
+@@ -2872,10 +1779 @@
+-                            Text {
+-                                id: filterText
+-                                text: modelData.label
+-                                anchors.centerIn: parent
+-                                color: window.currentFilter === modelData.name ? ThemeBackend.text : ThemeBackend.subtext0
+-                                font.family: ThemeBackend.fontFamily
+-                                font.pixelSize: window.s(12)
+-                                font.bold: window.currentFilter === modelData.name
+-                                Behavior on color { ColorAnimation { duration: 250 } }
+-                            }
++                        Accessible.name: modelData.label
+@@ -2883,8 +1781,7 @@
+-                            MouseArea {
+-                                id: filterMouse
+-                                anchors.fill: parent
+-                                hoverEnabled: true
+-                                enabled: !window.isApplying
+-                                cursorShape: Qt.PointingHandCursor
+-                                onClicked: window.setFilter(modelData.name)
+-                            }
++                        MouseArea {
++                            id: colorMouse
++                            anchors.fill: parent
++                            hoverEnabled: true
++                            enabled: !window.isApplying
++                            cursorShape: Qt.PointingHandCursor
++                            onClicked: window.setFilter(modelData.name)
+@@ -2892,0 +1790,2 @@
++                }
++            }
+@@ -2894,122 +1793,39 @@
+-                    Loader {
+-                        id: recentModeHostLoader
+-                        active: filterDelegate.isHistory
+-                        anchors.right: parent.right
+-                        anchors.verticalCenter: parent.verticalCenter
+-                        height: window.s(34)
+-                        sourceComponent: Component {
+-                            Item {
+-                                id: recentModeContainer
+-                                property bool shouldShow: window.currentFilter === "History"
+-                                readonly property real switchWidth: recentModeSwitchLoader.item ? recentModeSwitchLoader.item.width : 0
+-                                width: shouldShow ? (window.s(8) + switchWidth) : 0
+-                                height: window.s(34)
+-                                clip: !Festive.decorations || width < (window.s(8) + switchWidth - 0.5)
+-                                visible: width > 0.1
+-                                Behavior on width { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
+-
+-                                Loader {
+-                                    id: recentModeSwitchLoader
+-                                    active: recentModeContainer.shouldShow || recentModeContainer.width > 0.1
+-                                    anchors.right: parent.right
+-                                    anchors.verticalCenter: parent.verticalCenter
+-                                    height: window.s(34)
+-                                    sourceComponent: Component {
+-                                        Item {
+-                                            id: switchWrapper
+-                                            width: recentModeSwitch.width
+-                                            height: window.s(34)
+-
+-                                            readonly property var activeSwitchSegment: {
+-                                                let opts = recentModeSwitch.options;
+-                                                let count = opts ? opts.length : 0;
+-                                                let idx = recentModeSwitch.currentIndex;
+-                                                let totalW = recentModeSwitch.width;
+-                                                if (count <= 0 || idx < 0 || idx >= count || totalW <= 0) {
+-                                                    return { x: 0, w: 0 };
+-                                                }
+-                                                let alloc = recentModeSwitch.allocatedWidths;
+-                                                let hasAlloc = alloc && alloc.length === count;
+-                                                let segW = hasAlloc ? alloc[idx] : (totalW / count);
+-                                                let before = 0;
+-                                                for (let i = 0; i < idx; i++) {
+-                                                    before += hasAlloc ? alloc[i] : (totalW / count);
+-                                                }
+-                                                let segX = I18n.rtl ? Math.max(0, totalW - before - segW) : before;
+-                                                return { x: segX, w: segW };
+-                                            }
+-
+-                                            Loader {
+-                                                id: switchGlowLoader
+-                                                active: Festive.decorations
+-                                                visible: recentModeContainer.visible && recentModeSwitch.opacity > 0.01
+-                                                opacity: recentModeSwitch.opacity
+-                                                readonly property real cu: Math.max(0.5, recentModeSwitch.height / 34)
+-                                                property real glideX: switchWrapper.activeSwitchSegment.x
+-                                                property real glideW: switchWrapper.activeSwitchSegment.w
+-                                                Behavior on glideX { NumberAnimation { duration: 250; easing.type: Easing.OutExpo } }
+-                                                Behavior on glideW { NumberAnimation { duration: 250; easing.type: Easing.OutExpo } }
+-                                                width: glideW + 38 * cu
+-                                                height: recentModeSwitch.height + 24 * cu
+-                                                x: recentModeSwitch.x + glideX - 19 * cu
+-                                                anchors.verticalCenter: recentModeSwitch.verticalCenter
+-                                                sourceComponent: Component {
+-                                                    WallpaperControlGlow {
+-                                                        anchors.fill: parent
+-                                                        targetWidth: switchGlowLoader.glideW
+-                                                        targetHeight: recentModeSwitch.height
+-                                                        padX: 38 * switchGlowLoader.cu
+-                                                        padY: 24 * switchGlowLoader.cu
+-                                                        tintColor: Qt.tint(Festive.green, Qt.rgba(Festive.gold.r, Festive.gold.g, Festive.gold.b, 0.28))
+-                                                        active: true
+-                                                        running: window.christmasRunning && recentModeContainer.shouldShow
+-                                                        peakAlpha: 0.38
+-                                                        midAlpha: 0.17
+-                                                    }
+-                                                }
+-                                            }
+-
+-                                            Switch {
+-                                                id: recentModeSwitch
+-                                                anchors.right: parent.right
+-                                                anchors.verticalCenter: parent.verticalCenter
+-                                                width: implicitWidth
+-                                                height: window.s(34)
+-                                                horizontalPadding: window.s(12)
+-                                                opacity: recentModeContainer.shouldShow ? 1.0 : 0.0
+-                                                Behavior on opacity { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
+-                                                options: [I18n.t("wallpaper.notifications.history"), I18n.t("wallpaper.notifications.recently_added", "Recently added")]
+-                                                currentIndex: window.recentMode === "added" ? 1 : 0
+-                                                enabled: !window.isApplying
+-                                                cornerRadius: ThemeBackend.borderRadius
+-                                                fontPixelSize: window.s(12)
+-                                                baseColor: Festive.decorations ? Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.red.r, Festive.red.g, Festive.red.b, 0.18)) : ThemeBackend.surface0
+-                                                bgOpacity: ThemeBackend.elementOpacity
+-                                                accentColor: Festive.decorations ? Festive.green : ThemeBackend.mauve
+-                                                textColor: ThemeBackend.subtext0
+-                                                activeTextColor: Festive.decorations ? Festive.cream : ThemeBackend.crust
+-                                                onValueChanged: function(index, value) {
+-                                                    window.recentMode = index === 1 ? "added" : "applied";
+-                                                }
+-                                            }
+-
+-                                            Loader {
+-                                                id: switchDecorLoader
+-                                                active: Festive.decorations
+-                                                visible: recentModeContainer.visible && recentModeSwitch.opacity > 0.01
+-                                                opacity: recentModeSwitch.opacity
+-                                                anchors.fill: recentModeSwitch
+-                                                sourceComponent: Component {
+-                                                    WallpaperSwitchChristmasDecor {
+-                                                        anchors.fill: parent
+-                                                        segX: switchWrapper.activeSwitchSegment.x
+-                                                        segW: switchWrapper.activeSwitchSegment.w
+-                                                        running: window.christmasRunning && recentModeContainer.shouldShow
+-                                                        cornerRadius: recentModeSwitch.cornerRadius
+-                                                    }
+-                                                }
+-                                            }
+-                                        }
+-                                    }
 -                                }
 -                            }
--                        }
-@@ -2883,3 +1734 @@
--                        accentColor: Festive.decorations
--                            ? (window.currentFilter === modelData.name ? Festive.green : Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.10)))
--                            : (window.currentFilter === modelData.name ? ThemeBackend.surface2 : ThemeBackend.surface0)
-+                        accentColor: window.currentFilter === modelData.name ? ThemeBackend.surface2 : ThemeBackend.surface0
-@@ -2887 +1736 @@
--                        textColor: window.currentFilter === modelData.name ? (Festive.decorations && !ThemeBackend.liquidGlass ? Festive.cream : ThemeBackend.text) : ThemeBackend.subtext0
-+                        textColor: window.currentFilter === modelData.name ? ThemeBackend.text : ThemeBackend.subtext0
-@@ -2929,0 +1779,2 @@
-+                        Accessible.name: modelData.label
-+
-@@ -2943,6 +1794,3 @@
--                id: searchContainer
--                transform: Translate { x: window.arcShift(searchContainer, 0); y: window.arcShift(searchContainer, 1) }
--                property bool isSearchOpen: window.currentFilter === "Search"
--                property real openWidth: window.s(34) + window.s(6) + window.s(220) + window.s(6) + window.s(34)
--                property real closedWidth: window.s(34)
--                width: isSearchOpen ? openWidth : closedWidth
++            Item {
 +                id: searchControlContainer
 +                property bool shouldShow: window.currentFilter === "Search" && window.hasSearched
 +                width: shouldShow ? window.s(34) : 0
-@@ -2950 +1798,2 @@
--                clip: !Festive.decorations || width < (openWidth - 0.5)
++                height: window.s(34)
 +                clip: true
 +                visible: width > 0.1
-@@ -2954,19 +1803,29 @@
--                Loader {
--                    id: searchToggleGlowLoader
--                    active: Festive.decorations && searchContainer.isSearchOpen
--                    readonly property real cu: Math.max(0.5, searchToggleBtn.height / 34)
--                    anchors.centerIn: searchToggleBtn
--                    width: searchToggleBtn.width + 26 * cu
--                    height: searchToggleBtn.height + 22 * cu
--                    sourceComponent: Component {
--                        WallpaperControlGlow {
--                            anchors.fill: parent
--                            targetWidth: searchToggleBtn.width
--                            targetHeight: searchToggleBtn.height
--                            padX: 26 * searchToggleGlowLoader.cu
--                            padY: 22 * searchToggleGlowLoader.cu
--                            tintColor: Qt.tint(Festive.green, Qt.rgba(Festive.gold.r, Festive.gold.g, Festive.gold.b, 0.25))
--                            active: true
--                            running: window.christmasRunning
--                            peakAlpha: 0.36
--                            midAlpha: 0.16
++                anchors.verticalCenter: parent ? parent.verticalCenter : undefined
++                Behavior on width { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
++
 +                CanvasIconButton {
 +                    glassShadow: 0
 +                    id: searchControlBtn
@@ -2548,29 +2874,48 @@
 +                    onClicked: {
 +                        if (!window.isApplying) {
 +                            window.isSearchPaused = !window.isSearchPaused;
-@@ -2975,0 +1835,13 @@
-+            }
-+
-+            Item {
-+                id: searchContainer
-+                property bool isSearchOpen: window.currentFilter === "Search"
-+                property real openWidth: window.s(34) + window.s(6) + window.s(220) + window.s(6) + window.s(34)
-+                property real closedWidth: window.s(34)
+@@ -3023 +1838,0 @@
+-                transform: Translate { x: window.arcShift(searchContainer, 0); y: window.arcShift(searchContainer, 1) }
+@@ -3027 +1842,2 @@
+-                width: isSearchOpen ? openWidth : closedWidth
 +                visible: false
 +                width: 0
-+                height: window.s(34)
+@@ -3029 +1845 @@
+-                clip: !Festive.decorations || width < (openWidth - 0.5)
 +                clip: true
-+                anchors.verticalCenter: parent ? parent.verticalCenter : undefined
-+                Behavior on width { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
-@@ -2983,3 +1855 @@
+@@ -3033,23 +1848,0 @@
+-                Loader {
+-                    id: searchToggleGlowLoader
+-                    active: Festive.decorations && searchContainer.isSearchOpen
+-                    readonly property real cu: Math.max(0.5, searchToggleBtn.height / 34)
+-                    anchors.centerIn: searchToggleBtn
+-                    width: searchToggleBtn.width + 26 * cu
+-                    height: searchToggleBtn.height + 22 * cu
+-                    sourceComponent: Component {
+-                        WallpaperControlGlow {
+-                            anchors.fill: parent
+-                            targetWidth: searchToggleBtn.width
+-                            targetHeight: searchToggleBtn.height
+-                            padX: 26 * searchToggleGlowLoader.cu
+-                            padY: 22 * searchToggleGlowLoader.cu
+-                            tintColor: Qt.tint(Festive.green, Qt.rgba(Festive.gold.r, Festive.gold.g, Festive.gold.b, 0.25))
+-                            active: true
+-                            running: window.christmasRunning
+-                            peakAlpha: 0.36
+-                            midAlpha: 0.16
+-                        }
+-                    }
+-                }
+-
+@@ -3062,3 +1855 @@
 -                    accentColor: Festive.decorations
 -                        ? (searchContainer.isSearchOpen ? Festive.green : Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.10)))
 -                        : (searchContainer.isSearchOpen ? ThemeBackend.surface2 : ThemeBackend.surface0)
 +                    accentColor: searchContainer.isSearchOpen ? ThemeBackend.surface2 : ThemeBackend.surface0
-@@ -2987 +1857 @@
+@@ -3066 +1857 @@
 -                    textColor: searchContainer.isSearchOpen ? (Festive.decorations && !ThemeBackend.liquidGlass ? Festive.cream : ThemeBackend.text) : ThemeBackend.subtext0
 +                    textColor: searchContainer.isSearchOpen ? ThemeBackend.text : ThemeBackend.subtext0
-@@ -3011,27 +1880,0 @@
+@@ -3090,27 +1880,0 @@
 -                Loader {
 -                    id: searchGlowLoader
 -                    active: Festive.decorations
@@ -2598,17 +2943,17 @@
 -                    }
 -                }
 -
-@@ -3051,2 +1894,2 @@
+@@ -3130,2 +1894,2 @@
 -                    baseColor: Qt.alpha(Festive.decorations ? Qt.tint(ThemeBackend.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.16)) : ThemeBackend.surface0, ThemeBackend.elementOpacity)
 -                    borderColor: Festive.decorations ? (searchInput.hasFocus ? Festive.gold : Qt.alpha(Festive.red, 0.7)) : ThemeBackend.text
 +                    baseColor: Qt.alpha(ThemeBackend.surface0, ThemeBackend.elementOpacity)
 +                    borderColor: ThemeBackend.text
-@@ -3055 +1898 @@
+@@ -3134 +1898 @@
 -                    accentColor: Festive.decorations ? Festive.gold : ThemeBackend.text
 +                    accentColor: ThemeBackend.text
-@@ -3063 +1905,0 @@
+@@ -3142 +1905,0 @@
 -                        window.searchStatus = "idle";
-@@ -3075,17 +1916,0 @@
+@@ -3154,17 +1916,0 @@
 -                Loader {
 -                    id: searchDecorLoader
 -                    active: Festive.decorations
@@ -2626,13 +2971,13 @@
 -                    }
 -                }
 -
-@@ -3104 +1929 @@
+@@ -3183 +1929 @@
 -                    accentColor: Festive.decorations ? Festive.red : ThemeBackend.surface1
 +                    accentColor: ThemeBackend.surface1
-@@ -3106 +1931 @@
+@@ -3185 +1931 @@
 -                    textColor: Festive.decorations ? Festive.cream : ThemeBackend.text
 +                    textColor: ThemeBackend.text
-@@ -3131,13 +1955,0 @@
+@@ -3210,13 +1955,0 @@
 -
 -        Loader {
 -            id: barChristmasOverLoader
@@ -2646,17 +2991,40 @@
 -                }
 -            }
 -        }
-@@ -3147,5 +1958,0 @@
+@@ -3226,5 +1958,0 @@
 -        Quickshell.execDetached(["bash", "-c", "mkdir -p '" + decodeURIComponent(window.searchDir.replace("file://", "")) + "'"]);
 -
 -        searchStateReader.path = Caching.getCacheDir("wallpaper") + "/search_state.json";
 -        searchMetaReader.path = Caching.getCacheDir("wallpaper") + "/search_meta.json";
 -        indexDiskReader.path = Caching.getCacheDir("wallpaper") + "/current_index.json";
-@@ -3153 +1959,0 @@
--        window.triggerIndexer();
+@@ -3232 +1959,0 @@
+-        indexerDebounceTimer.restart();
+@@ -3239,22 +1965,0 @@
+-    }
+-
+-    Component.onDestruction: {
+-        window._destroyed = true;
+-        window.resetPreviewPlayer();
+-        if (window.globalPreviewPlayer) {
+-            window.globalPreviewPlayer.destroy();
+-            window.globalPreviewPlayer = null;
+-        }
+-        focusTimer.stop();
+-        anchorScrollTimer.stop();
+-        applyUnlockTimer.stop();
+-        searchActiveDebounce.stop();
+-        favoriteRemoveTimer.stop();
+-        downloadErrorTimer.stop();
+-        searchBatchTimer.stop();
+-        allowAddAnimationTimer.stop();
+-        scrollThrottle.stop();
+-        filterAnimationTimer.stop();
+-        itemAnimationTimer.stop();
+-        indexerDebounceTimer.stop();
+-        decorSettleTimer.stop();
 --- a/Main.qml
 +++ b/Main.qml
-@@ -282,2 +282,5 @@
+@@ -283,2 +283,5 @@
 -    Notifs.NotificationPopups {
 -        id: osdPopups
 +    property bool wallpaperOnly: false
@@ -2664,7 +3032,7 @@
 +    LazyLoader {
 +        active: !masterWindow.wallpaperOnly
 +        Notifs.NotificationPopups {}
-@@ -319,7 +321,0 @@
+@@ -320,7 +322,0 @@
 -
 -        if (result.id === "wallpaper" && Wallpaper.pickerStyle !== "classic") {
 -            let barSpace = effHidden ? 0 : SurfaceRegistry.barThickness;
