@@ -107,9 +107,6 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 120
     environment: production
-    permissions:
-      contents: read
-      statuses: write
     strategy:
       fail-fast: false
       # 次のホストは直前に公開された共通のストアパスを再利用できる。
@@ -184,8 +181,6 @@ jobs:
             keep-going = true
             cores = 2
             build-dir = /tmp
-          RUNNER_DIAGNOSTICS_TOKEN: ${{ github.token }}
-          RUNNER_DIAGNOSTICS_CONTEXT: diagnostics/publish-cache/${{ matrix.host }}
           BUILD_CACHE_HIT: ${{ steps.build-cache.outputs.cache-hit }}
           HOST: ${{ matrix.host }}
         run: |
@@ -196,14 +191,9 @@ jobs:
             extra-substituters = file://$cache_dir
             extra-trusted-public-keys = $cache_public_key"
           fi
-          env -i PATH="$PATH" RUNNER_DIAGNOSTICS_TOKEN="$RUNNER_DIAGNOSTICS_TOKEN" \
-            RUNNER_DIAGNOSTICS_CONTEXT="$RUNNER_DIAGNOSTICS_CONTEXT" \
-            GITHUB_API_URL="$GITHUB_API_URL" GITHUB_REPOSITORY="$GITHUB_REPOSITORY" \
-            GITHUB_SHA="$GITHUB_SHA" GITHUB_RUN_ID="$GITHUB_RUN_ID" \
-            GITHUB_RUN_ATTEMPT="$GITHUB_RUN_ATTEMPT" RUNNER_TEMP="$RUNNER_TEMP" \
+          env -i PATH="$PATH" RUNNER_TEMP="$RUNNER_TEMP" \
             bash .github/scripts/log-publish-runner.sh &
           diagnostics_pid=$!
-          unset RUNNER_DIAGNOSTICS_TOKEN
           trap 'kill "$diagnostics_pid" 2>/dev/null || true' EXIT
           derivation=$(nix eval --raw ".#nixosConfigurations.$HOST.config.system.build.toplevel.drvPath")
           nix build --out-link "$RUNNER_TEMP/publish-system" "$derivation^out"
