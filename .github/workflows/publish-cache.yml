@@ -228,4 +228,4 @@ jobs:
         run: |
           trap 'rm -rf -- "$CACHE_DIR"' EXIT
           mkdir -p "$CACHE_DIR"
-          bash .cf-edgenix/scripts/publish.sh "$HOST"
+          bash .cf-edgenix/scripts/publish.sh
