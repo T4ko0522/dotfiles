@@ -34,5 +34,17 @@
     ../modules/desktop/mime-apps.nix
   ];
 
+  services.udiskie = {
+    enable = true;
+    tray = "never";
+    settings.device_config = [
+      {
+        id_uuid = [ "AEE6-EBE0" ]; # TransMemory Ventoy data partition
+        automount = true;
+      }
+      { automount = false; }
+    ];
+  };
+
   t4ko.claude.notifications.enable = true;
 }
