@@ -8,6 +8,11 @@
 
     nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel";
 
+    disko = {
+      url = "github:nix-community/disko";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     playwright = {
       url = "github:halfwhey/nix-playwright-nightly";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
@@ -105,6 +110,7 @@
 
   outputs =
     {
+      disko,
       nix-cachyos-kernel,
       nixpkgs,
       nix-darwin,
@@ -193,7 +199,12 @@
         inherit keyboardLayout;
       };
       desktop = mkNixos {
-        configuration = ./nix-configs/hosts/desktop;
+        configuration = {
+          imports = [
+            disko.nixosModules.disko
+            ./nix-configs/hosts/desktop
+          ];
+        };
         homeConfiguration = ./nix-configs/hosts/desktop/home.nix;
         inherit keyboardLayout;
       };

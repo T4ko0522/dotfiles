@@ -5,6 +5,7 @@
 }:
 {
   imports = [
+    ./disko.nix
     ./hardware-configuration.nix
     ../../linux/profiles/workstation.nix
     ../../linux/modules/hardware/lanzaboote.nix
@@ -18,16 +19,6 @@
   system.stateVersion = "26.05";
 
   boot.loader.efi.canTouchEfiVariables = true;
-
-  fileSystems."/run/media/t4ko/data" = {
-    device = "/dev/disk/by-uuid/772806aa-3316-463b-9f01-c576e482ff8c";
-    fsType = "ext4";
-    options = [
-      "nofail"
-      "nodev"
-      "nosuid"
-    ];
-  };
 
   services.hardware.openrgb = {
     enable = true;
