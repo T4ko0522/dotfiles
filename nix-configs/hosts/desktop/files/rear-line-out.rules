@@ -1,0 +1,2 @@
+# Keep rear line-out available while headphones are plugged into the front jack.
+ACTION=="change", SUBSYSTEM=="sound", KERNEL=="card*", ATTR{id}=="PCH", RUN+="@amixer@ -c PCH sset 'Auto-Mute Mode' Disabled"

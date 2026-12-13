@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  pkgs,
   ...
 }:
 {
@@ -19,6 +20,10 @@
   system.stateVersion = "26.05";
 
   boot.loader.efi.canTouchEfiVariables = true;
+
+  services.udev.extraRules =
+    builtins.replaceStrings [ "@amixer@" ] [ (lib.getExe' pkgs.alsa-utils "amixer") ]
+      (builtins.readFile ./files/rear-line-out.rules);
 
   services.hardware.openrgb = {
     enable = true;
