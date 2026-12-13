@@ -96,12 +96,12 @@
 
     niri.monitors = {
       "DP-1" = {
-        mode = "1920x1080@144.000";
+        mode = "1920x1080@60.000";
         position = {
           x = 3840;
           y = -840;
         };
-        transform = "90";
+        transform = "270";
       };
       "DP-2" = {
         focusAtStartup = true;
@@ -112,7 +112,7 @@
         };
       };
       "HDMI-A-1" = {
-        mode = "1920x1080@75.000";
+        mode = "1920x1080@60.000";
         position = {
           x = 1920;
           y = 0;
