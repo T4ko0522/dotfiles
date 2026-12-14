@@ -43,6 +43,7 @@
       audioProcessing = false;
 
       mouseEnabled = false;
+      mouseTrailsEnabled = false;
       parallaxEnabled = true;
       particlesEnabled = true;
 
