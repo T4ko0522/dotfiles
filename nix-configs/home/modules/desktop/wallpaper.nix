@@ -17,7 +17,7 @@ let
   themeOutput = lib.findFirst (
     output: config.t4ko.niri.monitors.${output}.focusAtStartup or false
   ) "" cfg.monitors;
-  wallpaperCatalogue = import ./wallpaper/color-groups.nix;
+  wallpaperCatalogue = import ./wallpaper/presets/color-groups.nix;
   wallpaperGroups = removeAttrs wallpaperCatalogue [ "DP-1" ];
   wallpaperPalettes = import ../../../lib/wallpaper-theme-palettes.nix;
   groupAssignments = lib.concatLists (
@@ -71,12 +71,12 @@ let
     "midnight"
   ];
   themeFiles = {
-    day = ./wallpaper/day.nix;
-    evening = ./wallpaper/evening.nix;
-    midnight = ./wallpaper/midnight.nix;
-    morning = ./wallpaper/morning.nix;
-    night = ./wallpaper/night.nix;
-    madomagi = ./wallpaper/madomagi.nix;
+    day = ./wallpaper/presets/day.nix;
+    evening = ./wallpaper/presets/evening.nix;
+    midnight = ./wallpaper/presets/midnight.nix;
+    morning = ./wallpaper/presets/morning.nix;
+    night = ./wallpaper/presets/night.nix;
+    madomagi = ./wallpaper/presets/madomagi.nix;
   };
   defaultPresets = lib.mapAttrs (
     _: themeFile:
