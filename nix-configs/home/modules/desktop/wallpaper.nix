@@ -85,14 +85,83 @@ let
     }
   ) themeFiles;
   availablePresets = lib.concatStringsSep " " (lib.attrNames cfg.presets);
+  inherit (cfg) general playback;
+  # The engine persists snake_case keys and tagged render diagnostics.
+  engineKeys = lib.mapAttrs' (
+    name: value:
+    let
+      upper = lib.stringToCharacters "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+      key = builtins.replaceStrings upper (map (c: "_${lib.toLower c}") upper) name;
+    in
+    lib.nameValuePair key value
+  );
+  diagnostics = map (
+    entry:
+    let
+      mode = if builtins.isString entry then entry else builtins.head (builtins.attrNames entry);
+    in
+    {
+      kind = lib.replaceStrings [ "-" ] [ "_" ] mode;
+    }
+    // lib.optionalAttrs (builtins.isAttrs entry) { id = entry.${mode}; }
+  ) playback.renderDebug;
+  engineConfig = pkgs.writeText "wallpaper-settings.json" (
+    builtins.toJSON {
+      general = engineKeys general;
+      playback = engineKeys (playback // { renderDebug = diagnostics; });
+    }
+  );
+  configureEngine = writeZshApplication {
+    name = "wallpaper-settings";
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.jq
+      pkgs.util-linux
+    ];
+    runtimeEnv = {
+      WALLPAPER_CONFIG = toString engineConfig;
+      WALLPAPER_ENGINE_SETTINGS = engineSettingsFile;
+    };
+    text = builtins.readFile ./wallpaper/files/wallpaper-settings.zsh;
+  };
   runtimeArgs = [
     "--assets-dir"
     cfg.assetsDir
     "--fps"
-    (toString cfg.fps)
+    (toString playback.fps)
+    "--web-render-scale"
+    (toString playback.webRenderScale)
+    "--hwdec"
+    playback.hwdec
+    "--video-decode-size"
+    playback.videoDecodeSize
+    "--layer"
+    playback.layer
   ]
-  ++ lib.optional cfg.silent "--silent"
-  ++ lib.optional cfg.noAudioProcessing "--no-audio-processing";
+  ++ (
+    if playback.audioEnabled then
+      [
+        "--volume"
+        (toString playback.volume)
+      ]
+    else
+      [ "--silent" ]
+  )
+  ++ lib.optional (!playback.automute) "--noautomute"
+  ++ lib.optional (!playback.audioProcessing) "--no-audio-processing"
+  ++ lib.optional (!playback.pauseOnFullscreen) "--no-fullscreen-pause"
+  ++ lib.optional playback.fullscreenPauseOnlyActive "--fullscreen-pause-only-active"
+  ++ map (id: "--fullscreen-pause-ignore-appid=${id}") playback.fullscreenPauseIgnoreAppIds
+  ++ lib.optional (!playback.mouseEnabled) "--disable-mouse"
+  ++ lib.optional (!playback.parallaxEnabled) "--disable-parallax"
+  ++ lib.optional (!playback.particlesEnabled) "--disable-particles"
+  ++ lib.optional playback.dumpStructure "--dump-structure"
+  ++ map (
+    entry:
+    "--render-debug="
+    + lib.replaceStrings [ "_" ] [ "-" ] entry.kind
+    + lib.optionalString (entry ? id) "=${toString entry.id}"
+  ) diagnostics;
   presetTargets = pkgs.writeText "wallpaper-presets.json" (
     builtins.toJSON (
       lib.mapAttrs (
@@ -239,6 +308,8 @@ let
   };
 in
 {
+  imports = [ ./wallpaper/settings.nix ];
+
   options.t4ko.wallpaper = {
     themePaletteFile = lib.mkOption {
       type = lib.types.str;
@@ -322,22 +393,16 @@ in
       '';
     };
 
-    fps = lib.mkOption {
-      type = lib.types.ints.between 1 60;
-      default = 30;
-      description = "Frame rate limit passed to linux-wallpaperengine.";
+    general = lib.mkOption {
+      type = lib.types.submodule ./wallpaper/general.nix;
+      default = { };
+      description = "Daemon settings applied before Wallpaper Engine starts.";
     };
 
-    silent = lib.mkOption {
-      type = lib.types.bool;
-      default = true;
-      description = "Mute wallpaper audio.";
-    };
-
-    noAudioProcessing = lib.mkOption {
-      type = lib.types.bool;
-      default = true;
-      description = "Disable audio reactive processing in linux-wallpaperengine.";
+    playback = lib.mkOption {
+      type = lib.types.submodule ./wallpaper/playback.nix;
+      default = { };
+      description = "Playback settings for saved wallpapers, presets and Workshop selections.";
     };
 
     presets = lib.mkOption {
@@ -380,6 +445,12 @@ in
     };
 
     assertions = [
+      {
+        assertion =
+          general.imageBufferBytes <= general.cpuActiveBytes
+          && general.cpuQueueBytes <= general.cpuActiveBytes;
+        message = "t4ko.wallpaper.general.imageBufferBytes and cpuQueueBytes must each fit within cpuActiveBytes.";
+      }
       {
         assertion =
           builtins.length groupAssignments
@@ -443,6 +514,7 @@ in
           };
           Service = {
             Type = "exec";
+            ExecStartPre = lib.getExe configureEngine;
             ExecStart = "${engineCommand} --daemon";
             ExecStartPost = lib.getExe waitForEngine;
             Restart = "on-failure";

@@ -152,7 +152,7 @@ save_state() {
 
 play_wallpaper() {
   "$WALLPAPER_RUN_WITH_ENGINE" "$WALLPAPER_ENGINE_CLI" "${WALLPAPER_PLAYBACK_ARGS[@]}" \
-    --layer background --screen-root "$1" --bg "$2" --scaling "$3" >/dev/null
+    --screen-root "$1" --bg "$2" --scaling "$3" >/dev/null
 }
 
 random_candidate() {
