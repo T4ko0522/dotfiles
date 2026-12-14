@@ -25,7 +25,7 @@ let
 in
 {
   options = {
-    fps = option (lib.types.ints.between 1 2147483647) 30 "Frame rate limit.";
+    fps = option (lib.types.ints.between 1 60) 30 "Frame rate limit.";
     webRenderScale =
       option (lib.types.ints.between 1 100) 100
         "Web wallpaper resolution as a percentage of the output size.";
@@ -54,6 +54,7 @@ in
     automute = toggle true "Mute wallpaper audio when other applications play sound.";
     audioProcessing = toggle true "Enable audio-reactive effects.";
     mouseEnabled = toggle true "Enable pointer interaction.";
+    mouseTrailsEnabled = toggle true "Show Scene cursor particles and trails.";
     parallaxEnabled = toggle true "Enable parallax effects.";
     particlesEnabled = toggle true "Enable particle effects.";
     dumpStructure = toggle false "Dump scene structure.";

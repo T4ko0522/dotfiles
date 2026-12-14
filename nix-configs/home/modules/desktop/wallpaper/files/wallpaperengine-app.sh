@@ -1,3 +1,6 @@
+if [[ "${1:-}" == --check-config ]]; then
+  exec "$WALLPAPER_ENGINE_CLI" "$@"
+fi
 if [[ "$#" -eq 1 ]]; then
   case "$1" in
     --help|-h) exec "$WALLPAPER_ENGINE_CLI" "$1" ;;

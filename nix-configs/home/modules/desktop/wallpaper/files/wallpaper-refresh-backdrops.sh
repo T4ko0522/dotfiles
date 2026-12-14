@@ -1,9 +1,19 @@
 read_targets() {
-  if [[ ! -f "$WALLPAPER_ENGINE_SETTINGS" ]]; then
+  if [[ ! -f "$WALLPAPER_ENGINE_STATE" ]]; then
     jq -c 'map_values(null)' <<< "$sizes"
     return
   fi
-  jq -c --argjson sizes "$sizes" '
+  # Temporary preset scaling is only available on the displayed assignment.
+  local displayed='{}'
+  if [[ "$WALLPAPER_PRESET_SCALING_OUTPUTS" != '[]' ]]; then
+    displayed=$("$WALLPAPER_ENGINE_CLI" --resync | jq -ce --argjson outputs "$WALLPAPER_PRESET_SCALING_OUTPUTS" '
+      .result.snapshot.outputs | map(.output_id as $id
+        | select(.displayed != null and ($outputs | index($id) != null))
+        | {key: $id, value: (.displayed.wallpaper | {source, scaling: .presentation.scaling})})
+      | from_entries
+    ') || return 1
+  fi
+  jq -c --argjson sizes "$sizes" --argjson displayed "$displayed" --slurpfile config "$WALLPAPER_ENGINE_CONFIG" '
     def property_value:
       if .kind == "color" then
         .rgba | map(tostring) | join(" ")
@@ -17,25 +27,33 @@ read_targets() {
         | .value.wallpaper as $wallpaper
         | $wallpaper.source as $source
         | select($source.kind == "path" or $source.kind == "workshop")
-        | $wallpaper.playback as $playback
+        | ($config[0].outputs[$monitor] // {}) as $output
+        | ($config[0].playback + ($output.playback // {})) as $playback
+        | $displayed[$monitor] as $live
         | .value = (
             ["--bg", ($source.path // ($source.id | tostring)),
              "--window", $size,
-             "--scaling", $wallpaper.presentation.scaling,
-             "--clamp", $wallpaper.presentation.clamp,
+             "--scaling", (if $live.source == $source then $live.scaling
+               else $output.scaling // $config[0].presentation.scaling // "default" end),
+             "--clamp", ($output.clamp // $config[0].presentation.clamp // "clamp"),
              "--fps", ($playback.fps | tostring),
              "--hwdec", "no",
+             "--video-decode-size", $playback.video_decode_size,
              "--web-render-scale", ($playback.web_render_scale | tostring),
              "--silent"]
             + (if $wallpaper.assets_override then ["--assets-dir", $wallpaper.assets_override] else [] end)
             + (if $playback.audio_processing then [] else ["--no-audio-processing"] end)
             + [("mouse", "parallax", "particles") as $feature
                | select($playback["\($feature)_enabled"] | not) | "--disable-\($feature)"]
+            + (if $playback.mouse_trails_enabled then [] else ["--disable-mouse-trails"] end)
+            + (if $playback.dump_structure then ["--dump-structure"] else [] end)
+            + [$playback.render_debug[] | "--render-debug",
+                ((.kind | gsub("_"; "-")) + (if has("id") then "=\(.id)" else "" end))]
             + [$wallpaper.properties[] | "--property", (.name + "=" + (.value | property_value))]
             + [$wallpaper.raw_properties[] | "--property", (.name + "=" + .value)]
           )
       ) | from_entries)
-  ' "$WALLPAPER_ENGINE_SETTINGS"
+  ' "$WALLPAPER_ENGINE_STATE"
 }
 
 capture() (
@@ -67,6 +85,7 @@ capture() (
   capture_env=(
     "XDG_RUNTIME_DIR=$private"
     "XDG_CONFIG_HOME=$private/config"
+    "XDG_STATE_HOME=$private/state"
     "WAYLAND_DISPLAY=$display"
     "PULSE_SERVER=${PULSE_SERVER-unix:$runtime/pulse/native}"
   )

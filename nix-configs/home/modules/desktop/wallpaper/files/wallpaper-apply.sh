@@ -27,4 +27,4 @@ if (( ${#desktop_args[@]} == 0 )); then
   exit 0
 fi
 
-"$WALLPAPER_ENGINE_CLI" "${WALLPAPER_PLAYBACK_ARGS[@]}" "${desktop_args[@]}" >/dev/null
+"$WALLPAPER_ENGINE_CLI" --assets-dir "$WALLPAPER_ASSETS_DIR" "${desktop_args[@]}" >/dev/null

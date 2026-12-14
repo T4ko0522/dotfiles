@@ -9,7 +9,7 @@ let
   writeZshApplication = import ../../../lib/write-zsh-application.nix { inherit pkgs; };
   cfg = config.t4ko.wallpaper;
   backdropCacheDir = "${config.xdg.cacheHome}/wallpaper-engine-backdrop";
-  engineSettingsFile = "${config.xdg.configHome}/linux-wallpaperengine/settings.json";
+  engineStateFile = "${config.xdg.stateHome}/linux-wallpaperengine/state.json";
   workshopSelectionFile = "${config.xdg.stateHome}/wallpaper-engine-workshop/selected";
   enginePackage = localPackages.linuxWallpaperengine;
   engineCommand = lib.getExe enginePackage;
@@ -105,63 +105,20 @@ let
     }
     // lib.optionalAttrs (builtins.isAttrs entry) { id = entry.${mode}; }
   ) playback.renderDebug;
-  engineConfig = pkgs.writeText "wallpaper-settings.json" (
+  # A read-only output setting takes precedence over temporary preset scaling.
+  presetScalingOutputs = lib.concatMap (preset: lib.attrNames preset.perMonitorScaling) (
+    lib.attrValues cfg.presets
+  );
+  engineConfig = pkgs.writeText "wallpaper-config.json" (
     builtins.toJSON {
+      version = 1;
       general = engineKeys general;
+      outputs = lib.mapAttrs (_: scaling: { inherit scaling; }) (
+        removeAttrs cfg.perMonitorScaling presetScalingOutputs
+      );
       playback = engineKeys (playback // { renderDebug = diagnostics; });
     }
   );
-  configureEngine = writeZshApplication {
-    name = "wallpaper-settings";
-    runtimeInputs = [
-      pkgs.coreutils
-      pkgs.jq
-      pkgs.util-linux
-    ];
-    runtimeEnv = {
-      WALLPAPER_CONFIG = toString engineConfig;
-      WALLPAPER_ENGINE_SETTINGS = engineSettingsFile;
-    };
-    text = builtins.readFile ./wallpaper/files/wallpaper-settings.zsh;
-  };
-  runtimeArgs = [
-    "--assets-dir"
-    cfg.assetsDir
-    "--fps"
-    (toString playback.fps)
-    "--web-render-scale"
-    (toString playback.webRenderScale)
-    "--hwdec"
-    playback.hwdec
-    "--video-decode-size"
-    playback.videoDecodeSize
-    "--layer"
-    playback.layer
-  ]
-  ++ (
-    if playback.audioEnabled then
-      [
-        "--volume"
-        (toString playback.volume)
-      ]
-    else
-      [ "--silent" ]
-  )
-  ++ lib.optional (!playback.automute) "--noautomute"
-  ++ lib.optional (!playback.audioProcessing) "--no-audio-processing"
-  ++ lib.optional (!playback.pauseOnFullscreen) "--no-fullscreen-pause"
-  ++ lib.optional playback.fullscreenPauseOnlyActive "--fullscreen-pause-only-active"
-  ++ map (id: "--fullscreen-pause-ignore-appid=${id}") playback.fullscreenPauseIgnoreAppIds
-  ++ lib.optional (!playback.mouseEnabled) "--disable-mouse"
-  ++ lib.optional (!playback.parallaxEnabled) "--disable-parallax"
-  ++ lib.optional (!playback.particlesEnabled) "--disable-particles"
-  ++ lib.optional playback.dumpStructure "--dump-structure"
-  ++ map (
-    entry:
-    "--render-debug="
-    + lib.replaceStrings [ "_" ] [ "-" ] entry.kind
-    + lib.optionalString (entry ? id) "=${toString entry.id}"
-  ) diagnostics;
   presetTargets = pkgs.writeText "wallpaper-presets.json" (
     builtins.toJSON (
       lib.mapAttrs (
@@ -212,7 +169,7 @@ let
       pkgs.niri
     ];
     runtimeEnv = {
-      WALLPAPER_ENGINE_SETTINGS = engineSettingsFile;
+      WALLPAPER_ENGINE_STATE = engineStateFile;
       WALLPAPER_THEME_GROUPS = toString groupsFile;
       WALLPAPER_THEME_OUTPUT = themeOutput;
       WALLPAPER_THEME_PALETTE = cfg.themePaletteFile;
@@ -233,8 +190,10 @@ let
     runtimeEnv = {
       WALLPAPER_BACKDROP_CACHE = backdropCacheDir;
       WALLPAPER_CAPTURE_DELAY_MS = "2000";
+      WALLPAPER_ENGINE_CONFIG = toString engineConfig;
+      WALLPAPER_PRESET_SCALING_OUTPUTS = builtins.toJSON presetScalingOutputs;
       WALLPAPER_ENGINE_CLI = engineCommand;
-      WALLPAPER_ENGINE_SETTINGS = engineSettingsFile;
+      WALLPAPER_ENGINE_STATE = engineStateFile;
     };
     text = builtins.readFile ./wallpaper/files/wallpaper-refresh-backdrops.sh;
   };
@@ -247,7 +206,7 @@ let
     ];
     runtimeEnv = {
       WALLPAPER_ENGINE_CLI = engineCommand;
-      WALLPAPER_PLAYBACK_ARGS = runtimeArgs;
+      WALLPAPER_ASSETS_DIR = cfg.assetsDir;
       WALLPAPER_PRESETS_FILE = toString presetTargets;
       WALLPAPER_WORKSHOP_SELECTION = workshopSelectionFile;
     };
@@ -276,8 +235,8 @@ let
     runtimeEnv = {
       WALLPAPER_ECO_MODE_FILE = ecoModeStateFile;
       WALLPAPER_ENGINE_CLI = engineCommand;
-      WALLPAPER_ENGINE_SETTINGS = engineSettingsFile;
-      WALLPAPER_PLAYBACK_ARGS = runtimeArgs;
+      WALLPAPER_ENGINE_STATE = engineStateFile;
+      WALLPAPER_ASSETS_DIR = cfg.assetsDir;
       WALLPAPER_RUN_WITH_ENGINE = lib.getExe runWithEngine;
       WALLPAPER_WORKSHOP_CACHE = "${config.xdg.cacheHome}/wallpaper-engine-workshop";
       WALLPAPER_WORKSHOP_FALLBACK = "${../../../assets/wallpapers/black-plaine-nix.png}";
@@ -478,6 +437,8 @@ in
       }
     ];
 
+    xdg.configFile."linux-wallpaperengine/config.json".source = engineConfig;
+
     xdg.desktopEntries.linux-wallpaperengine = {
       name = "Linux Wallpaper Engine";
       exec = lib.getExe wallpaperEngineGui;
@@ -514,7 +475,7 @@ in
           };
           Service = {
             Type = "exec";
-            ExecStartPre = lib.getExe configureEngine;
+            ExecStartPre = "${engineCommand} --check-config ${engineConfig}";
             ExecStart = "${engineCommand} --daemon";
             ExecStartPost = lib.getExe waitForEngine;
             Restart = "on-failure";
@@ -529,7 +490,7 @@ in
             PartOf = [ engineUnit ];
             StartLimitIntervalSec = 0;
             ConditionPathExists = [
-              engineSettingsFile
+              engineStateFile
               "!${ecoModeStateFile}"
             ];
           };
@@ -568,7 +529,7 @@ in
             After = [ engineUnit ];
             StartLimitIntervalSec = 0;
             ConditionPathExists = [
-              engineSettingsFile
+              engineStateFile
               "!${ecoModeStateFile}"
             ];
           };
@@ -598,7 +559,7 @@ in
           Description = "Watch Wallpaper Engine assignments for niri Overview";
           PartOf = [ "graphical-session.target" ];
         };
-        Path.PathChanged = engineSettingsFile;
+        Path.PathChanged = engineStateFile;
         Install.WantedBy = [ "graphical-session.target" ];
       };
 
@@ -607,7 +568,7 @@ in
           Description = "Watch Wallpaper Engine assignments for color theme changes";
           PartOf = [ "graphical-session.target" ];
         };
-        Path.PathChanged = engineSettingsFile;
+        Path.PathChanged = engineStateFile;
         Install.WantedBy = [ "graphical-session.target" ];
       };
     };

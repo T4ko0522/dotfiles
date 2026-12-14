@@ -1,4 +1,4 @@
-[[ -r "$WALLPAPER_ENGINE_SETTINGS" ]] || exit 0
+[[ -r "$WALLPAPER_ENGINE_STATE" ]] || exit 0
 
 outputs=$(niri msg --json outputs)
 wallpaper=$(jq -c --arg preferred "$WALLPAPER_THEME_OUTPUT" --argjson outputs "$outputs" '
@@ -9,7 +9,7 @@ wallpaper=$(jq -c --arg preferred "$WALLPAPER_THEME_OUTPUT" --argjson outputs "$
       | if .kind == "workshop" then .id | tostring
         elif .kind == "path" then .path | sub("/+$"; "") | split("/") | last
         else "" end)}
-' "$WALLPAPER_ENGINE_SETTINGS")
+' "$WALLPAPER_ENGINE_STATE")
 [[ -n "$wallpaper" ]] || exit 0
 
 palette=$WALLPAPER_THEME_PALETTE

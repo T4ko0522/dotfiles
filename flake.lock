@@ -675,11 +675,11 @@
         "nixpkgs": "nixpkgs_6"
       },
       "locked": {
-        "lastModified": 1797213150,
-        "narHash": "sha256-eijS5sl5rfwsIbrr8O0VA4NaX5Va9RjPZTLZSYGTm2c=",
+        "lastModified": 1797258803,
+        "narHash": "sha256-gEnR+Iyi+h9RQvqrzeJsxbmi5DbYOshwqlzpxd5T4iQ=",
         "ref": "main",
-        "rev": "3da47081f33df59c8786497da9f1f11c95307ab4",
-        "revCount": 880,
+        "rev": "b12e9b90647589b4132d189483f7139289da2a03",
+        "revCount": 884,
         "submodules": true,
         "type": "git",
         "url": "https://github.com/T4ko0522/linux-wallpaperengine.git"

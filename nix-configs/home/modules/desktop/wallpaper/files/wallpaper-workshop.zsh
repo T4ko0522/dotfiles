@@ -151,7 +151,7 @@ save_state() {
 }
 
 play_wallpaper() {
-  "$WALLPAPER_RUN_WITH_ENGINE" "$WALLPAPER_ENGINE_CLI" "${WALLPAPER_PLAYBACK_ARGS[@]}" \
+  "$WALLPAPER_RUN_WITH_ENGINE" "$WALLPAPER_ENGINE_CLI" --assets-dir "$WALLPAPER_ASSETS_DIR" \
     --screen-root "$1" --bg "$2" --scaling "$3" >/dev/null
 }
 
@@ -204,11 +204,11 @@ rotate_assignments() {
     return 1
   fi
 
-  local settings=$WALLPAPER_ENGINE_SETTINGS
-  [[ -r "$settings" ]] || settings=/dev/null
-  current=$(jq -cn --argjson state "$state" --argjson active "$active" --slurpfile settings "$settings" '
+  local engine_state=$WALLPAPER_ENGINE_STATE
+  [[ -r "$engine_state" ]] || engine_state=/dev/null
+  current=$(jq -cn --argjson state "$state" --argjson active "$active" --slurpfile engine_state "$engine_state" '
     ($state | del(.random) | with_entries(select(.key as $output | $active | has($output))))
-    + (($settings[0].saved.assignments // {}) | with_entries(
+    + (($engine_state[0].saved.assignments // {}) | with_entries(
       select(.key as $output | $active | has($output))
       | .value = (.value.wallpaper.source
           | if .kind == "path" then .path | sub("/+$"; "") | split("/") | last
