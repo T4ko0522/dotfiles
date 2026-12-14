@@ -2,6 +2,7 @@
   imports = [
     ./common.nix
     ../modules/apps/fcitx5.nix
+    ../modules/apps/handy.nix
     ../modules/packages/desktop.nix
     ../modules/packages/media.nix
     ../modules/packages/gaming.nix
