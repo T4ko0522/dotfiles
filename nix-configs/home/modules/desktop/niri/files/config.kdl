@@ -200,6 +200,8 @@ xwayland-satellite {
 }
 
 spawn-at-startup "@zsh@" "-f" "-c" "sleep 2 && fcitx5 -rd"
+// Handy の自動起動は Nix のラッパーを経由せず、録音オーバーレイが表示されない。
+spawn-at-startup "handy" "--start-hidden"
 @wallpaper-fallback-command@
 
 binds {
