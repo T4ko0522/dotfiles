@@ -72,7 +72,8 @@ capture() (
   )
 
   # Keep capture crashes isolated from the daemon playing the desktop wallpaper.
-  env "${capture_env[@]}" LWE_SCREENSHOT_DELAY_FROM_DAEMON_START=1 "$WALLPAPER_ENGINE_CLI" --daemon &
+  # Start the delay at renderer readiness so scene loading cannot consume it.
+  env -u LWE_SCREENSHOT_DELAY_FROM_DAEMON_START "${capture_env[@]}" "$WALLPAPER_ENGINE_CLI" --daemon &
   daemon=$!
   setopt NULL_GLOB
   for ((i = 0; i < 100; i++)); do
@@ -102,7 +103,7 @@ refresh() {
   local -a flags
   local flag
   still_current "$monitor" "$args" || return "$?"
-  fingerprint=$(printf 'daemon-start\n%s\n%s' "$delay" "$args" | sha256sum) || return 1
+  fingerprint=$(printf 'renderer-ready\n%s\n%s' "$delay" "$args" | sha256sum) || return 1
   image="$cache/backdrop-$monitor-${fingerprint%% *}.png"
 
   if [[ ! -s "$image" ]]; then
