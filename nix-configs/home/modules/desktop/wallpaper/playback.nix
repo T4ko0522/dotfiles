@@ -26,6 +26,7 @@ in
 {
   options = {
     fps = option (lib.types.ints.between 1 60) 30 "Frame rate limit.";
+    idleFpsLimit = toggle false "Cap rendering at 15 FPS after 10 minutes of inactivity.";
     webRenderScale =
       option (lib.types.ints.between 1 100) 100
         "Web wallpaper resolution as a percentage of the output size.";
@@ -38,6 +39,7 @@ in
       "original"
       "output"
     ]) "original" "Decode videos at original or output resolution.";
+    limitSceneBuffers = toggle false "Limit Scene effect and layer buffers to the output size.";
     layer = option (lib.types.enum [
       "background"
       "bottom"
@@ -45,6 +47,8 @@ in
       "overlay"
     ]) "bottom" "Wayland layer for wallpaper surfaces.";
     pauseOnFullscreen = toggle true "Pause under fullscreen applications.";
+    fullscreenPausePerOutput = toggle false "Pause only outputs covered by fullscreen applications.";
+    fullscreenReleaseResources = toggle false "Release rendering resources during fullscreen pauses.";
     fullscreenPauseOnlyActive = toggle false "Only consider the active fullscreen application.";
     fullscreenPauseIgnoreAppIds =
       option (lib.types.listOf lib.types.nonEmptyStr) [ ]

@@ -27,13 +27,17 @@
     };
 
     playback = {
-      fps = 60;
+      fps = 30;
+      idleFpsLimit = true;
       webRenderScale = 100;
       hwdec = "auto";
       videoDecodeSize = "original";
+      limitSceneBuffers = false;
       layer = "background";
 
-      pauseOnFullscreen = false;
+      pauseOnFullscreen = true;
+      fullscreenPausePerOutput = true;
+      fullscreenReleaseResources = true;
       fullscreenPauseOnlyActive = false;
       fullscreenPauseIgnoreAppIds = [ ];
 
