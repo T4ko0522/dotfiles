@@ -50,7 +50,7 @@
     "lazy_stream_close": false,
     "log_level": "info",
     "long_form_chunking": true,
-    "model_unload_timeout": "never",
+    "model_unload_timeout": "min5",
     "mute_while_recording": false,
     "onboarding_completed": true,
     "overlay_position": "bottom",
