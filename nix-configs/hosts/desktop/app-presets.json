@@ -1,0 +1,34 @@
+{
+  "startup": {
+    "DP-1": [
+      [
+        "Spotify"
+      ],
+      [
+        "Zed"
+      ]
+    ],
+    "DP-2": [
+      [
+        "Brave",
+        "WezTerm"
+      ],
+      [
+        "Arto"
+      ]
+    ],
+    "HDMI-A-1": [
+      [
+        "Vesktop",
+        "Google Chrome",
+        {
+          "app": "Proton Pass",
+          "width": 50
+        }
+      ],
+      [
+        "Codex"
+      ]
+    ]
+  }
+}

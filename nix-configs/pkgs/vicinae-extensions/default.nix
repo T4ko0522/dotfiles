@@ -47,6 +47,10 @@ let
     };
 in
 {
+  appPresets = import ./app-presets/package.nix {
+    inherit (pkgs) lib;
+    inherit mkVicinaeExtension;
+  };
   chromiumBookmarks = mkOfficialExtension "chromium-bookmarks";
   firefox = mkOfficialExtension "firefox";
   ghq = mkRayCastExtension {

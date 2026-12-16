@@ -1,0 +1,40 @@
+{
+  "startup": {
+    "HDMI-A-1": [
+      [
+        {
+          "app": "WezTerm",
+          "width": 50
+        },
+        {
+          "app": "Zed",
+          "width": 50
+        },
+        {
+          "app": "Wallpaper UI",
+          "width": 50
+        }
+      ],
+      [
+        "Codex"
+      ]
+    ],
+    "eDP-2": [
+      [
+        "Vesktop",
+        "Google Chrome",
+        {
+          "app": "LibrePods",
+          "width": 66.667
+        }
+      ],
+      [
+        "Brave",
+        "Spotify"
+      ],
+      [
+        "Steam"
+      ]
+    ]
+  }
+}
