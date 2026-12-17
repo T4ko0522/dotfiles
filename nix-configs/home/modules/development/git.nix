@@ -1,12 +1,16 @@
 {
   config,
   lib,
-  osConfig,
   pkgs,
   ...
 }:
 let
-  signingKey = "${config.home.homeDirectory}/.ssh/id_ed25519_signing_${osConfig.networking.hostName}.pub";
+  writeZshApplication = import ../../../lib/write-zsh-application.nix { inherit pkgs; };
+  gitGpg = writeZshApplication {
+    name = "git-gpg";
+    runtimeInputs = [ config.programs.gpg.package ];
+    text = builtins.readFile ./files/git-gpg.zsh;
+  };
 in
 {
   programs.git = {
@@ -34,8 +38,8 @@ in
         commit.gpgSign = true;
         tag.gpgSign = true;
         gpg = {
-          format = "ssh";
-          ssh.program = "${pkgs.openssh}/bin/ssh-keygen";
+          format = "openpgp";
+          program = lib.getExe' gitGpg "git-gpg";
         };
         secrets = {
           providers = "git secrets --aws-provider";
@@ -56,9 +60,10 @@ in
         ghq.root = "~/Project";
         ghq.user = "T4ko0522";
         user = {
-          email = "tako.renraku1@gmail.com";
+          email = "tako.work.contact@gmail.com";
           name = "T4ko0522";
-          inherit signingKey;
+          # 主鍵や他の副鍵を自動選択せず、YubiKey の署名副鍵を指定する。
+          signingKey = "18DCD38910291ADFB7AC555005D4ADEC50151736!";
         };
         credential = {
           "https://github.com".helper = [

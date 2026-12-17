@@ -21,6 +21,7 @@
     ../modules/agents/codex.nix
     ../modules/development/go.nix
     ../modules/development/gh.nix
+    ../modules/development/gpg.nix
     ../modules/development/git.nix
   ];
 
