@@ -47,7 +47,6 @@ in
       dust
       eza
       gcc
-      gh
       ghq
       gnumake
       gping

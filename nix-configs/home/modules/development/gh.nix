@@ -1,10 +1,41 @@
 {
+  dotfilesPath,
   lib,
   pkgs,
   ...
 }:
 let
   writeZshApplication = import ../../../lib/write-zsh-application.nix { inherit pkgs; };
+  ghPrivileged = writeZshApplication {
+    name = "gh-privileged";
+    text = ''
+      gh=${lib.getExe pkgs.gh}
+      age=${lib.getExe pkgs.age}
+      pluginBin=${pkgs.age-plugin-yubikey}/bin
+      identities=${lib.escapeShellArg "${dotfilesPath}/keys/yubikey-identities.txt"}
+      encryptedToken=${../../../../secrets/github-token.age}
+    ''
+    + builtins.readFile ./files/gh-privileged.zsh;
+  };
+  ghWrapper = writeZshApplication {
+    name = "gh";
+    text = ''
+      gh=${lib.getExe pkgs.gh}
+      privileged=${lib.getExe' ghPrivileged "gh-privileged"}
+      tee=${lib.getExe' pkgs.coreutils "tee"}
+      grep=${lib.getExe pkgs.gnugrep}
+    ''
+    + builtins.readFile ./files/gh.zsh;
+  };
+  # gh 本体の補完と man ページも残す。
+  githubCli = pkgs.symlinkJoin {
+    name = "github-cli";
+    paths = [
+      ghWrapper
+      ghPrivileged
+      pkgs.gh
+    ];
+  };
   scopes = [
     "repo"
     "read:org"
@@ -22,5 +53,8 @@ let
   };
 in
 {
-  home.packages = [ ghAuthSetup ];
+  home.packages = [
+    githubCli
+    ghAuthSetup
+  ];
 }
