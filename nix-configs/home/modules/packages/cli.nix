@@ -1,4 +1,5 @@
 {
+  agenixRekey,
   lib,
   localPackages,
   pkgs,
@@ -8,6 +9,8 @@
   home.packages =
     with pkgs;
     [
+      age
+      age-plugin-yubikey
       bat
       btop
       caddy
@@ -30,6 +33,7 @@
       ripgrep
       unzip
     ]
+    ++ [ agenixRekey ]
     ++ [ localPackages.cfCli ]
     ++ lib.optionals stdenv.hostPlatform.isLinux [ localPackages.spotifyCli ];
 }

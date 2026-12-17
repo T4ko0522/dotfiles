@@ -4,6 +4,16 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
+    agenix = {
+      url = "github:ryantm/agenix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    agenix-rekey = {
+      url = "github:oddlama/agenix-rekey";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
 
     nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel";
@@ -110,6 +120,9 @@
 
   outputs =
     {
+      self,
+      agenix,
+      agenix-rekey,
       disko,
       nix-cachyos-kernel,
       nixpkgs,
@@ -152,6 +165,8 @@
 
       mkNixos = import ./nix-configs/lib/mk-nixos.nix {
         inherit
+          agenix
+          agenix-rekey
           arto
           codex-desktop-linux
           home-manager
@@ -180,6 +195,8 @@
 
       mkMacos = import ./nix-configs/lib/mk-macos.nix {
         inherit
+          agenix
+          agenix-rekey
           arto
           homebrew-cask
           homebrew-core
@@ -210,6 +227,23 @@
       };
     in
     {
+      agenix-rekey = agenix-rekey.configure {
+        userFlake = self;
+        nixosConfigurations = { inherit laptop desktop; };
+        inherit (self) darwinConfigurations;
+        collectHomeManagerConfigurations = false;
+        systems = [
+          system
+          "aarch64-darwin"
+        ];
+        agePackage = pkgs: pkgs.age;
+        # YubiKey のシリアル番号を含む識別情報は Git 管理外に置く。
+        extraDecryptionArgs = [
+          "-i"
+          "keys/yubikey-identities.txt"
+        ];
+      };
+
       darwinConfigurations.macmini = mkMacos {
         configuration = ./nix-configs/hosts/macmini;
         homeConfiguration = ./nix-configs/hosts/macmini/home.nix;

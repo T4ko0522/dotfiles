@@ -1,4 +1,6 @@
 {
+  agenix,
+  agenix-rekey,
   arto,
   codex-desktop-linux,
   dux-shell,
@@ -53,6 +55,9 @@ nixpkgs.lib.nixosSystem {
       ;
   };
   modules = [
+    agenix.nixosModules.default
+    agenix-rekey.nixosModules.default
+    ./secrets.nix
     home-manager.nixosModules.home-manager
     configuration
     vicinae.nixosModules.default
@@ -81,6 +86,7 @@ nixpkgs.lib.nixosSystem {
           useUserPackages = true;
           backupFileExtension = "hm-backup";
           extraSpecialArgs = {
+            agenixRekey = agenix-rekey.packages.${system}.default;
             inherit
               arto
               dotfilesPath

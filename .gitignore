@@ -17,3 +17,11 @@ nix-configs/home/modules/apps/lazygit/files/state.yml
 
 # Cloudflare Wrangler
 .wrangler/*
+
+# Secrets
+secrets/**
+!secrets/**/
+!secrets/recipients/*.pub
+!secrets/hosts/*.pub
+!secrets/*.age
+!secrets/rekeyed/**/*.age

@@ -1,4 +1,6 @@
 {
+  agenix,
+  agenix-rekey,
   arto,
   home-manager,
   homebrew-cask,
@@ -30,6 +32,9 @@ nix-darwin.lib.darwinSystem {
       ;
   };
   modules = [
+    agenix.darwinModules.default
+    agenix-rekey.darwinModules.default
+    ./secrets.nix
     configuration
     home-manager.darwinModules.home-manager
     nix-homebrew.darwinModules.nix-homebrew
@@ -50,6 +55,7 @@ nix-darwin.lib.darwinSystem {
           useUserPackages = true;
           backupFileExtension = "hm-backup";
           extraSpecialArgs = {
+            agenixRekey = agenix-rekey.packages.${system}.default;
             inherit
               arto
               editor
