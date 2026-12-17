@@ -2,6 +2,7 @@
   imports = [
     ../../home/profiles/linux.nix
     ../../home/modules/desktop/galleria-case-lighting.nix
+    ../../home/modules/agents/codex-sudo.nix
   ];
 
   t4ko = {

@@ -19,7 +19,9 @@ let
       (builtins.readFile ./niri/files/wallpaper-fallback.kdl)
   );
   lockscreenCommand = lib.getExe config.t4ko.lockscreen.command;
-  quickShellAppIdRegex = lib.replaceStrings [ "\\" ] [ "\\\\" ] (lib.escapeRegex quickShell.appId);
+  quickShellAppIdRegex = lib.replaceStrings [ "\\" ] [ "\\\\" ] (
+    "(" + lib.concatMapStringsSep "|" lib.escapeRegex quickShell.popupAppIds + ")"
+  );
 
   monitorTemplate = lib.splitString "\n" (builtins.readFile ./niri/files/monitor.kdl);
   renderMonitor =

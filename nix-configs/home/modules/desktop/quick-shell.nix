@@ -58,7 +58,7 @@ let
     ];
     runtimeEnv = {
       QUICK_SHELL_APP_ID = appId;
-      QUICK_SHELL_GHOSTTY_CONFIG = toString ghosttyConfig;
+      QUICK_SHELL_GHOSTTY_CONFIG = "${ghosttyConfig}";
       QUICK_SHELL_SESSION_COMMAND = lib.getExe quickShellSession;
     };
     text = builtins.readFile ./quick-shell/files/quick-shell.zsh;
@@ -66,12 +66,10 @@ let
 in
 {
   options.t4ko.quickShell = {
-    appId = lib.mkOption {
-      type = lib.types.str;
-      default = appId;
-      readOnly = true;
+    popupAppIds = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
       internal = true;
-      description = "Wayland app ID used by the Quick Shell window.";
+      description = "Wayland app IDs sharing the Quick Shell floating window rule.";
     };
 
     command = lib.mkOption {
@@ -90,8 +88,11 @@ in
   };
 
   config = {
-    t4ko.quickShell.command = quickShell;
-    t4ko.quickShell.modFCommand = quickShellModF;
+    t4ko.quickShell = {
+      popupAppIds = [ appId ];
+      command = quickShell;
+      modFCommand = quickShellModF;
+    };
 
     home.packages = [
       quickShell

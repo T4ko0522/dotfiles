@@ -29,4 +29,5 @@ exec ghostty \
   --config-default-files=false \
   --config-file="$QUICK_SHELL_GHOSTTY_CONFIG" \
   --class="$app_id" \
+  --title="Quick Shell" \
   -e "$QUICK_SHELL_SESSION_COMMAND"
