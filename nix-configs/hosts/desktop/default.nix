@@ -2,6 +2,7 @@
   config,
   lib,
   pkgs,
+  username,
   ...
 }:
 {
@@ -18,6 +19,21 @@
 
   networking.hostName = "desktop";
   system.stateVersion = "26.05";
+
+  age.secrets = {
+    cloudflare-api-token = {
+      owner = username;
+      rekeyFile = ../../../secrets/cloudflare-api-token.age;
+    };
+    cloudflare-r2-credentials = {
+      owner = username;
+      rekeyFile = ../../../secrets/cloudflare-r2-credentials.age;
+    };
+    openai-api-key = {
+      owner = username;
+      rekeyFile = ../../../secrets/openai-api-key.age;
+    };
+  };
 
   boot.loader.efi.canTouchEfiVariables = true;
 
