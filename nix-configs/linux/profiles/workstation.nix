@@ -5,6 +5,7 @@
     ../modules/hardware/kernel.nix
     ../modules/hardware/qmk.nix
     ../modules/hardware/xkb.nix
+    ../modules/hardware/yubikey.nix
     ../modules/services/bluetooth.nix
     ../modules/services/docker.nix
     ../modules/services/networkmanager.nix

@@ -12,5 +12,6 @@
     opentofu
     python3Packages.python-openstackclient
     vim
+    yubikey-manager
   ];
 }
