@@ -1,22 +1,15 @@
-# Neovim
-.luarc.json
-
-# temporary
 .temp/
 
 # keys
 keys/*
+
 # Nix
 result
 result-*
 
+# out of store
 nix-configs/home/modules/apps/zed/files/prompts/
-
-# lazygit
 nix-configs/home/modules/apps/lazygit/files/state.yml
-
-# Cloudflare Wrangler
-.wrangler/*
 
 # Secrets
 secrets/**
