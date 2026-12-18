@@ -58,7 +58,6 @@ in
   inherit serpantinum;
   codexbar = pkgs.callPackage ./codexbar/package.nix { };
   inir = pkgs.callPackage ./inir/package.nix { inherit inirPackage; };
-  librepods = pkgs.callPackage ./librepods/package.nix { };
   linuxWallpaperengine = linuxWallpaperenginePackage;
   niriWithDiagnostics = pkgs.callPackage ./niri-with-diagnostics/package.nix { };
   pensoDock = pkgs.callPackage ./penso-dock/package.nix { };
