@@ -8,6 +8,7 @@
   llm-agents,
   nix-darwin,
   nix-homebrew,
+  nixpkgs-unstable,
   personal-skills,
   playwright,
   system,
@@ -45,6 +46,8 @@ nix-darwin.lib.darwinSystem {
         ...
       }:
       {
+        # cf is not packaged in nixpkgs-26.05-darwin.
+        nixpkgs.overlays = [ (_final: _prev: { inherit (nixpkgs-unstable.legacyPackages.${system}) cf; }) ];
         # nix-homebrew derives its default version from its own lock file.
         nix-homebrew.package = nix-homebrew.inputs.brew-src // {
           name = "brew-7.0.11";

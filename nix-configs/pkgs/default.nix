@@ -1,6 +1,5 @@
 { pkgs, playwright }:
 {
-  cfCli = pkgs.callPackage ./cf-cli/package.nix { };
   codexPetReimu = pkgs.callPackage ./codex-pets/reimu.nix { };
   copilotLua = pkgs.callPackage ./vim-plugins/copilot-lua/package.nix { };
   lineSeedJp = pkgs.callPackage ./line-seed-jp/package.nix { };

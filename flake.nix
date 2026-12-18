@@ -203,6 +203,7 @@
           llm-agents
           nix-darwin
           nix-homebrew
+          nixpkgs-unstable
           personal-skills
           playwright
           ;

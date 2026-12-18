@@ -11,7 +11,7 @@ let
   cloudflareCredentials = osConfig.age.secrets.cloudflare-api-token or null;
   cloudflareCli =
     if cloudflareCredentials == null then
-      [ localPackages.cfCli ]
+      [ pkgs.cf ]
     else
       map
         (
@@ -20,7 +20,7 @@ let
             inherit name;
             text = ''
               credentials=${lib.escapeShellArg cloudflareCredentials.path}
-              commandPath=${lib.escapeShellArg (lib.getExe' localPackages.cfCli name)}
+              commandPath=${lib.escapeShellArg (lib.getExe' pkgs.cf name)}
             ''
             + builtins.readFile ./files/cloudflare.zsh;
           }
