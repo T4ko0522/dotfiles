@@ -19,16 +19,6 @@
   slideDurationMs ? 240,
 }:
 let
-  # Dock requires Quickshell 0.3.2. Use the newer release only for Dock.
-  dockQuickshell = quickshell.overrideAttrs (_: {
-    version = "0.3.2";
-    src = fetchFromGitHub {
-      owner = "quickshell-mirror";
-      repo = "quickshell";
-      tag = "v0.3.2";
-      hash = "sha256-lPbqsyAD5ZoGFMZ1eqAlTULfeP5Nwhy+XvOowF7BE+E=";
-    };
-  });
   dockPython = python3.withPackages (ps: [
     ps.pygobject3
     ps.pillow
@@ -102,7 +92,7 @@ stdenvNoCC.mkDerivation {
       }" \
       --prefix GI_TYPELIB_PATH : "$GI_TYPELIB_PATH" \
       --set GDK_PIXBUF_MODULE_FILE "${librsvg}/${gdk-pixbuf.binaryDir}/loaders.cache" \
-      --set-default DOCK_QUICKSHELL "${lib.getExe dockQuickshell}" \
+      --set-default DOCK_QUICKSHELL "${lib.getExe quickshell}" \
       --set-default DOCK_DBUS_PYTHON "${dockPython}/bin/python3" \
       --set-default DOCK_ICON_PYTHON "${dockPython}/bin/python3"
 
