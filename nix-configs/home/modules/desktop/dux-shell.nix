@@ -87,6 +87,7 @@ let
     runtimeEnv = {
       DMS_SETTINGS = toString settingsFile;
       DMS_LOCKSCREEN = "${lockscreenFile}";
+      DMS_MONITORED_GPUS = builtins.toJSON (lib.unique cfg.monitoredGpuPciIds);
       DMS_CONFIG_HOME = config.xdg.configHome;
       DMS_STATE_HOME = config.xdg.stateHome;
     };
@@ -173,6 +174,11 @@ let
 in
 {
   options.t4ko.desktopShell = {
+    monitoredGpuPciIds = lib.mkOption {
+      type = lib.types.listOf (lib.types.strMatching "[0-9a-f]{4}:[0-9a-f]{4}");
+      default = [ ];
+      description = "PCI vendor:device IDs to enable for GPU monitoring at Dux Shell startup.";
+    };
     serpantinumWidgetLayouts = lib.mkOption {
       type = lib.types.attrsOf lib.types.path;
       default = { };

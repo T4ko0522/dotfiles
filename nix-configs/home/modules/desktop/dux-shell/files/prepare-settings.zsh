@@ -27,8 +27,8 @@ if [[ ! -r "$seed_stamp" || "$(<"$seed_stamp")" != "$DMS_SETTINGS" ]]; then
   printf '%s\n' "$DMS_SETTINGS" > "$seed_stamp"
 fi
 
-if [[ ! -r "$lockscreen_stamp" || "$(<"$lockscreen_stamp")" != "$DMS_LOCKSCREEN" ]]; then
-  session="$DMS_STATE_HOME/dms/session.json"
+session="$DMS_STATE_HOME/dms/session.json"
+if [[ ! -e "$session" || ! -r "$lockscreen_stamp" || "$(<"$lockscreen_stamp")" != "$DMS_LOCKSCREEN" ]]; then
   existing_session="$session"
   if [[ ! -e "$session" ]]; then
     existing_session=/dev/null
@@ -42,6 +42,16 @@ if [[ ! -r "$lockscreen_stamp" || "$(<"$lockscreen_stamp")" != "$DMS_LOCKSCREEN"
   mv -fT -- "$temporary_session" "$session"
   temporary_session=
   printf '%s\n' "$DMS_LOCKSCREEN" > "$lockscreen_stamp"
+fi
+
+if [[ $DMS_MONITORED_GPUS != '[]' ]] &&
+  ! jq -e --argjson gpus "$DMS_MONITORED_GPUS" '($gpus - (.enabledGpuPciIds // [])) == []' "$session" >/dev/null; then
+  temporary_session=$(mktemp "${session:h}/.dotfiles-session.XXXXXX")
+  jq -e --argjson gpus "$DMS_MONITORED_GPUS" '
+    .enabledGpuPciIds |= ((. // []) as $ids | $ids + ($gpus - $ids))
+  ' "$session" > "$temporary_session"
+  mv -fT -- "$temporary_session" "$session"
+  temporary_session=
 fi
 
 plugins="$settings_dir/plugin_settings.json"

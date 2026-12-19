@@ -5,9 +5,12 @@
   ];
 
   t4ko = {
-    desktopShell.serpantinumWidgetLayouts = {
-      DP-1 = ./serpantinum-widgets/dp-1.json;
-      DP-2 = ../../home/modules/desktop/dux-shell/files/visualizer-layout.json;
+    desktopShell = {
+      monitoredGpuPciIds = [ "10de:2786" ]; # GeForce RTX 4070
+      serpantinumWidgetLayouts = {
+        DP-1 = ./serpantinum-widgets/dp-1.json;
+        DP-2 = ../../home/modules/desktop/dux-shell/files/visualizer-layout.json;
+      };
     };
 
     wallpaper.perMonitorScaling = {
