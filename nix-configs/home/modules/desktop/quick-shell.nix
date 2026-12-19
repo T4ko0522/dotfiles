@@ -66,10 +66,12 @@ let
 in
 {
   options.t4ko.quickShell = {
-    popupAppIds = lib.mkOption {
-      type = lib.types.listOf lib.types.str;
+    appId = lib.mkOption {
+      type = lib.types.str;
+      default = appId;
+      readOnly = true;
       internal = true;
-      description = "Wayland app IDs sharing the Quick Shell floating window rule.";
+      description = "Wayland app ID used by the Quick Shell window.";
     };
 
     command = lib.mkOption {
@@ -88,11 +90,8 @@ in
   };
 
   config = {
-    t4ko.quickShell = {
-      popupAppIds = [ appId ];
-      command = quickShell;
-      modFCommand = quickShellModF;
-    };
+    t4ko.quickShell.command = quickShell;
+    t4ko.quickShell.modFCommand = quickShellModF;
 
     home.packages = [
       quickShell
