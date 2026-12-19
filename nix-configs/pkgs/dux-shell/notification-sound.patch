@@ -1,0 +1,78 @@
+--- a/Common/settings/SettingsSpec.js
++++ b/Common/settings/SettingsSpec.js
+@@ -1324,4 +1324,7 @@
+     soundNewNotification: {
+         def: true
++    },
++    notificationVolume: {
++        def: 50
+     },
+     soundVolumeChanged: {
+--- a/Common/SettingsData.qml
++++ b/Common/SettingsData.qml
+@@ -807,4 +807,5 @@
+     property bool useSystemSoundTheme: Spec.SPEC.useSystemSoundTheme.def
+     property bool soundNewNotification: Spec.SPEC.soundNewNotification.def
++    property int notificationVolume: Spec.SPEC.notificationVolume.def
+     property bool soundVolumeChanged: Spec.SPEC.soundVolumeChanged.def
+     property bool soundPluggedIn: Spec.SPEC.soundPluggedIn.def
+--- a/Modules/Settings/SoundsTab.qml
++++ b/Modules/Settings/SoundsTab.qml
+@@ -108,4 +108,18 @@
+                 }
+
++                SettingsSliderRow {
++                    enabled: SettingsData.soundsEnabled
++                    tab: "sounds"
++                    tags: ["sound", "notification", "volume"]
++                    settingKey: "notificationVolume"
++                    text: "通知音量"
++                    minimum: 0
++                    maximum: 100
++                    step: 1
++                    unit: "%"
++                    value: SettingsData.notificationVolume
++                    onSliderValueChanged: newValue => SettingsData.set("notificationVolume", newValue)
++                }
++
+                 SettingsToggleRow {
+                     enabled: SettingsData.soundsEnabled
+--- a/Services/AudioService.qml
++++ b/Services/AudioService.qml
+@@ -1300,5 +1300,14 @@
+     }
+
++    function soundVolume(soundEvent) {
++        if (soundEvent === "message" || soundEvent === "message-new-instant")
++            return Math.max(0, Math.min(100, SettingsData.notificationVolume)) / 100;
++        return notificationsVolume;
++    }
++
+     function getSoundPath(soundEvent) {
++        if (soundEvent === "message")
++            return Qt.resolvedUrl("../assets/sounds/freedesktop/message-new-instant.wav");
++
+         const soundMap = {
+             "audio-volume-change": "../assets/sounds/freedesktop/audio-volume-change.wav",
+--- a/Services/AudioSoundCommands.qml
++++ b/Services/AudioSoundCommands.qml
+@@ -20,5 +20,5 @@
+             if (running)
+                 return;
+-            command = ["pw-play", "--volume", AudioService.notificationsVolume.toFixed(3), "-P", `{ node.name = "${AudioService.soundNodeName}" }`, Paths.strip(AudioService.getSoundPath(soundEvent))];
++            command = ["pw-play", "--volume", AudioService.soundVolume(soundEvent).toFixed(3), "-P", `{ node.name = "${AudioService.soundNodeName}" }`, Paths.strip(AudioService.getSoundPath(soundEvent))];
+             running = true;
+         }
+--- a/Services/AudioSoundPlayers.qml
++++ b/Services/AudioSoundPlayers.qml
+@@ -16,2 +16,3 @@
+     component SoundPlayer: MediaPlayer {
++        id: player
+         required property string soundEvent
+@@ -21,5 +22,5 @@
+         audioOutput: AudioOutput {
+             device: devices.defaultAudioOutput
+-            volume: AudioService.notificationsVolume
++            volume: AudioService.soundVolume(player.soundEvent)
+         }
+     }

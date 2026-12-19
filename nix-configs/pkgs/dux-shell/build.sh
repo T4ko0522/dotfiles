@@ -31,20 +31,16 @@ substituteInPlace "$serpDir/singletons/theme/ThemeBackend.qml" \
 substituteInPlace "$serpDir/singletons/theme/Wallpaper.qml" \
   --replace-fail 'target: "wallpaper"' 'target: "serpantinum-media-wallpaper"'
 
-# Keep the same sound iNiR uses for normal notifications.
-audioPlayers="$shellDir/Services/AudioSoundPlayers.qml"
-cp "$audioPlayers" "$TMPDIR/AudioSoundPlayers.qml"
-rm "$audioPlayers"
-install -m 0644 "$TMPDIR/AudioSoundPlayers.qml" "$audioPlayers"
-test -s "$normalNotificationSound"
-substituteInPlace "$audioPlayers" \
-  --replace-fail 'id: normalNotificationPlayer' "id: normalNotificationPlayer
-        source: \"file://$normalNotificationSound\""
-
-for name in message message-new-instant; do
-  ln -sfn "$serpantinumPackage/share/serpantinum/assets/sounds/notifications/Botanica.wav" \
-    "$shellDir/assets/sounds/freedesktop/$name.wav"
+# Both pw-play and Qt Multimedia resolve the normal notification through AudioService.
+for file in Common/settings/SettingsSpec.js Common/SettingsData.qml Modules/Settings/SoundsTab.qml Services/AudioService.qml Services/AudioSoundCommands.qml Services/AudioSoundPlayers.qml; do
+  rm "$shellDir/$file"
+  install -m 0644 "$duxShellPackage/share/quickshell/dms/$file" "$shellDir/$file"
 done
+patch -d "$shellDir" -p1 --fuzz=0 < "$notificationSoundPatch"
+test -s "$serpantinumPackage/share/serpantinum/assets/sounds/notifications/Botanica.wav"
+ln -sfn "$serpantinumPackage/share/serpantinum/assets/sounds/notifications/Botanica.wav" \
+  "$shellDir/assets/sounds/freedesktop/message-new-instant.wav"
+
 makeWrapper "$duxShellPackage/bin/dms" "$out/bin/dms" \
   --add-flags "--config $shellDir" \
   --prefix PATH : "$duxRuntimePath"

@@ -7,7 +7,6 @@
   makeWrapper,
   runCommand,
   serpantinumPackage,
-  sound-theme-freedesktop,
 }:
 runCommand "dux-shell-with-serpantinum-equalizer-${duxShellPackage.version}" {
   nativeBuildInputs = [ makeWrapper ];
@@ -22,7 +21,7 @@ runCommand "dux-shell-with-serpantinum-equalizer-${duxShellPackage.version}" {
   workshopPicker = ./workshop-picker.qml;
   desktopWidgets = ./serpantinum-desktop-widgets.qml;
   desktopWidgetsPatch = ./serpantinum-desktop-widgets.patch;
-  normalNotificationSound = "${sound-theme-freedesktop}/share/sounds/freedesktop/stereo/message-new-instant.oga";
+  notificationSoundPatch = ./notification-sound.patch;
   meta = duxShellPackage.meta // {
     mainProgram = "dms";
   };
