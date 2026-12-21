@@ -5,6 +5,7 @@
     desktopShell.serpantinumWidgetLayouts.HDMI-A-1 = ../../home/modules/desktop/dux-shell/files/visualizer-layout.json;
 
     niri.monitors = {
+      "eDP-1" = { };
       "eDP-2" = {
         mode = "1920x1080@165.016";
         position = {
