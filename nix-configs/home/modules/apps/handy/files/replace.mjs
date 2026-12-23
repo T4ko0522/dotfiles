@@ -156,11 +156,19 @@ function correctLine(line, pattern) {
   return result + line.slice(cursor);
 }
 
+function removeFillers(line) {
+  // Keep ええとこ intact while allowing unpunctuated speech like えっとこれ.
+  const filler = /(?<=^|[ 　、,，。.!！?？はがをにでともの])(?:えー?っと(?:ね(?=[、,，]))?|えーと|ええと(?![ぁ-ゖ])|あのー|そのー|うーん|んー)(?![ー」』”"])[ 　]*(?:[、,，][ 　]*)?/gu;
+  const cleaned = line.replace(filler, "");
+  return cleaned !== line && /^[ 　]*[。.!！?？]?[ 　]*$/u.test(cleaned) ? "" : cleaned;
+}
+
 const [dictionaryPath, correctionsPath, text] = process.argv.slice(2);
 const dictionary = JSON.parse(readFileSync(dictionaryPath, "utf8"));
 const rules = JSON.parse(readFileSync(correctionsPath, "utf8"));
 const replaced = replace(text, buildTrie(dictionary));
 const pattern = correctionPattern(rules);
-process.stdout.write(pattern
-  ? replaced.replace(/[^\r\n]+/gu, line => correctLine(line, pattern))
-  : replaced);
+// えっと can introduce a self-correction, so consume those phrases first.
+process.stdout.write(replaced.replace(/[^\r\n]+/gu, line =>
+  removeFillers(pattern ? correctLine(line, pattern) : line)
+));
