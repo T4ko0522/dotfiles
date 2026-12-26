@@ -8,5 +8,6 @@
     claude-code
     codex
     opencode
+    opencode-desktop
   ];
 }
