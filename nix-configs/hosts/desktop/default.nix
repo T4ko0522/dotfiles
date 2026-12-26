@@ -20,6 +20,24 @@
   networking.hostName = "desktop";
   system.stateVersion = "26.05";
 
+  nix.settings = {
+    max-jobs = 2;
+    cores = 4;
+  };
+
+  zramSwap = {
+    enable = true;
+    memoryPercent = 50;
+  };
+
+  # niri が動く session.slice を oomd の終了対象に含めない。
+  systemd.user.slices.app.sliceConfig = {
+    ManagedOOMSwap = "kill";
+    ManagedOOMMemoryPressure = "kill";
+    ManagedOOMMemoryPressureLimit = "40%";
+    ManagedOOMMemoryPressureDurationSec = "10s";
+  };
+
   age.secrets = {
     cloudflare-api-token = {
       owner = username;

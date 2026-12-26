@@ -4,6 +4,13 @@
     ../../home/modules/desktop/galleria-case-lighting.nix
   ];
 
+  programs.cargo = {
+    enable = true;
+    # Cargo 本体は rustup で管理する。
+    package = null;
+    settings.build.jobs = 4;
+  };
+
   t4ko = {
     desktopShell = {
       monitoredGpuPciIds = [ "10de:2786" ]; # GeForce RTX 4070
