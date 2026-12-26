@@ -36,6 +36,11 @@
 
 - desktop で sudo が必要なときは、実行内容をユーザーに伝えてから `codex-sudo /絶対パス/コマンド 引数...` を使う。承認は Ghostty の専用ポップアップでユーザーが行う。パスワードや PIN をチャットで求めない。
 
+# Nix ストアの検索
+
+- Zsh のメモリ枯渇を防ぐため、`/nix/store/*/bin/...` など、ストア直下をワイルドカードで横断するシェル展開は禁止する。`head` に渡す場合も同様。
+- コマンドの所在は `command -v` で確認する。ストアを検索する場合は `find /nix/store -maxdepth 1 -name '*-cargo-*'` のようにパターンを引用し、候補を絞ってから配下を調べる。
+
 # GitHub の操作
 
 - GitHub の更新には GitHub CLI（`gh`）を使用し、Codex の GitHub 連携は使用しない。
