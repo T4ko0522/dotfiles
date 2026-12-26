@@ -39,6 +39,7 @@ in
   codexDesktop = pkgs.callPackage ./codex-desktop/package.nix {
     basePackage = codexDesktopBasePackage;
   };
+  dwproton = pkgs.callPackage ./dwproton/package.nix { };
   inherit duxTools;
   duxFonts = pkgs.runCommand "dux-shell-fonts" { } ''
     install -Dm644 -t "$out/share/fonts/truetype/google-sans-flex" ${duxFontAssets}/google-sans-flex/GoogleSansFlex.ttf

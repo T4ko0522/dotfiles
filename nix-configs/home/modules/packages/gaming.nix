@@ -1,4 +1,6 @@
-{ pkgs, ... }: {
+{ pkgs, localPackages, ... }: {
+  xdg.dataFile."Steam/compatibilitytools.d/dwproton".source = localPackages.dwproton;
+
   home.packages = with pkgs; [
     (prismlauncher.override {
       jdks = [
