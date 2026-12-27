@@ -3,6 +3,7 @@
   dotfilesPath,
   handy,
   lib,
+  localPackages,
   pkgs,
   ...
 }:
@@ -24,7 +25,7 @@ let
     name = "handy-paste";
     runtimeInputs = [
       pkgs.nodejs-slim
-      pkgs.sudachi-rs
+      localPackages.sudachiRs
       pkgs.wtype
     ];
     runtimeEnv = {

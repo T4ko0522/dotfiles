@@ -14,6 +14,16 @@ let
   serpantinum = serpantinumPackage.overrideAttrs (old: {
     patches = (old.patches or [ ]) ++ [ ./serpantinum/spectrum.patch ];
   });
+  # The upstream CLI test takes sudachi-rs as a package argument.
+  sudachiRs = (pkgs.sudachi-rs.override { sudachi-rs = sudachiRs; }).overrideAttrs (old: {
+    # Cargo puts each test executable in its own directory. Load the test
+    # plugins from the shared profile directory instead of looking beside it.
+    preCheck = (old.preCheck or "") + ''
+      cargo build --offline --target ${pkgs.stdenv.hostPlatform.rust.rustcTarget} --profile "$cargoCheckType" \
+        -p default_input_text -p simple_oov -p join_numeric -p join_katakana_oov
+      substituteInPlace sudachi/tests/resources/sudachi.json --replace-fail '$exe/' "$PWD/$releaseDir/"
+    '';
+  });
   duxFontAssets = "${duxCommon}/DCommon/assets/fonts";
   duxTools = pkgs.symlinkJoin {
     name = "dux-shell-tools";
@@ -66,6 +76,7 @@ in
     # Spotify CLI still requests the Go 1.25 builder, which nixpkgs 27.05 removed.
     buildGo125Module = pkgs.buildGoModule;
   };
+  inherit sudachiRs;
   vicinaeExtensions = import ./vicinae-extensions {
     inherit pkgs;
     inherit (vicinaeExtensionLib) mkRayCastExtension mkVicinaeExtension;
