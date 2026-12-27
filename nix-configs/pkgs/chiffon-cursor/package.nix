@@ -8,7 +8,7 @@ let
   # 日本語のファイル名の一部 (key) と、X11のカーソル名リスト (value)
   # リストの先頭が実ファイル名、2番目以降がシンボリックリンクになります
   cursorMap = {
-    "通常" = [
+    "通常(ピンク)" = [
       "left_ptr"
       "default"
       "arrow"
@@ -95,16 +95,15 @@ pkgs.stdenv.mkDerivation {
 
   # ビルドに必要なツール
   nativeBuildInputs = with pkgs; [
-    unar
+    libarchive
     win2xcur
   ];
 
-  # ソースを展開しないようにする（手動でunzipするため）
-  unpackPhase = "true";
+  # ZIP 内の日本語ファイル名は CP932 で格納されている。
+  unpackCmd = ''LC_ALL=C.UTF-8 bsdtar --options zip:hdrcharset=CP932 -xf "$curSrc"'';
 
   # --- 3. インストールフェーズ (変換スクリプトの本体) ---
   installPhase = ''
     ${pkgs.zsh}/bin/zsh -fe ${installScript}
-    cd build_tmp
   '';
 }
