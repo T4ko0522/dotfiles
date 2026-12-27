@@ -263,12 +263,15 @@ in
           Service = {
             Type = "notify";
             NotifyAccess = "main";
-            Environment = xdgEnvironment ++ [
-              shellPath
-              visualizerEnvironment
-              "DMS_DISABLE_MATUGEN=1"
-              "QS_DISABLE_CRASH_HANDLER=1"
-            ];
+            Environment =
+              xdgEnvironment
+              ++ [
+                shellPath
+                visualizerEnvironment
+                "DMS_DISABLE_MATUGEN=1"
+                "QS_DISABLE_CRASH_HANDLER=1"
+              ]
+              ++ lib.optional config.services.keyveil.polkitAgent "DMS_DISABLE_POLKIT=1";
             ExecStartPre = lib.getExe prepareDuxSettings;
             ExecStart = "${lib.getExe duxShell} run --session";
             Restart = "on-failure";

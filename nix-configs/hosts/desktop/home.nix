@@ -2,7 +2,10 @@
   imports = [
     ../../home/profiles/linux.nix
     ../../home/modules/desktop/galleria-case-lighting.nix
+    ../../home/modules/desktop/keyveil.nix
   ];
+
+  services.keyveil.settings.overlay.output = "HDMI-A-1";
 
   programs.cargo = {
     enable = true;

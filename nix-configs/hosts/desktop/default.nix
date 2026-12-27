@@ -10,6 +10,7 @@
     ./disko.nix
     ./hardware-configuration.nix
     ../../linux/profiles/workstation.nix
+    ../../linux/modules/desktop/keyveil.nix
     ../../linux/modules/hardware/lanzaboote.nix
     ../../linux/modules/hardware/limine-lanzaboote.nix
     ../../linux/modules/hardware/nvidia.nix
