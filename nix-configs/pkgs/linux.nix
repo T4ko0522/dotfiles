@@ -72,6 +72,10 @@ in
   linuxWallpaperengine = linuxWallpaperenginePackage;
   niriWithDiagnostics = pkgs.callPackage ./niri-with-diagnostics/package.nix { };
   pensoDock = pkgs.callPackage ./penso-dock/package.nix { };
+  protonVpn = pkgs.proton-vpn.overridePythonAttrs (_: {
+    # The Python metadata check looks up the installed distribution by pname.
+    pname = "proton-vpn-gtk-app";
+  });
   spotifyCli = pkgs.callPackage "${spotify-cli}/package.nix" {
     # Spotify CLI still requests the Go 1.25 builder, which nixpkgs 27.05 removed.
     buildGo125Module = pkgs.buildGoModule;

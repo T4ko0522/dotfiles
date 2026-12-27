@@ -1,5 +1,6 @@
 {
   handy,
+  localPackages,
   pkgs,
   ...
 }:
@@ -18,7 +19,7 @@
     playerctl
     proton-pass
     proton-pass-cli
-    proton-vpn
+    localPackages.protonVpn
     pulseaudio
     qt6Packages.fcitx5-configtool
     rclone
