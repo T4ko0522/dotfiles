@@ -193,7 +193,7 @@
           zen-browser
           ;
         lanzabooteModule = lanzaboote.nixosModules.lanzaboote;
-        kernelPackages = nix-cachyos-kernel.legacyPackages.${system}.linuxPackages-cachyos-rc;
+        kernelPackages = nix-cachyos-kernel.legacyPackages.${system}.linuxPackages-cachyos-latest;
         vesktopPackage = unstablePkgs.vesktop;
       };
 
