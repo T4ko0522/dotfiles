@@ -31,7 +31,6 @@
     terraform-ls
     vscode-langservers-extracted
     vtsls
-    vue-language-server
     zls
   ];
 }
