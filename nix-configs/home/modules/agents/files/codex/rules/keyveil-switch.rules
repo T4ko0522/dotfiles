@@ -1,0 +1,5 @@
+prefix_rule(
+    pattern = ["@switch@"],
+    decision = "allow",
+    justification = "Keyveil で差分を表示し、認証後にローカルの nh os switch を適用する。",
+)

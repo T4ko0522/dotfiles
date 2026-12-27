@@ -1,7 +1,7 @@
 prefix_rule(
     pattern = ["nh"],
     decision = "forbidden",
-    justification = "nh 関連の操作はユーザーが手動で実行する。Codex からの実行は禁止。",
+    justification = "nh の直接実行は禁止。ローカルの構成切り替えを明示的に依頼された場合は keyveil-switch スキルに従う。",
 )
 
 prefix_rule(
