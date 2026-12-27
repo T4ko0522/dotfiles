@@ -5,6 +5,21 @@
   writeText,
 }:
 let
+  inirWithMissionCenter = inirPackage.override (
+    { pkgs, ... }:
+    {
+      pkgs = pkgs // {
+        mission-center = pkgs.mission-center.overrideAttrs (old: {
+          # Magpie looks for nvtop in OUT_DIR/../../native. Cargo now puts the crate
+          # name above the build hash, so the old path triggers a sandboxed download.
+          postPatch =
+            pkgs.lib.replaceString "debug/build/native/nvtop-src"
+              "debug/build/magpie-platform-linux/native/nvtop-src"
+              old.postPatch;
+        });
+      };
+    }
+  );
   material = fetchurl {
     url = "https://github.com/snowarch/inir-hub/releases/download/packages/ii-2.36.2.tar.gz";
     hash = "sha256-Oz0bNPsgI4En70Oaimlyd1cWX62Nq/GPqgiVOgNS3hk=";
@@ -18,7 +33,7 @@ let
     </fontconfig>
   '';
 in
-inirPackage.overrideAttrs (old: {
+inirWithMissionCenter.overrideAttrs (old: {
   postInstall = (old.postInstall or "") + ''
     mkdir -p "$payload/modules/ii"
     tar -xzf ${material} -C "$payload/modules/ii"
