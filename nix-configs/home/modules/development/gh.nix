@@ -1,4 +1,5 @@
 {
+  config,
   dotfilesPath,
   lib,
   pkgs,
@@ -6,12 +7,17 @@
 }:
 let
   writeZshApplication = import ../../../lib/write-zsh-application.nix { inherit pkgs; };
+  agePlugin =
+    if config.services.keyveil.plugins.age.enable or false then
+      config.services.keyveil.plugins.age.package
+    else
+      pkgs.age-plugin-yubikey;
   ghPrivileged = writeZshApplication {
     name = "gh-privileged";
     text = ''
       gh=${lib.getExe pkgs.gh}
       age=${lib.getExe pkgs.age}
-      pluginBin=${pkgs.age-plugin-yubikey}/bin
+      pluginBin=${agePlugin}/bin
       identities=${lib.escapeShellArg "${dotfilesPath}/keys/yubikey-identities.txt"}
       encryptedToken=${../../../../secrets/github-token.age}
     ''

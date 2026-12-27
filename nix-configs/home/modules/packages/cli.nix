@@ -1,5 +1,6 @@
 {
   agenixRekey,
+  config,
   lib,
   localPackages,
   osConfig,
@@ -35,7 +36,6 @@ in
     with pkgs;
     [
       age
-      age-plugin-yubikey
       bat
       btop
       caddy
@@ -58,6 +58,7 @@ in
       unzip
     ]
     ++ [ agenixRekey ]
+    ++ lib.optional (!(config.services.keyveil.plugins.age.enable or false)) age-plugin-yubikey
     ++ cloudflareCli
     ++ lib.optionals stdenv.hostPlatform.isLinux [ localPackages.spotifyCli ];
 }

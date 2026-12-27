@@ -39,6 +39,8 @@ in
         tag.gpgSign = true;
         gpg = {
           format = "openpgp";
+        }
+        // lib.optionalAttrs (!(config.services.keyveil.gitSigning or false)) {
           program = lib.getExe' gitGpg "git-gpg";
         };
         secrets = {
