@@ -76,6 +76,8 @@
 
     handy.url = "github:cjpais/Handy";
 
+    keyveil.url = "github:T4ko0522/keyveil";
+
     zen-browser = {
       url = "github:0xc000022070/zen-browser-flake";
       inputs = {
@@ -133,6 +135,7 @@
       home-manager,
       home-manager-darwin,
       handy,
+      keyveil,
       nixcord,
       nixpkgs-unstable,
       nixvim,
@@ -171,6 +174,7 @@
           codex-desktop-linux
           home-manager
           handy
+          keyveil
           inir
           linux-wallpaperengine
           llm-agents

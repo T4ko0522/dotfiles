@@ -7,6 +7,7 @@
   home-manager,
   handy,
   inir,
+  keyveil,
   kernelPackages,
   linux-wallpaperengine,
   llm-agents,
@@ -59,6 +60,7 @@ nixpkgs.lib.nixosSystem {
     agenix-rekey.nixosModules.default
     ./secrets.nix
     home-manager.nixosModules.home-manager
+    keyveil.nixosModules.default
     configuration
     vicinae.nixosModules.default
     (
@@ -102,6 +104,7 @@ nixpkgs.lib.nixosSystem {
               ;
           };
           sharedModules = [
+            keyveil.homeManagerModules.default
             nixcord.homeModules.nixcord
             nixvim.homeModules.nixvim
             vicinae.homeManagerModules.default
