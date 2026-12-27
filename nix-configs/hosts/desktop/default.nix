@@ -38,6 +38,22 @@
     ManagedOOMMemoryPressureDurationSec = "10s";
   };
 
+  security.pam = {
+    services.sudo.u2f = {
+      enable = true;
+      control = "sufficient";
+    };
+    u2f.settings = {
+      # 登録情報は desktop 上で root が管理する。
+      authfile = "/etc/sudo-u2f-mappings";
+      origin = "pam://desktop-sudo";
+      cue = true;
+      userpresence = 1;
+      pinverification = 0;
+      userverification = 0;
+    };
+  };
+
   age.secrets = {
     cloudflare-api-token = {
       owner = username;
