@@ -14,6 +14,7 @@
     ../../linux/modules/hardware/lanzaboote.nix
     ../../linux/modules/hardware/limine-lanzaboote.nix
     ../../linux/modules/hardware/nvidia.nix
+    ../../linux/modules/services/fstrim.nix
     ../../linux/profiles/gaming.nix
     ../../linux/profiles/vr.nix
   ];
