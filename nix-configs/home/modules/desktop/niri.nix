@@ -135,6 +135,7 @@ in
             "@capture-menu-command@"
             "@window-switcher-command@"
             "@control-center-command@"
+            "@keyveil-focus@"
             "@desktop-shell-keybinds@"
           ]
           [
@@ -144,6 +145,11 @@ in
             ''"${desktopShellCommand}" "capture" "menu"''
             ''"${desktopShellCommand}" "window-switcher"''
             ''"${desktopShellCommand}" "control-center"''
+            (lib.optionalString config.services.keyveil.enable (
+              lib.replaceStrings [ "@keyveil@" ] [ (lib.getExe config.services.keyveil.package) ] (
+                builtins.readFile ./niri/files/keyveil-focus.kdl
+              )
+            ))
             (lib.replaceStrings [ "@desktop-shell@" ] [ desktopShellCommand ] (
               builtins.readFile ./niri/files/desktop-shell-keybinds.kdl
             ))

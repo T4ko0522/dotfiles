@@ -5,6 +5,7 @@ Mod+Shift+Q { spawn "@quick-shell-command@"; }
 Alt+Space { spawn "vicinae" "open"; }
 Mod+Shift+W { spawn @window-switcher-command@; }
 Mod+S { spawn @control-center-command@; }
+@keyveil-focus@
 Mod+V { spawn "vicinae" "deeplink" "vicinae://launch/clipboard/history"; }
 Mod+E { close-window; }
 Mod+D { toggle-overview; }
