@@ -18,6 +18,11 @@
 
     nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel";
 
+    proton-nix = {
+      url = "github:akazdayo/proton-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     disko = {
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -127,6 +132,7 @@
       agenix-rekey,
       disko,
       nix-cachyos-kernel,
+      proton-nix,
       nixpkgs,
       nix-darwin,
       nix-homebrew,
@@ -194,6 +200,7 @@
           ;
         lanzabooteModule = lanzaboote.nixosModules.lanzaboote;
         kernelPackages = nix-cachyos-kernel.legacyPackages.${system}.linuxPackages-cachyos-latest;
+        protonPackages = proton-nix.packages.${system};
         vesktopPackage = unstablePkgs.vesktop;
       };
 

@@ -18,6 +18,7 @@
   nixvim,
   personal-skills,
   playwright,
+  protonPackages,
   serpantinum,
   spotify-cli,
   system,
@@ -51,6 +52,7 @@ nixpkgs.lib.nixosSystem {
       kernelPackages
       keyboardLayout
       lanzabooteModule
+      protonPackages
       userExtraGroups
       username
       ;

@@ -7,7 +7,6 @@
       "steam-unwrapped"
       "steam-original"
       "steam-run"
-      "proton-ge-bin"
       # Browsers
       "brave"
       "google-chrome"

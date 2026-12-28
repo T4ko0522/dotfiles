@@ -1563,6 +1563,26 @@
         "type": "github"
       }
     },
+    "proton-nix": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798410594,
+        "narHash": "sha256-60xHDf4zvF2WHGda//B7NThvZsPSzf/9KqSIYmiLbN4=",
+        "owner": "akazdayo",
+        "repo": "proton-nix",
+        "rev": "66330ec6f3f65b8c923f8d6979c2eabf216ab4e6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "akazdayo",
+        "repo": "proton-nix",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "agenix": "agenix",
@@ -1592,6 +1612,7 @@
         "nixvim": "nixvim",
         "personal-skills": "personal-skills",
         "playwright": "playwright",
+        "proton-nix": "proton-nix",
         "serpantinum": "serpantinum",
         "spotify-cli": "spotify-cli",
         "vicinae": "vicinae",
