@@ -15,3 +15,22 @@
 @@ -239 +239 @@
 -            fetchGithubHtml(cleanUser, year);
 +            dataRoot.fetchGithubHtml(cleanUser, year);
+--- a/reusables/media/Visualizer.qml
++++ b/reusables/media/Visualizer.qml
+@@ -81,2 +81,2 @@
+-        let out = new Array(map.length).fill(0.0);
+-        if (!source || source.length === 0) return out;
++        let out = new Array(map.length);
++        if (!source || source.length === 0) return out.fill(0.0);
+@@ -86,3 +86,6 @@
+         let gamma = root.gamma;
+-        for (let i = 0; i < map.length; i++) {
++        // Mirrored bars share frequency samples. The ring uses a different symmetry axis.
++        const mirror = root.mirrored && !(root.continuous && root.ringRadius > 0);
++        const samples = mirror ? Math.ceil(map.length / 2) : map.length;
++        for (let i = 0; i < samples; i++) {
+             let v0 = source[map[i].idx0] || 0.0;
+@@ -93,2 +96,3 @@
+             out[i] = Math.max(0.0, Math.min(1.0, val));
++            if (mirror) out[map.length - 1 - i] = out[i];
+         }
