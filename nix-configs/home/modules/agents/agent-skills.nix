@@ -15,7 +15,7 @@
           "${config.home.homeDirectory}/.agents/skills" \
           "''${CLAUDE_CONFIG_DIR:-${config.home.homeDirectory}/.claude}/skills" \
           "''${CODEX_HOME:-${config.home.homeDirectory}/.codex}/skills" \
-          "${config.home.homeDirectory}/.config/opencode/skills"; then
+          ${lib.escapeShellArg config.programs.agent-skills.targets.opencode.dest}; then
           export AGENT_SKILLS_FORCE=1
         fi
       '';
@@ -24,6 +24,9 @@
     agents.enable = true;
     claude.enable = true;
     codex.enable = true;
-    opencode.enable = true;
+    opencode = {
+      enable = true;
+      dest = "${config.xdg.configHome}/opencode/skills";
+    };
   };
 }

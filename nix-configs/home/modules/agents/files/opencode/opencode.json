@@ -1,0 +1,8 @@
+{
+  "model": "openai/gpt-6.3-astra",
+  "permissions": [
+    { "action": "shell", "resource": "nh *", "effect": "deny" },
+    { "action": "shell", "resource": "rm -rf *", "effect": "deny" },
+    { "action": "shell", "resource": "chmod 777 *", "effect": "deny" }
+  ]
+}

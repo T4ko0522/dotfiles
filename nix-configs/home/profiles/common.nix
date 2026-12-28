@@ -19,6 +19,7 @@
     ../modules/agents/agent-skills.nix
     ../modules/agents/claude.nix
     ../modules/agents/codex.nix
+    ../modules/agents/opencode.nix
     ../modules/development/go.nix
     ../modules/development/gh.nix
     ../modules/development/gpg.nix
