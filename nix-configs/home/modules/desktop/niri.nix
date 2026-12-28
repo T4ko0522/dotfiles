@@ -109,7 +109,6 @@ in
         "@monitors@"
         "@quick-shell-app-id-regex@"
         "@xwayland-satellite@"
-        "@zsh@"
         "@wallpaper-fallback-command@\n"
         "@keybinds@"
       ]
@@ -125,7 +124,6 @@ in
         (lib.concatStrings (lib.mapAttrsToList renderMonitor cfg.monitors))
         quickShellAppIdRegex
         "${localPackages.xwaylandSatellite}/bin/xwayland-satellite"
-        (lib.getExe pkgs.zsh)
         wallpaperFallbackCommand
         (lib.replaceStrings
           [

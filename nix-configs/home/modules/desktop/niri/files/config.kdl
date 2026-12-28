@@ -199,7 +199,6 @@ xwayland-satellite {
     path "@xwayland-satellite@"
 }
 
-spawn-at-startup "@zsh@" "-f" "-c" "sleep 2 && fcitx5 -rd"
 @wallpaper-fallback-command@
 
 binds {
