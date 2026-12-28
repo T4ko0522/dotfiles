@@ -16,7 +16,6 @@
     ../modules/desktop/input-method.nix
     ../modules/desktop/lockscreen.nix
     ../modules/desktop/niri.nix
-    ../modules/desktop/portal.nix
     ../modules/desktop/sddm.nix
   ];
 
