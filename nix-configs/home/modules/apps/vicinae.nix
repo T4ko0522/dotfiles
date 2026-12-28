@@ -45,6 +45,7 @@ in
 {
   programs.vicinae = {
     enable = true;
+    package = localPackages.vicinae;
     extensions = [
       extensions.chromiumBookmarks
       extensions.firefox
@@ -67,6 +68,20 @@ in
       search_files_in_root = launcher.searchFilesInRoot;
 
       providers = {
+        files.preferences = {
+          indexingPaths = [ homeDirectory ];
+          # ブラウザや Steam の内部データ、エージェントの実行記録を監視しない。
+          excludedIndexingPaths = [
+            config.xdg.cacheHome
+            config.xdg.configHome
+            config.xdg.dataHome
+            config.xdg.stateHome
+            "${homeDirectory}/.codex/sessions"
+            "${homeDirectory}/.codex/log"
+            "${homeDirectory}/.codex/tmp"
+          ];
+        };
+
         "@konojunya/ghq" = {
           preferences.GHQ_ROOT_PATH = launcher.ghqRootPath;
         };

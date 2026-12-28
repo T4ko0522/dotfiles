@@ -9,6 +9,7 @@
   pkgs,
   spotify-cli,
   vicinaeExtensionLib,
+  vicinaePackage,
 }:
 let
   serpantinum = serpantinumPackage.overrideAttrs (old: {
@@ -81,6 +82,7 @@ in
     buildGo125Module = pkgs.buildGoModule;
   };
   inherit sudachiRs;
+  vicinae = pkgs.callPackage ./vicinae/package.nix { basePackage = vicinaePackage; };
   vicinaeExtensions = import ./vicinae-extensions {
     inherit pkgs;
     inherit (vicinaeExtensionLib) mkRayCastExtension mkVicinaeExtension;

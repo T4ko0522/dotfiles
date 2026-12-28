@@ -77,6 +77,7 @@ nixpkgs.lib.nixosSystem {
             duxPkgs = dux-shell.inputs.nixpkgs.legacyPackages.${system};
             serpantinumPackage = serpantinum.packages.${system}.default;
             linuxWallpaperenginePackage = linux-wallpaperengine.packages.${system}.default;
+            vicinaePackage = vicinae.packages.${system}.default;
             vicinaeExtensionLib = vicinae.lib.${system};
           };
       in

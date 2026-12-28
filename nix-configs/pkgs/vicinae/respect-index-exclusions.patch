@@ -1,0 +1,53 @@
+--- a/src/file-indexer/src/file-indexer/important-dir-watcher.hpp
++++ b/src/file-indexer/src/file-indexer/important-dir-watcher.hpp
+@@ -23,5 +23,6 @@
+
+   virtual void setDynamicDirectories(const std::vector<std::filesystem::path> &dirs) = 0;
+
+-  static std::unique_ptr<ImportantDirectoryWatcher> create(Callback cb);
++  static std::unique_ptr<ImportantDirectoryWatcher>
++  create(Callback cb, const std::vector<std::filesystem::path> &excludedPaths);
+ };
+--- a/src/file-indexer/src/file-system-watcher.cpp
++++ b/src/file-indexer/src/file-system-watcher.cpp
+@@ -88,7 +88,7 @@
+       m_excludedPaths(std::move(excludedPaths)), m_excludedFilenames(std::move(excludedFilenames)) {
+   m_readDb = std::make_unique<FileIndexerDatabase>();
+   m_watcher = ImportantDirectoryWatcher::create(
+-      [this](const ImportantDirectoryWatcher::Event &ev) { handleEvent(ev); });
++      [this](const ImportantDirectoryWatcher::Event &ev) { handleEvent(ev); }, m_excludedPaths);
+
+   m_timerThread = std::thread([this] { timerLoop(); });
+ }
+--- a/src/file-indexer/src/important-dir-watcher-linux.cpp
++++ b/src/file-indexer/src/important-dir-watcher-linux.cpp
+@@ -207,7 +207,7 @@
+   }
+
+ public:
+-  LinuxImportantDirectoryWatcher(Callback cb)
++  LinuxImportantDirectoryWatcher(Callback cb, const std::vector<fs::path> &excludedPaths)
+       : m_cb(std::move(cb)), m_inFd(inotify_init1(IN_NONBLOCK | IN_CLOEXEC)),
+         m_wakeFd(eventfd(0, EFD_CLOEXEC)) {
+
+@@ -216,7 +216,10 @@
+       return;
+     }
+
++    m_filter.setExcludedPaths(excludedPaths);
+     m_roots = computeRoots();
++    std::erase_if(m_roots,
++                  [&](const fs::path &root) { return file_indexer::isCoveredByAny(root, excludedPaths); });
+     buildWatchSet();
+
+     {
+@@ -287,6 +290,7 @@
+
+ } // namespace
+
+-std::unique_ptr<ImportantDirectoryWatcher> ImportantDirectoryWatcher::create(Callback cb) {
+-  return std::make_unique<LinuxImportantDirectoryWatcher>(std::move(cb));
++std::unique_ptr<ImportantDirectoryWatcher>
++ImportantDirectoryWatcher::create(Callback cb, const std::vector<fs::path> &excludedPaths) {
++  return std::make_unique<LinuxImportantDirectoryWatcher>(std::move(cb), excludedPaths);
+ }
