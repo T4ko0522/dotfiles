@@ -20,6 +20,8 @@ in
           coreutils
           util-linux
           gnugrep
+          config.systemd.package
+          jq
           limine
           sbsigntool
           efibootmgr
@@ -34,6 +36,11 @@ in
         ''
         + builtins.readFile ./files/install-limine-lanzaboote.zsh;
       });
+  };
+
+  # nh only removes generation links and store paths. Refresh the ESP if a menu entry lost its generation.
+  config.systemd.services.nh-clean = lib.mkIf config.programs.nh.clean.enable {
+    serviceConfig.ExecStartPost = "${loader.external.installHook} --after-clean";
   };
 
   config.assertions = [

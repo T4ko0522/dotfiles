@@ -9,13 +9,64 @@ partition=$(findmnt --mountpoint "$esp" --noheadings --output SOURCE) || fail "$
 [[ $(findmnt --mountpoint "$esp" --noheadings --output FSTYPE) == vfat ]] || fail "$esp is not a FAT ESP"
 exec 9>/run/lock/install-limine-lanzaboote.lock
 flock 9
-"$lanzaboote_hook" "$@"
 
 profiles=/nix/var/nix/profiles
+entry_pattern='^nixos-generation-([0-9]+)(-specialisation-([[:alnum:]_.-]+))?-[a-z2-7]{52}\.efi$'
+
+needs_menu_refresh() {
+  local uki profile removed=0 booted=0
+  for uki in "$esp"/EFI/Linux/nixos-generation-*.efi(N.); do
+    [[ ${uki:t} =~ $entry_pattern ]] || continue
+    profile=$profiles/system-$match[1]-link
+    if [[ ! -L $profile ]]; then
+      removed=1
+    elif [[ $profile -ef /run/booted-system ]]; then
+      booted=1
+    fi
+  done
+  # If nh removed the booted generation's link, defer automatic EFI cleanup until after reboot.
+  (( removed && booted ))
+}
+
+# Lanzaboote manages EFI/Linux and EFI/nixos, but not systemd-boot's old Type #1 entries.
+prune_legacy_entries() {
+  local -a configs=("$esp"/loader/entries/nixos-*.conf(N.))
+  (( ${#configs} )) || return 0
+  local candidates name generation init kernel initrd
+  candidates=$(bootctl --esp-path="$esp" --no-pager --json=short list |
+    jq -r --arg dir "$esp/loader/entries/" '
+      .[] | select(.type == "type1" and .isDefault == false and .isSelected == false)
+      | select(.path == $dir + .id and .efi == null and .uki == null)
+      | (.version | strings | capture("^(Generation )?(?<gen>[0-9]+)( NixOS |$)")) as $v
+      | select(.id == "nixos-generation-\($v.gen).conf" or (.id | test("^nixos-[0-9a-f]{64}\\.conf$")))
+      | select(.initrd | type == "array" and length == 1)
+      | select([.linux, .initrd[0]] | all(type == "string" and test("^/EFI/nixos/[A-Za-z0-9._+-]+\\.efi$")))
+      | ([.options] | flatten | map(strings) | join(" ")
+         | capture("(^| )init=(?<init>/nix/store/[a-z0-9]{32}-nixos-system-[A-Za-z0-9._+-]+/init)( |$)")) as $os
+      | [.id, $v.gen, $os.init, .linux, .initrd[0]] | @tsv
+    ')
+  [[ -n $candidates ]] || return 0
+  while read -r name generation init kernel initrd; do
+    [[ -L $profiles/system-$generation-link || -e $init || -e $esp$kernel || -e $esp$initrd ]] && continue
+    rm -- "$esp/loader/entries/$name"
+  done <<< "$candidates"
+  sync -f "$esp"
+}
+
+if [[ $1 == --after-clean ]]; then
+  # Avoid overwriting a different system staged for the next boot.
+  [[ $profiles/system -ef /run/current-system ]] || exit 0
+  if ! needs_menu_refresh; then
+    prune_legacy_entries
+    exit 0
+  fi
+  set -- "$profiles/system"
+fi
+
+"$lanzaboote_hook" "$@"
 target=$(realpath -- "$1")
 current=$(readlink "$profiles/system")
 current=${current##*/}
-entry_pattern='^nixos-generation-([0-9]+)(-specialisation-([[:alnum:]_.-]+))?-[a-z2-7]{52}\.efi$'
 typeset -A seen
 entries=()
 
@@ -87,3 +138,5 @@ if [[ ${NIXOS_INSTALL_BOOTLOADER:-0} == 1 ]]; then
     efibootmgr --create --disk "/dev/$disk" --part "$partnum" --label 'Limine (Lanzaboote)' --loader "$efi_path"
   fi
 fi
+
+prune_legacy_entries
