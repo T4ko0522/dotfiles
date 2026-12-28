@@ -64,7 +64,7 @@ nixpkgs.lib.nixosSystem {
     configuration
     vicinae.nixosModules.default
     (
-      { pkgs, ... }:
+      { pkgs, utils, ... }:
       let
         localPackages =
           (import ../pkgs { inherit pkgs playwright; })
@@ -113,6 +113,15 @@ nixpkgs.lib.nixosSystem {
             zen-browser.homeModules.beta
           ];
           users.${username} = import homeConfiguration;
+        };
+
+        systemd.services."home-manager-${utils.escapeSystemdPath username}" = {
+          # ログイン前の dconf が一時 D-Bus 上で gvfsd-fuse を起動するのを防ぐ。
+          environment.GIO_USE_VFS = "local";
+
+          # 公開鍵の取り込みで起動した keyboxd だけを終了し、セッション側は残す。
+          # 既存の keyboxd を再利用した場合は対象がないため、終了コードを無視する。
+          serviceConfig.ExecStartPost = "-${pkgs.procps}/bin/pkill --exact --cgroup /system.slice/%n keyboxd";
         };
       }
     )
