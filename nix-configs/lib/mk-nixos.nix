@@ -87,7 +87,6 @@ nixpkgs.lib.nixosSystem {
         home-manager = {
           useGlobalPkgs = true;
           useUserPackages = true;
-          backupFileExtension = "hm-backup";
           extraSpecialArgs = {
             agenixRekey = agenix-rekey.packages.${system}.default;
             inherit
