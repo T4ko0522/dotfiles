@@ -53,11 +53,9 @@ in
             "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"
           ];
         };
+        # Share the hooks without copying the contents of their directory into each repository.
         core.hooksPath = "~/.git_template/hooks";
-        init = {
-          defaultBranch = "main";
-          templatedir = "~/.git_template";
-        };
+        init.defaultBranch = "main";
         http.postBuffer = 524288000;
         ghq.root = "~/Project";
         ghq.user = "T4ko0522";
