@@ -11,12 +11,12 @@ let
     )
   );
   keyveil = config.services.keyveil or null;
-  enableSwitch = keyveil != null && keyveil.enable && keyveil.plugins.nh.enable;
+  enableSwitch = keyveil != null && keyveil.enable && (keyveil.settings.plugins.nh.enable or false);
   writeZshApplication = import ../../../lib/write-zsh-application.nix { inherit pkgs; };
   # prefix_rule は後続の引数を制限できないため、実行内容を専用コマンドに固定する。
   keyveilSwitch = writeZshApplication {
     name = "codex-keyveil-switch";
-    runtimeEnv.KEYVEIL_NH = lib.getExe keyveil.plugins.nh.package;
+    runtimeEnv.KEYVEIL_NH = "${keyveil.package}/libexec/keyveil/plugins/nh/bin/nh";
     text = builtins.readFile ./files/codex/keyveil-switch.zsh;
   };
   switchRule =

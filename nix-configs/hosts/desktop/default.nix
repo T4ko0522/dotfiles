@@ -22,6 +22,9 @@
   networking.hostName = "desktop";
   system.stateVersion = "26.05";
 
+  # Keyveil の認可サービスは対象ユーザーの固定 UID を必要とする。
+  users.users.${username}.uid = 1000;
+
   nix.settings = {
     max-jobs = 2;
     cores = 4;

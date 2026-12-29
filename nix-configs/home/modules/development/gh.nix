@@ -8,8 +8,8 @@
 let
   writeZshApplication = import ../../../lib/write-zsh-application.nix { inherit pkgs; };
   agePlugin =
-    if config.services.keyveil.plugins.age.enable or false then
-      config.services.keyveil.plugins.age.package
+    if config.services.keyveil.settings.plugins.age.enable or false then
+      "${config.services.keyveil.package}/libexec/keyveil/plugins/age"
     else
       pkgs.age-plugin-yubikey;
   ghPrivileged = writeZshApplication {

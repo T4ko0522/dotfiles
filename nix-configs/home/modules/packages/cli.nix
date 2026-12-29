@@ -58,7 +58,7 @@ in
       unzip
     ]
     ++ [ agenixRekey ]
-    ++ lib.optional (!(config.services.keyveil.plugins.age.enable or false)) age-plugin-yubikey
+    ++ lib.optional (!(config.services.keyveil.settings.plugins.age.enable or false)) age-plugin-yubikey
     ++ cloudflareCli
     ++ lib.optionals stdenv.hostPlatform.isLinux [ localPackages.spotifyCli ];
 }

@@ -81,7 +81,11 @@
 
     handy.url = "github:cjpais/Handy";
 
-    keyveil.url = "github:T4ko0522/keyveil";
+    keyveil = {
+      url = "github:T4ko0522/keyveil";
+      # Pinentry が照合する gpg-agent の実体を NixOS 側と揃える。
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     zen-browser = {
       url = "github:0xc000022070/zen-browser-flake";

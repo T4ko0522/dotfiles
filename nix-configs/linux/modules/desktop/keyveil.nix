@@ -5,6 +5,18 @@ in
 {
   services.keyveil = {
     enable = true;
+    sudoBroker = {
+      enable = true;
+      user = username;
+    };
+    credentialBroker = {
+      user = username;
+      sudo.enable = true;
+      openpgp.enable = true;
+      git.enable = false;
+      ssh.enable = false;
+    };
+
     # システム全体のパスワード要求に回答・取消できるユーザーを限定する。
     systemdPasswordAgent.users = [ username ];
   };

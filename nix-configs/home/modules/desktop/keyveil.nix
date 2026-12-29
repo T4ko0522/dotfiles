@@ -11,7 +11,6 @@ let
   detector = osConfig.programs.yubikey-touch-detector;
   agents = [
     "keyveil-polkit-agent"
-    "keyveil-systemd-agent"
   ]
   ++ lib.optional cfg.systemdPasswordAgentSystemWide "keyveil-systemd-agent-system";
 in
@@ -21,22 +20,31 @@ in
       enable = true;
       sudoAskpass = true;
       sudoAlias = true;
-      pinentry = true;
-      gitSigning = true;
-      gitAskpass = true;
-      sshAskpass = true;
+      # 専用の gpg-agent で YubiKey 署名を確認するまでは git-gpg を使う。
+      pinentry = false;
+      gitSigning = false;
+      gitAskpass = false;
+      sshAskpass = false;
       polkitAgent = true;
-      systemdPasswordAgent = true;
       systemdPasswordAgentSystemWide = lib.elem username systemKeyveil.systemdPasswordAgent.users;
-      plugins = {
-        nh.enable = true;
-        age.enable = true;
-        pkcs11.enable = true;
+      settings = {
+        plugins = {
+          nh.enable = true;
+          age.enable = true;
+          pkcs11.enable = true;
+          ssh.enable = false;
+        };
+        touch = {
+          openpgp_detector = detector.enable && detector.unixSocket;
+          waiting_file = osConfig.security.pam.u2f.settings.authpending_file;
+        };
       };
-      settings.touch = {
-        openpgp_detector = detector.enable && detector.unixSocket;
-        waiting_file = osConfig.security.pam.u2f.settings.authpending_file;
-      };
+    };
+
+    # personal-skills が廃止された plugins.nh を評価するため、スキル定義ごと上書きする。
+    programs.agent-skills.skills.explicit.keyveil-switch = lib.mkForce {
+      from = "local";
+      enable = cfg.settings.plugins.nh.enable;
     };
 
     xdg.configFile."opencode/plugins/keyveil.js".source =
