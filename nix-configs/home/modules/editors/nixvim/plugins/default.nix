@@ -1,6 +1,6 @@
 { localPackages }: { pkgs, ... }: {
   imports = [
-    (import ./ai.nix { inherit localPackages; })
+    ./ai.nix
     ./editor.nix
     ./git.nix
     ./languages.nix

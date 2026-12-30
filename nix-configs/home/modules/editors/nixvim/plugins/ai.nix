@@ -1,7 +1,6 @@
-{ localPackages }: {
+{
   plugins.copilot-lua = {
     enable = true;
-    package = localPackages.copilotLua;
     settings = {
       suggestion = {
         auto_trigger = true;

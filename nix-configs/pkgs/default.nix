@@ -1,6 +1,5 @@
 { pkgs, playwright }:
 {
-  copilotLua = pkgs.callPackage ./vim-plugins/copilot-lua/package.nix { };
   lineSeedJp = pkgs.callPackage ./line-seed-jp/package.nix { };
   playwrightCli = pkgs.callPackage ./playwright-cli/package.nix { inherit playwright; };
   vimdocJa = pkgs.callPackage ./vim-plugins/vimdoc-ja/package.nix { };
