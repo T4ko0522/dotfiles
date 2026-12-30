@@ -77,6 +77,9 @@ style = "bold fg:#e6eefb bg:#5277c3"
 
 [nix_shell]
 disabled = false
+# `nix shell` は IN_NIX_SHELL を設定しないため、Nix 用テーマでは PATH も参照する。
+heuristic = true
+unknown_msg = "shell"
 symbol = " "
 format = """
 [](fg:#5277c3)\
