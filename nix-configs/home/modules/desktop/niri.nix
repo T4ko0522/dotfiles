@@ -9,8 +9,7 @@
 let
   c = import ../../../lib/theme.nix;
   cfg = config.t4ko.niri;
-  quickShell = config.t4ko.quickShell;
-  wallpaper = config.t4ko.wallpaper;
+  inherit (config.t4ko) quickShell wallpaper;
   desktopShellCommand = lib.getExe config.t4ko.desktopShell.command;
   wallpaperFallbackCommand = lib.optionalString (wallpaper.fallbackImage != null) (
     lib.replaceStrings

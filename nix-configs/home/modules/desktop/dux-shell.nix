@@ -15,7 +15,7 @@ let
     serpantinum
     ;
   pensoDock = config.t4ko.pensoDock.package;
-  monitors = config.t4ko.niri.monitors;
+  inherit (config.t4ko.niri) monitors;
   portraitOutputs = lib.attrNames (
     lib.filterAttrs (
       _: monitor:

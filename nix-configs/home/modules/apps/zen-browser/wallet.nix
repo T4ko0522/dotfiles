@@ -6,7 +6,7 @@
 }:
 let
   zen = config.programs.zen-browser;
-  wallet = zen.profiles.wallet;
+  inherit (zen.profiles) wallet;
   writeZshApplication = import ../../../../lib/write-zsh-application.nix { inherit pkgs; };
   metamask = pkgs.fetchurl {
     url = "https://addons.mozilla.org/firefox/downloads/file/5293437/ether_metamask-13.57.0.0.xpi";

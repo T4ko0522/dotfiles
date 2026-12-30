@@ -44,7 +44,7 @@ in
     # personal-skills が廃止された plugins.nh を評価するため、スキル定義ごと上書きする。
     programs.agent-skills.skills.explicit.keyveil-switch = lib.mkForce {
       from = "local";
-      enable = cfg.settings.plugins.nh.enable;
+      inherit (cfg.settings.plugins.nh) enable;
     };
 
     xdg.configFile."opencode/plugins/keyveil.js".source =

@@ -66,7 +66,7 @@ nix-darwin.lib.darwinSystem {
               personal-skills
               username
               ;
-            dotfilesPath = config.t4ko.dotfilesPath;
+            inherit (config.t4ko) dotfilesPath;
             localPackages = import ../pkgs {
               inherit pkgs playwright;
             };
