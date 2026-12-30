@@ -43,14 +43,21 @@ jobs:
           esac
 
   seed-cache:
-    name: Seed Nix build cache
+    name: Seed ${{ matrix.group }} build cache
     needs: targets
     runs-on: ubuntu-26.04
-    timeout-minutes: 120
+    timeout-minutes: 180
     continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        group: ${{ fromJSON(inputs.host == 'laptop' && '["shared"]' || '["shared","desktop"]') }}
     outputs:
-      key: ${{ steps.targets.outputs.key }}
+      shared: ${{ steps.targets.outputs.shared }}
+      desktop: ${{ steps.targets.outputs.desktop }}
     env:
+      CACHE_GROUP: ${{ matrix.group }}
+      CACHE_PREFIX: nix-build-x86_64-linux-v1-${{ matrix.group }}-
       NIX_CONFIG: |
         cores = 2
         build-dir = /tmp
@@ -64,17 +71,15 @@ jobs:
 
       - name: Resolve selected build targets
         id: targets
-        env:
-          REQUESTED: ${{ inputs.host }}
         run: bash .github/scripts/seed-nix-build-cache.sh resolve
 
       - name: Restore Nix build cache
         id: cache
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
-          path: ${{ runner.temp }}/nix-build-cache
-          key: ${{ steps.targets.outputs.key }}
-          restore-keys: nix-build-x86_64-linux-v1-
+          path: ${{ runner.temp }}/nix-build-cache/${{ matrix.group }}
+          key: ${{ steps.targets.outputs[matrix.group] }}
+          restore-keys: ${{ env.CACHE_PREFIX }}
 
       - name: Reclaim space from unused SDKs
         if: steps.cache.outputs.cache-hit != 'true'
@@ -97,15 +102,16 @@ jobs:
         if: steps.cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
-          path: ${{ runner.temp }}/nix-build-cache
-          key: ${{ steps.targets.outputs.key }}
+          path: ${{ runner.temp }}/nix-build-cache/${{ matrix.group }}
+          key: ${{ steps.targets.outputs[matrix.group] }}
 
   publish:
     name: Publish ${{ matrix.host }}
     needs: [targets, seed-cache]
     if: ${{ !cancelled() && needs.targets.result == 'success' }}
     runs-on: ubuntu-26.04
-    timeout-minutes: 120
+    # 事前ビルドを復元できない場合も、ホスト側でビルドと公開を完了できるようにする。
+    timeout-minutes: 210
     environment: production
     strategy:
       fail-fast: false
@@ -135,14 +141,23 @@ jobs:
       - name: Setup Nix
         uses: ./.github/actions/setup-nix
 
-      - name: Restore Nix build cache
-        id: build-cache
-        if: needs.seed-cache.outputs.key != ''
+      - name: Restore shared build cache
+        id: shared-cache
+        if: needs.seed-cache.outputs.shared != ''
         continue-on-error: true
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
-          path: ${{ runner.temp }}/nix-build-cache
-          key: ${{ needs.seed-cache.outputs.key }}
+          path: ${{ runner.temp }}/nix-build-cache/shared
+          key: ${{ needs.seed-cache.outputs.shared }}
+
+      - name: Restore desktop build cache
+        id: desktop-cache
+        if: matrix.host == 'desktop' && needs.seed-cache.outputs.desktop != ''
+        continue-on-error: true
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ${{ runner.temp }}/nix-build-cache/desktop
+          key: ${{ needs.seed-cache.outputs.desktop }}
 
       - name: Add swap for Nix evaluation
         run: |
@@ -181,16 +196,21 @@ jobs:
             keep-going = true
             cores = 2
             build-dir = /tmp
-          BUILD_CACHE_HIT: ${{ steps.build-cache.outputs.cache-hit }}
+          SHARED_CACHE_HIT: ${{ steps.shared-cache.outputs.cache-hit }}
+          DESKTOP_CACHE_HIT: ${{ steps.desktop-cache.outputs.cache-hit }}
           HOST: ${{ matrix.host }}
         run: |
-          cache_dir="$RUNNER_TEMP/nix-build-cache"
-          if [[ "$BUILD_CACHE_HIT" == 'true' && -f "$cache_dir/public-key" ]]; then
-            cache_public_key=$(< "$cache_dir/public-key")
-            export NIX_CONFIG="$NIX_CONFIG
-            extra-substituters = file://$cache_dir
-            extra-trusted-public-keys = $cache_public_key"
-          fi
+          add_build_cache() {
+            local cache_dir="$RUNNER_TEMP/nix-build-cache/$1" cache_public_key
+            if [[ "$2" == 'true' && -f "$cache_dir/public-key" ]]; then
+              cache_public_key=$(< "$cache_dir/public-key")
+              export NIX_CONFIG="$NIX_CONFIG
+              extra-substituters = file://$cache_dir
+              extra-trusted-public-keys = $cache_public_key"
+            fi
+          }
+          add_build_cache shared "$SHARED_CACHE_HIT"
+          add_build_cache desktop "$DESKTOP_CACHE_HIT"
           env -i PATH="$PATH" RUNNER_TEMP="$RUNNER_TEMP" \
             bash .github/scripts/log-publish-runner.sh &
           diagnostics_pid=$!

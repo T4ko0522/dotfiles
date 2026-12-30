@@ -2,7 +2,7 @@
 set -euo pipefail
 
 targets="$RUNNER_TEMP/nix-build-cache-targets"
-cache_dir="$RUNNER_TEMP/nix-build-cache"
+cache_dir="$RUNNER_TEMP/nix-build-cache/$CACHE_GROUP"
 
 case "${1:-}" in
   resolve)
@@ -11,22 +11,28 @@ case "${1:-}" in
         flake = builtins.getFlake (toString ./.);
         desktop = flake.nixosConfigurations.desktop;
         laptop = flake.nixosConfigurations.laptop;
-        serpantinum = laptop._module.args.localPackages.serpantinum;
+        inherit (laptop._module.args.localPackages) serpantinum vicinae;
+        groups = {
+          shared = [
+            flake.inputs.arto.packages.x86_64-linux.default
+            flake.inputs.dux-shell.packages.x86_64-linux.default
+            serpantinum
+            serpantinum.serpantinum-core
+            serpantinum.serpantinum-gamma
+            serpantinum.serpantinum-audio
+            laptop.config.hardware.nvidia.package.open
+            vicinae
+          ];
+          desktop = [
+            desktop.config.services.wivrn.package
+            desktop.config.services.keyveil.package
+          ];
+        };
       in
-      map (pkg: pkg.drvPath + "^out") ([
-        flake.inputs.arto.packages.x86_64-linux.default
-        flake.inputs.dux-shell.packages.x86_64-linux.default
-        serpantinum
-        serpantinum.serpantinum-core
-        serpantinum.serpantinum-gamma
-        serpantinum.serpantinum-audio
-        desktop.config.hardware.nvidia.package.open
-      ] ++ (if builtins.getEnv "REQUESTED" == "laptop" then [] else [
-        desktop.config.services.wivrn.package
-      ]))
+      map (pkg: pkg.drvPath + "^out") (builtins.getAttr (builtins.getEnv "CACHE_GROUP") groups)
     ' | jq -er '.[]' > "$targets"
     digest=$(sha256sum "$targets")
-    printf 'key=nix-build-x86_64-linux-v1-%s\n' "${digest%% *}" >> "$GITHUB_OUTPUT"
+    printf '%s=%s%s\n' "$CACHE_GROUP" "$CACHE_PREFIX" "${digest%% *}" >> "$GITHUB_OUTPUT"
     ;;
   stage)
     if [[ -f "$cache_dir/public-key" ]]; then
@@ -53,7 +59,7 @@ case "${1:-}" in
     printf 'StoreDir: /nix/store\nWantMassQuery: 1\nPriority: 10\n' > "$cache_dir/nix-cache-info"
     key_file=$(mktemp "$RUNNER_TEMP/nix-build-cache-key.XXXXXX")
     trap 'unlink "$key_file"' EXIT
-    nix key generate-secret --key-name "actions-nix-cache-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" > "$key_file"
+    nix key generate-secret --key-name "actions-nix-cache-$CACHE_GROUP-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" > "$key_file"
     nix key convert-secret-to-public < "$key_file" > "$cache_dir/public-key"
     bash "$GITHUB_WORKSPACE/.cf-edgenix/scripts/stage-new.sh" "$paths" "$cache_dir" "$key_file" 3
 
