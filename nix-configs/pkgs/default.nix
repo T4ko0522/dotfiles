@@ -1,6 +1,5 @@
 { pkgs, playwright }:
 {
-  codexPetReimu = pkgs.callPackage ./codex-pets/reimu.nix { };
   copilotLua = pkgs.callPackage ./vim-plugins/copilot-lua/package.nix { };
   lineSeedJp = pkgs.callPackage ./line-seed-jp/package.nix { };
   playwrightCli = pkgs.callPackage ./playwright-cli/package.nix { inherit playwright; };
