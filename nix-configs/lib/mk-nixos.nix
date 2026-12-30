@@ -83,6 +83,8 @@ nixpkgs.lib.nixosSystem {
       in
       {
         _module.args.localPackages = localPackages;
+        # 入力サーバーのためだけにパッチ未適用の Vicinae をもう一度ビルドしない。
+        programs.vicinae.input-server.package = localPackages.vicinae;
         home-manager = {
           useGlobalPkgs = true;
           useUserPackages = true;
