@@ -7,6 +7,7 @@
     gimp
     imv
     librepods
+    librsvg
     mpv
     obs-studio
     yt-dlp
