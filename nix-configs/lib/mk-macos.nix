@@ -6,6 +6,7 @@
   homebrew-cask,
   homebrew-core,
   llm-agents,
+  nib,
   nix-darwin,
   nix-homebrew,
   nixpkgs,
@@ -58,6 +59,7 @@ nix-darwin.lib.darwinSystem {
           useUserPackages = true;
           extraSpecialArgs = {
             agenixRekey = agenix-rekey.packages.${system}.default;
+            nibPackages = nib.packages.${system};
             inherit
               arto
               editor

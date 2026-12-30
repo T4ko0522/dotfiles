@@ -1,5 +1,6 @@
 {
   localPackages,
+  nibPackages,
   pkgs,
   ...
 }:
@@ -35,7 +36,7 @@
       ./options.nix
       ./keymaps.nix
       ./autocmds.nix
-      ./lsp.nix
+      (import ./lsp.nix { nibPackage = nibPackages.default; })
       (import ./plugins { inherit localPackages; })
     ];
   };

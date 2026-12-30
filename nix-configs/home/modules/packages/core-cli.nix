@@ -5,8 +5,6 @@
     fd
     jq
     lazygit
-    nil
-    nixd
     peco
     tree-sitter
     yazi

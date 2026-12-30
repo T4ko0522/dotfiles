@@ -1,3 +1,4 @@
+{ nibPackage }:
 {
   lsp.servers = {
     vtsls = {
@@ -30,7 +31,23 @@
     jsonls.enable = true;
     yamlls.enable = true;
     lua_ls.enable = true;
-    nixd.enable = true;
+    nib = {
+      enable = true;
+      package = nibPackage;
+      config = {
+        cmd = [
+          "nib"
+          "lsp"
+        ];
+        filetypes = [ "nix" ];
+        root_markers = [
+          ".nib.toml"
+          ".nib"
+          "flake.nix"
+          ".git"
+        ];
+      };
+    };
     rust_analyzer.enable = true;
     svelte.enable = true;
     ty.enable = true;

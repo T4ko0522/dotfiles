@@ -12,6 +12,12 @@
   "formatter": "none",
   "close_panel_on_toggle": true,
 
+  "languages": {
+    "Nix": {
+      "language_servers": ["nib"]
+    }
+  },
+
   // Vim mode
   // "vim_mode": false,
   // "vim": {

@@ -209,6 +209,7 @@
           linux-wallpaperengine
           llm-agents
           nani-translate-linux
+          nib
           nixcord
           nixpkgs
           nixvim
@@ -234,6 +235,7 @@
           homebrew-cask
           homebrew-core
           llm-agents
+          nib
           nix-darwin
           nix-homebrew
           nixpkgs

@@ -13,6 +13,7 @@
   llm-agents,
   lanzabooteModule,
   nani-translate-linux,
+  nib,
   nixcord,
   nixpkgs,
   nixvim,
@@ -90,6 +91,7 @@ nixpkgs.lib.nixosSystem {
           useUserPackages = true;
           extraSpecialArgs = {
             agenixRekey = agenix-rekey.packages.${system}.default;
+            nibPackages = nib.packages.${system};
             inherit
               arto
               dotfilesPath

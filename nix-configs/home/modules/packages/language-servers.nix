@@ -1,5 +1,6 @@
 {
   lib,
+  nibPackages,
   pkgs,
   ...
 }:
@@ -9,7 +10,6 @@
     bash-language-server
     biome
     clang-tools
-    deadnix
     docker-compose-language-service
     dockerfile-language-server
     gofumpt
@@ -17,13 +17,13 @@
     gotools
     lua-language-server
     marksman
+    nibPackages.default
     nixfmt
     prettier
     pyright
     ruff
     # Prefer the standalone server over the rustup proxy in the user profile.
     (lib.hiPrio rust-analyzer)
-    statix
     stylua
     svelte-language-server
     taplo
