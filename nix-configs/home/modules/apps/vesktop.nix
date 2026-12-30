@@ -28,6 +28,11 @@ in
     enable = true;
     discord.enable = false;
     vesktop.enable = true;
+    # Nixcord 版は Bun の依存ハッシュが CI と実機で異なる。
+    # nixpkgs 版には package.json が含まれるため、Nixcord による再ビルドも不要。
+    vencord.package = pkgs.vencord // {
+      installsPackageJson = true;
+    };
 
     config.plugins = {
       accountPanelServerProfile.enable = true;
