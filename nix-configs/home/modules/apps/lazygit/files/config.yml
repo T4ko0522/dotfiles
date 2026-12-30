@@ -52,10 +52,13 @@ gui:
       "*": "#b4befe"
 # log customize
 git:
-  branchLogCmd: "git log --graph --color=always --pretty='%Cred%h%Creset -%C(auto)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset' {{branchName}} --"
+  branchLogs:
+    - customLogCommand: "git log --graph --color=always --pretty='%Cred%h%Creset -%C(auto)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset' {{branchName}} --"
+    - {}
   diffRenderers:
     - colorArg: always
       command: delta --dark --paging=never
-  allBranchesLogCmds:
-    - git log --graph --color=always --pretty='%Cred%h%Creset -%C(auto)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset' --all
+  allBranchesLogs:
+    - customLogCommand: git log --graph --color=always --pretty='%Cred%h%Creset -%C(auto)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset' --all
+    - {}
   overrideGpg: true
