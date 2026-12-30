@@ -22,8 +22,6 @@
   serpantinum,
   spotify-cli,
   system,
-  unstablePkgs,
-  vesktopPackage,
   vicinae,
   zen-browser,
 }:
@@ -85,7 +83,6 @@ nixpkgs.lib.nixosSystem {
       in
       {
         _module.args.localPackages = localPackages;
-        nixpkgs.overlays = [ (_final: _prev: { inherit (unstablePkgs) wezterm zsh; }) ];
         home-manager = {
           useGlobalPkgs = true;
           useUserPackages = true;
@@ -102,7 +99,6 @@ nixpkgs.lib.nixosSystem {
               localPackages
               personal-skills
               username
-              vesktopPackage
               ;
           };
           sharedModules = [

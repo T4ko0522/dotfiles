@@ -14,8 +14,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
-
     nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel";
 
     proton-nix = {
@@ -30,7 +28,7 @@
 
     playwright = {
       url = "github:halfwhey/nix-playwright-nightly";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
 
     nixpkgs-darwin.url = "github:NixOS/nixpkgs/nixpkgs-26.05-darwin";
@@ -69,37 +67,48 @@
       url = "github:4evy/nixcord";
       inputs = {
         nixpkgs.follows = "nixpkgs";
-        nixpkgs-packages.follows = "nixpkgs-unstable";
+        nixpkgs-ci.follows = "nixpkgs";
+        nixpkgs-packages.follows = "nixpkgs";
         home-manager.follows = "home-manager";
+        nix-darwin.follows = "nix-darwin";
       };
     };
 
     nixvim = {
       url = "github:nix-community/nixvim/main";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
 
     handy.url = "github:cjpais/Handy";
 
     keyveil = {
       url = "github:T4ko0522/keyveil";
-      # Pinentry が照合する gpg-agent の実体を NixOS 側と揃える。
-      inputs.nixpkgs.follows = "nixpkgs";
+      inputs = {
+        # Pinentry が照合する gpg-agent の実体を NixOS 側と揃える。
+        nixpkgs.follows = "nixpkgs";
+        home-manager.follows = "home-manager";
+      };
     };
 
     zen-browser = {
       url = "github:0xc000022070/zen-browser-flake";
       inputs = {
-        nixpkgs.follows = "nixpkgs-unstable";
+        nixpkgs.follows = "nixpkgs";
         home-manager.follows = "home-manager";
       };
     };
 
-    vicinae.url = "github:vicinaehq/vicinae";
+    vicinae = {
+      url = "github:vicinaehq/vicinae";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     arto.url = "github:arto-app/Arto";
 
-    inir.url = "github:snowarch/inir/496f1a22343da9b2b9927a65b1b850eb8eacb74d";
+    inir = {
+      url = "github:snowarch/inir/496f1a22343da9b2b9927a65b1b850eb8eacb74d";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     linux-wallpaperengine.url = "git+https://github.com/T4ko0522/linux-wallpaperengine.git?ref=main&submodules=1";
 
@@ -116,7 +125,10 @@
 
     codex-desktop-linux.url = "github:ilysenko/codex-desktop-linux";
 
-    nani-translate-linux.url = "git+https://github.com/zunoser/nani-translate-linux.git";
+    nani-translate-linux = {
+      url = "git+https://github.com/zunoser/nani-translate-linux.git";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     spotify-cli = {
       url = "github:T4ko0522/spotify-cli";
@@ -147,7 +159,6 @@
       handy,
       keyveil,
       nixcord,
-      nixpkgs-unstable,
       nixvim,
       vicinae,
       arto,
@@ -167,7 +178,6 @@
     }:
     let
       system = "x86_64-linux";
-      unstablePkgs = nixpkgs-unstable.legacyPackages.${system};
       keyboardLayout = {
         xkbLayout = "jp";
         xkbModel = "jp106";
@@ -198,14 +208,12 @@
           dux-shell
           spotify-cli
           system
-          unstablePkgs
           vicinae
           zen-browser
           ;
         lanzabooteModule = lanzaboote.nixosModules.lanzaboote;
         kernelPackages = nix-cachyos-kernel.legacyPackages.${system}.linuxPackages-cachyos-latest;
         protonPackages = proton-nix.packages.${system};
-        vesktopPackage = unstablePkgs.vesktop;
       };
 
       mkMacos = import ./nix-configs/lib/mk-macos.nix {
@@ -218,7 +226,7 @@
           llm-agents
           nix-darwin
           nix-homebrew
-          nixpkgs-unstable
+          nixpkgs
           personal-skills
           playwright
           ;

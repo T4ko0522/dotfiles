@@ -3,7 +3,6 @@
   lib,
   nixcordContext,
   pkgs,
-  vesktopPackage,
   ...
 }:
 let
@@ -28,10 +27,7 @@ in
   programs.nixcord = {
     enable = true;
     discord.enable = false;
-    vesktop = {
-      enable = true;
-      package = vesktopPackage;
-    };
+    vesktop.enable = true;
 
     config.plugins = {
       accountPanelServerProfile.enable = true;
