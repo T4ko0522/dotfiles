@@ -1,6 +1,7 @@
-{
+rec {
+  cfEdgeNixUrl = "https://nix.t4ko.pet";
   extra-substituters = [
-    "https://nix.t4ko.pet"
+    cfEdgeNixUrl
     "https://vicinae.cachix.org"
     "https://cache.numtide.com"
     "https://codex-desktop-linux.cachix.org"

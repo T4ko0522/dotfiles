@@ -19,4 +19,10 @@ AppのWebhookは不要です。workflowは更新処理が完了し、差分が�
 
 Actionsの`Update flake lock`から`workflow_dispatch`を実行します。手動実行でも更新対象はmasterです。更新がなければコミットは作成されません。
 
-masterへのすべてのpushは`validate.yml`と`publish-cache.yml`の対象です。lock更新も構文・整形・設定の検証とbuild・署名・cache publishを起動します。publishは同時実行を防ぎますが、待機中のrunが置き換わることがあるため、各pushの個別完了は保証しません。
+## キャッシュの公開
+
+lock更新を含むmasterへのpushで`validate.yml`と`publish-cache.yml`が起動します。`publish-cache`はホストごとに`system.build.toplevel.outPath`をcf-edgeNixの最新の公開済みビルドと比較します。未公開のホストと出力パスが変わったホストだけが対象です。両方とも一致すれば事前ビルドと公開をスキップします。
+
+公開処理は同時に実行されません。待機中のrunが新しいrunに置き換わることがあるため、各pushの個別完了は保証されません。
+
+同じ出力を再公開するには、Actionsの`publish-cache`をmasterで手動実行します。`host`には`laptop`か`desktop`を指定し、両方を対象にする場合は空欄にします。

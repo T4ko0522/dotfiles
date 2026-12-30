@@ -25,33 +25,36 @@ jobs:
     if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     outputs:
-      hosts: ${{ steps.hosts.outputs.list }}
+      hosts: ${{ steps.targets.outputs.hosts }}
+      groups: ${{ steps.targets.outputs.groups }}
+      has_targets: ${{ steps.targets.outputs.has_targets }}
 
     steps:
-      - name: Resolve target hosts
-        id: hosts
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Setup Nix
+        if: github.event_name == 'push'
+        uses: ./.github/actions/setup-nix
+
+      - name: Resolve target hosts and build cache groups
+        id: targets
         env:
           REQUESTED: ${{ inputs.host }}
-        run: |
-          case "$REQUESTED" in
-            '') echo 'list=["laptop","desktop"]' >> "$GITHUB_OUTPUT" ;;
-            laptop|desktop) printf 'list=["%s"]\n' "$REQUESTED" >> "$GITHUB_OUTPUT" ;;
-            *)
-              printf 'unknown host: %s\n' "$REQUESTED" >&2
-              exit 1
-              ;;
-          esac
+        run: bash .github/scripts/resolve-publish-targets.sh
 
   seed-cache:
     name: Seed ${{ matrix.group }} build cache
     needs: targets
+    if: needs.targets.outputs.has_targets == 'true'
     runs-on: ubuntu-26.04
     timeout-minutes: 180
     continue-on-error: true
     strategy:
       fail-fast: false
       matrix:
-        group: ${{ fromJSON(inputs.host == 'laptop' && '["shared"]' || '["shared","desktop"]') }}
+        group: ${{ fromJSON(needs.targets.outputs.groups) }}
     outputs:
       shared: ${{ steps.targets.outputs.shared }}
       desktop: ${{ steps.targets.outputs.desktop }}
@@ -108,7 +111,7 @@ jobs:
   publish:
     name: Publish ${{ matrix.host }}
     needs: [targets, seed-cache]
-    if: ${{ !cancelled() && needs.targets.result == 'success' }}
+    if: ${{ !cancelled() && needs.targets.result == 'success' && needs.targets.outputs.has_targets == 'true' }}
     runs-on: ubuntu-26.04
     # 事前ビルドを復元できない場合も、ホスト側でビルドと公開を完了できるようにする。
     timeout-minutes: 210

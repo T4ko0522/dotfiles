@@ -7,7 +7,7 @@
 GitHub Actions で次の三つのワークフローを実行します。
 
 - `validate.yml` はプルリクエスト、`master` ブランチへのプッシュ、手動実行を契機に、`nixfmt` で Nix の構文と整形を確認し、`nix run .#nib -- check .` で未使用の定義などを検出します。プルリクエストと手動実行では `laptop` と `desktop` もビルドします。
-- `publish-cache.yml` は `master` ブランチへのすべてのプッシュで `laptop` と `desktop` をビルドし、署名した成果物をキャッシュに公開します。手動実行では `host` で片方を指定でき、省略すると両方が対象になります。
+- `publish-cache.yml` は `master` へのプッシュ時に、`laptop` と `desktop` のうち、未公開または前回の公開時からシステムの出力パスが変わったホストだけをビルド・公開します。手動実行では差分に関係なく、`host` で指定したホスト（省略時は両方）を対象にします。
 - `update-flake-lock.yml` は毎朝 08:15（日本時間）にフレークの入力をすべて更新します。差分があれば、GitHub App のトークンを使って `flake.lock` を `master` ブランチへ直接署名付きでコミットします。手動実行もできます。
 
 共通の Nix 導入手順とキャッシュ設定は `.github/actions/setup-nix/action.yml` にあります。フレークの更新に使う GitHub App の設定は `docs/flake-updates.md` を参照してください。
