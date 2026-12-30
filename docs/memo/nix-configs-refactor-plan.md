@@ -71,7 +71,7 @@ Linux の `localPackages` を、現在の `nixpkgs.legacyPackages` から構成�
 
 | workflow | 起動条件 | 責務 |
 | --- | --- | --- |
-| `validate.yml` | PR、master への push、手動実行 | `nixfmt`、`statix`、`deadnix` を実行する。laptop / desktop は PR・手動実行でビルドする |
+| `validate.yml` | PR、master への push、手動実行 | `nixfmt` と `nib check` を実行する。laptop / desktop は PR・手動実行でビルドする |
 | `publish-cache.yml` | master への push、手動実行 | laptop / desktop の build・署名・cache publish を行う。push の変更内容による除外を設けない |
 | `update-flake-lock.yml` | 毎朝 08:15 日本時間、手動実行 | 全 flake inputs を更新し、差分があれば `flake.lock` を master へ直接コミットする |
 
@@ -185,8 +185,7 @@ Darwin の identity・CLI・agent 定義は対象属性を個別に評価する�
 
 ```sh
 git ls-files -z '*.nix' | xargs -0 nix run nixpkgs#nixfmt -- --check
-nix run nixpkgs#statix -- check .
-nix run nixpkgs#deadnix -- --fail .
+nix run .#nib -- check .
 ```
 
 Linux:

@@ -79,6 +79,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    nib = {
+      url = "github:manic-systems/nib";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     handy.url = "github:cjpais/Handy";
 
     keyveil = {
@@ -147,6 +152,7 @@
       agenix,
       agenix-rekey,
       disko,
+      nib,
       nix-cachyos-kernel,
       proton-nix,
       nixpkgs,
@@ -178,6 +184,10 @@
     }:
     let
       system = "x86_64-linux";
+      systems = [
+        system
+        "aarch64-darwin"
+      ];
       keyboardLayout = {
         xkbLayout = "jp";
         xkbModel = "jp106";
@@ -251,15 +261,16 @@
       };
     in
     {
+      packages = nixpkgs.lib.genAttrs systems (platform: {
+        nib = nib.packages.${platform}.default;
+      });
+
       agenix-rekey = agenix-rekey.configure {
         userFlake = self;
         nixosConfigurations = { inherit laptop desktop; };
         inherit (self) darwinConfigurations;
         collectHomeManagerConfigurations = false;
-        systems = [
-          system
-          "aarch64-darwin"
-        ];
+        inherit systems;
         agePackage = pkgs: pkgs.age;
         # YubiKey のシリアル番号を含む識別情報は Git 管理外に置く。
         extraDecryptionArgs = [

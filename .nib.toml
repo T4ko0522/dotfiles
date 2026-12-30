@@ -1,0 +1,21 @@
+#:schema https://raw.githubusercontent.com/manic-systems/nib/main/nib.schema.json
+
+[lint]
+select = [
+  "bool-comparison",
+  "empty-pattern",
+  "eta-reduction",
+  "redundant-pattern-bind",
+  "repeated-keys",
+]
+
+[[lint.overrides]]
+paths = ["flake.nix"]
+ignore = ["duplicate-flake-input"]
+
+[eval]
+configurations = [
+  "nixosConfigurations.laptop",
+  "nixosConfigurations.desktop",
+  "darwinConfigurations.macmini",
+]

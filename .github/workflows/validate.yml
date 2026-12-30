@@ -20,10 +20,8 @@ jobs:
         include:
           - check: nixfmt
             command: nix run nixpkgs#nixfmt-tree -- --ci --excludes 'generated/**'
-          - check: statix
-            command: nix run nixpkgs#statix -- check .
-          - check: deadnix
-            command: nix run nixpkgs#deadnix -- --fail .
+          - check: nib
+            command: nix run .#nib -- check .
     steps:
       - name: Checkout
         uses: actions/checkout@v4
