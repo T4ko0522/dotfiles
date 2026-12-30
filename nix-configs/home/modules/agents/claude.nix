@@ -9,27 +9,27 @@ let
   notificationHooks = builtins.fromJSON (
     builtins.readFile ./files/claude/claude-settings-nixos-hooks.json
   );
-  settings = pkgs.writeText "claude-settings.json" (
-    builtins.toJSON (
-      baseSettings // lib.optionalAttrs config.t4ko.claude.notifications.enable notificationHooks
-    )
-  );
-  keyveilHooks = "${config.services.keyveil.package}/share/keyveil/integrations/claude/settings.json";
+  settings =
+    baseSettings // lib.optionalAttrs config.t4ko.claude.notifications.enable notificationHooks;
+  keyveilEnabled = config.services.keyveil.enable or false;
 in
 {
   options.t4ko.claude.notifications.enable = lib.mkEnableOption "Claude Code desktop notifications";
+
+  # Keyveil の PreToolUse は Home Manager が管理する設定に追記される。
+  config.programs.claude-code = lib.mkIf keyveilEnabled {
+    enable = true;
+    package = null;
+    inherit settings;
+  };
 
   config.home.file = {
     ".claude/CLAUDE.md".source = ./files/claude/CLAUDE.md;
     ".claude/agents".source = ./files/claude/agents;
     ".claude/claude-icon.svg".source = ./files/claude/claude-icon.svg;
-    ".claude/settings.json".source =
-      if config.services.keyveil.enable or false then
-        pkgs.runCommandLocal "claude-settings.json" { } ''
-          ${lib.getExe pkgs.jq} -s '.[0] * .[1]' ${settings} ${keyveilHooks} > "$out"
-        ''
-      else
-        settings;
+    ".claude/settings.json" = lib.mkIf (!keyveilEnabled) {
+      source = pkgs.writeText "claude-settings.json" (builtins.toJSON settings);
+    };
     ".claude/statusline.sh" = {
       source = ./files/claude/executable_statusline.sh;
       executable = true;

@@ -1,0 +1,9 @@
+polkit.addRule(function (action, subject) {
+  if (subject.user === "keyveil-gpg" &&
+      subject.system_unit === "keyveil-gpg-agent.service" &&
+      subject.no_new_privileges &&
+      (action.id === "org.debian.pcsc-lite.access_pcsc" ||
+       action.id === "org.debian.pcsc-lite.access_card")) {
+    return polkit.Result.YES;
+  }
+});
