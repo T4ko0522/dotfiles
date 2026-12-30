@@ -1,4 +1,5 @@
 {
+  codexbar,
   config,
   lib,
   localPackages,
@@ -9,7 +10,6 @@ let
   cfg = config.t4ko.desktopShell;
   fonts = import ../../../lib/desktop-shell-fonts.nix;
   inherit (localPackages)
-    codexbar
     duxShell
     duxTools
     serpantinum

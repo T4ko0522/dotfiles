@@ -1,14 +1,18 @@
 {
-  localPackages,
   pkgs,
+  playwright-cli,
+  vite-plus,
   ...
 }:
+let
+  inherit (pkgs.stdenv.hostPlatform) system;
+in
 {
   home.packages = with pkgs; [
     rustup
     nodejs
-    localPackages.vitePlus
-    localPackages.playwrightCli
+    vite-plus.packages.${system}.vp
+    playwright-cli.packages.${system}.playwright-cli
     playwright-test
     deno
     bun

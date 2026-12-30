@@ -1,7 +1,7 @@
 {
   config,
   lib,
-  localPackages,
+  linux-wallpaperengine,
   pkgs,
   ...
 }:
@@ -11,7 +11,7 @@ let
   backdropCacheDir = "${config.xdg.cacheHome}/wallpaper-engine-backdrop";
   engineStateFile = "${config.xdg.stateHome}/linux-wallpaperengine/state.json";
   workshopSelectionFile = "${config.xdg.stateHome}/wallpaper-engine-workshop/selected";
-  enginePackage = localPackages.linuxWallpaperengine;
+  enginePackage = linux-wallpaperengine.packages.${pkgs.stdenv.hostPlatform.system}.default;
   engineCommand = lib.getExe enginePackage;
   engineUnit = "wallpaper-engine.service";
   themeOutput = lib.findFirst (

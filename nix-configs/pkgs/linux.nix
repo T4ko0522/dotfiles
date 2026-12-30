@@ -5,11 +5,9 @@
   duxPkgs,
   serpantinumPackage,
   inirPackage,
-  linuxWallpaperenginePackage,
   pkgs,
   spotify-cli,
   vicinaeExtensionLib,
-  vicinaePackage,
 }:
 let
   serpantinum = serpantinumPackage.overrideAttrs (old: {
@@ -67,9 +65,7 @@ in
     duxQtMultimedia = duxPkgs.qt6.qtmultimedia;
   };
   inherit serpantinum;
-  codexbar = pkgs.callPackage ./codexbar/package.nix { };
   inir = pkgs.callPackage ./inir/package.nix { inherit inirPackage; };
-  linuxWallpaperengine = linuxWallpaperenginePackage;
   niriWithDiagnostics = pkgs.callPackage ./niri-with-diagnostics/package.nix { };
   pensoDock = pkgs.callPackage ./penso-dock/package.nix { };
   protonVpn = pkgs.proton-vpn.overridePythonAttrs (_: {
@@ -81,7 +77,6 @@ in
     buildGo125Module = pkgs.buildGoModule;
   };
   inherit sudachiRs;
-  vicinae = pkgs.callPackage ./vicinae/package.nix { basePackage = vicinaePackage; };
   vicinaeExtensions = import ./vicinae-extensions {
     inherit pkgs;
     inherit (vicinaeExtensionLib) mkRayCastExtension mkVicinaeExtension;

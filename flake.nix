@@ -26,8 +26,13 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    playwright = {
-      url = "github:halfwhey/nix-playwright-nightly";
+    playwright-cli = {
+      url = "github:KennethHoff/playwright-cli-flake";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    vite-plus = {
+      url = "github:x-ryoppippi/nix-vite-plus";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -103,10 +108,7 @@
       };
     };
 
-    vicinae = {
-      url = "github:vicinaehq/vicinae";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    vicinae.url = "github:vicinaehq/vicinae";
 
     arto.url = "github:arto-app/Arto";
 
@@ -129,6 +131,11 @@
     };
 
     codex-desktop-linux.url = "github:ilysenko/codex-desktop-linux";
+
+    yutakobayashi-nur = {
+      url = "github:yutakobayashidev/nur-packages";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     nani-translate-linux = {
       url = "git+https://github.com/zunoser/nani-translate-linux.git";
@@ -178,7 +185,9 @@
       spotify-cli,
       codex-desktop-linux,
       personal-skills,
-      playwright,
+      playwright-cli,
+      vite-plus,
+      yutakobayashi-nur,
       zen-browser,
       ...
     }:
@@ -214,14 +223,17 @@
           nixpkgs
           nixvim
           personal-skills
-          playwright
+          playwright-cli
           serpantinum
           dux-shell
           spotify-cli
           system
           vicinae
+          vite-plus
           zen-browser
           ;
+        # 上流の packages は全項目を絞り込む際にほかのツールのソースも取得する。
+        codexbar = yutakobayashi-nur.legacyPackages.${system}.codexbar-waybar;
         lanzabooteModule = lanzaboote.nixosModules.lanzaboote;
         kernelPackages = nix-cachyos-kernel.legacyPackages.${system}.linuxPackages-cachyos-latest;
         protonPackages = proton-nix.packages.${system};
@@ -240,7 +252,8 @@
           nix-homebrew
           nixpkgs
           personal-skills
-          playwright
+          playwright-cli
+          vite-plus
           ;
         home-manager = home-manager-darwin;
         system = "aarch64-darwin";

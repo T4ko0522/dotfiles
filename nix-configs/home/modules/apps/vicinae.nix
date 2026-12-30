@@ -45,7 +45,6 @@ in
 {
   programs.vicinae = {
     enable = true;
-    package = localPackages.vicinae;
     extensions = [
       extensions.chromiumBookmarks
       extensions.firefox
@@ -70,7 +69,7 @@ in
       providers = {
         files.preferences = {
           indexingPaths = [ homeDirectory ];
-          # ブラウザや Steam の内部データ、エージェントの実行記録を監視しない。
+          # ブラウザや Steam の内部データ、エージェントの実行記録を検索対象から外す。
           excludedIndexingPaths = [
             config.xdg.cacheHome
             config.xdg.configHome

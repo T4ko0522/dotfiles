@@ -11,8 +11,9 @@
   nix-homebrew,
   nixpkgs,
   personal-skills,
-  playwright,
+  playwright-cli,
   system,
+  vite-plus,
 }:
 {
   configuration,
@@ -66,12 +67,12 @@ nix-darwin.lib.darwinSystem {
               homeDirectory
               llm-agents
               personal-skills
+              playwright-cli
               username
+              vite-plus
               ;
             inherit (config.t4ko) dotfilesPath;
-            localPackages = import ../pkgs {
-              inherit pkgs playwright;
-            };
+            localPackages = import ../pkgs { inherit pkgs; };
           };
           users.${username} = import homeConfiguration;
         };

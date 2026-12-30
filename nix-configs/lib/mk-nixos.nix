@@ -3,6 +3,7 @@
   agenix-rekey,
   arto,
   codex-desktop-linux,
+  codexbar,
   dux-shell,
   home-manager,
   handy,
@@ -18,12 +19,13 @@
   nixpkgs,
   nixvim,
   personal-skills,
-  playwright,
+  playwright-cli,
   protonPackages,
   serpantinum,
   spotify-cli,
   system,
   vicinae,
+  vite-plus,
   zen-browser,
 }:
 {
@@ -68,7 +70,7 @@ nixpkgs.lib.nixosSystem {
       { pkgs, utils, ... }:
       let
         localPackages =
-          (import ../pkgs { inherit pkgs playwright; })
+          (import ../pkgs { inherit pkgs; })
           // import ../pkgs/linux.nix {
             inherit pkgs spotify-cli;
             codexDesktopBasePackage = codex-desktop-linux.packages.${system}.codex-desktop;
@@ -77,15 +79,11 @@ nixpkgs.lib.nixosSystem {
             duxShellPackage = dux-shell.packages.${system}.default;
             duxPkgs = dux-shell.inputs.nixpkgs.legacyPackages.${system};
             serpantinumPackage = serpantinum.packages.${system}.default;
-            linuxWallpaperenginePackage = linux-wallpaperengine.packages.${system}.default;
-            vicinaePackage = vicinae.packages.${system}.default;
             vicinaeExtensionLib = vicinae.lib.${system};
           };
       in
       {
         _module.args.localPackages = localPackages;
-        # 入力サーバーのためだけにパッチ未適用の Vicinae をもう一度ビルドしない。
-        programs.vicinae.input-server.package = localPackages.vicinae;
         home-manager = {
           useGlobalPkgs = true;
           useUserPackages = true;
@@ -94,15 +92,19 @@ nixpkgs.lib.nixosSystem {
             nibPackages = nib.packages.${system};
             inherit
               arto
+              codexbar
               dotfilesPath
               editor
               handy
               homeDirectory
               keyboardLayout
+              linux-wallpaperengine
               llm-agents
               localPackages
               personal-skills
+              playwright-cli
               username
+              vite-plus
               ;
           };
           sharedModules = [

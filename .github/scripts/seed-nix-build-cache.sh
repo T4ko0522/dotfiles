@@ -11,7 +11,7 @@ case "${1:-}" in
         flake = builtins.getFlake (toString ./.);
         desktop = flake.nixosConfigurations.desktop;
         laptop = flake.nixosConfigurations.laptop;
-        inherit (laptop._module.args.localPackages) serpantinum vicinae;
+        inherit (laptop._module.args.localPackages) serpantinum;
         groups = {
           shared = [
             flake.inputs.arto.packages.x86_64-linux.default
@@ -21,7 +21,7 @@ case "${1:-}" in
             serpantinum.serpantinum-gamma
             serpantinum.serpantinum-audio
             laptop.config.hardware.nvidia.package.open
-            vicinae
+            flake.inputs.vicinae.packages.x86_64-linux.default
           ];
           desktop = [
             desktop.config.services.wivrn.package

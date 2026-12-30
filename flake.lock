@@ -586,24 +586,6 @@
         "type": "github"
       }
     },
-    "flake-utils_2": {
-      "inputs": {
-        "systems": "systems_6"
-      },
-      "locked": {
-        "lastModified": 1731533236,
-        "narHash": "sha256-l0KFg5HjrsfsO/JpG+r7fRrqm12kzFHyUHqHCVpMMbI=",
-        "owner": "numtide",
-        "repo": "flake-utils",
-        "rev": "11707dc2f618dd54ca8739b309ec4fc024de578b",
-        "type": "github"
-      },
-      "original": {
-        "owner": "numtide",
-        "repo": "flake-utils",
-        "type": "github"
-      }
-    },
     "gitignore": {
       "inputs": {
         "nixpkgs": [
@@ -1212,6 +1194,22 @@
         "type": "github"
       }
     },
+    "nixpkgs_10": {
+      "locked": {
+        "lastModified": 1794042290,
+        "narHash": "sha256-ziZn2PvCJE5JEEpqTdxXwJpPB+L3YqoCpTAMCzyaP3U=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "f4a03c008967841f2a0b3cb7c436fc6fc31671f6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
     "nixpkgs_2": {
       "locked": {
         "lastModified": 1772773019,
@@ -1414,24 +1412,23 @@
         "type": "github"
       }
     },
-    "playwright": {
+    "playwright-cli": {
       "inputs": {
-        "flake-utils": "flake-utils_2",
         "nixpkgs": [
           "nixpkgs"
         ]
       },
       "locked": {
-        "lastModified": 1793963397,
-        "narHash": "sha256-+qOzwkvbmUYhGNaFPandvoP3P63xnUA0X+kC49TL6qU=",
-        "owner": "halfwhey",
-        "repo": "nix-playwright-nightly",
-        "rev": "3a35301aadf9c6b64f7a0fccfde204f7c3df1f09",
+        "lastModified": 1797864045,
+        "narHash": "sha256-VyzEsa17UQQXlp6qfktNE6uJLc1Kb+p6DIA4brZroHw=",
+        "owner": "KennethHoff",
+        "repo": "playwright-cli-flake",
+        "rev": "3f127cd1f63eb2361a652f83786b2eaeeef42ea4",
         "type": "github"
       },
       "original": {
-        "owner": "halfwhey",
-        "repo": "nix-playwright-nightly",
+        "owner": "KennethHoff",
+        "repo": "playwright-cli-flake",
         "type": "github"
       }
     },
@@ -1529,11 +1526,13 @@
         "nixpkgs-darwin": "nixpkgs-darwin",
         "nixvim": "nixvim",
         "personal-skills": "personal-skills",
-        "playwright": "playwright",
+        "playwright-cli": "playwright-cli",
         "proton-nix": "proton-nix",
         "serpantinum": "serpantinum",
         "spotify-cli": "spotify-cli",
         "vicinae": "vicinae",
+        "vite-plus": "vite-plus",
+        "yutakobayashi-nur": "yutakobayashi-nur",
         "zen-browser": "zen-browser"
       }
     },
@@ -1787,21 +1786,6 @@
     },
     "systems_6": {
       "locked": {
-        "lastModified": 1681028828,
-        "narHash": "sha256-Vy1rq5AaRuLzOxct8nz4T6wlgyUR7zLU309k9mBC768=",
-        "owner": "nix-systems",
-        "repo": "default",
-        "rev": "da67096a3b9bf56a91d16901293e51ba5b49a27e",
-        "type": "github"
-      },
-      "original": {
-        "owner": "nix-systems",
-        "repo": "default",
-        "type": "github"
-      }
-    },
-    "systems_7": {
-      "locked": {
         "lastModified": 1791244623,
         "narHash": "sha256-uuanbkFk8a313Zfrxdcz8Us/yQtaxNnKJtX8v0ZPpd8=",
         "owner": "nix-systems",
@@ -1881,12 +1865,10 @@
     },
     "vicinae": {
       "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ],
+        "nixpkgs": "nixpkgs_10",
         "numen": "numen",
         "soulver-cpp": "soulver-cpp",
-        "systems": "systems_7"
+        "systems": "systems_6"
       },
       "locked": {
         "lastModified": 1798493982,
@@ -1899,6 +1881,26 @@
       "original": {
         "owner": "vicinaehq",
         "repo": "vicinae",
+        "type": "github"
+      }
+    },
+    "vite-plus": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798573891,
+        "narHash": "sha256-jogAdXRHd6DoAWxxdqVCYUiuHQot5/LAHj09DZjtZlY=",
+        "owner": "x-ryoppippi",
+        "repo": "nix-vite-plus",
+        "rev": "2d4648ab2a133fca27b3184abcc83c9d4c356c31",
+        "type": "github"
+      },
+      "original": {
+        "owner": "x-ryoppippi",
+        "repo": "nix-vite-plus",
         "type": "github"
       }
     },
@@ -1916,6 +1918,26 @@
         "owner": "nanaism",
         "repo": "yomiyasu",
         "rev": "29d67ccb05e370b5958d72920a9cd1aa829dee80",
+        "type": "github"
+      }
+    },
+    "yutakobayashi-nur": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798592265,
+        "narHash": "sha256-IKJ0AsK9RfwoTGH6kKIgDK4bEdn2CGvFztakW5LXt6M=",
+        "owner": "yutakobayashidev",
+        "repo": "nur-packages",
+        "rev": "1da5863638022884ecf7621b2f4eaed7db5cc278",
+        "type": "github"
+      },
+      "original": {
+        "owner": "yutakobayashidev",
+        "repo": "nur-packages",
         "type": "github"
       }
     },
